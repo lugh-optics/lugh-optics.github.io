@@ -4,7 +4,8 @@
 {%- endcomment -%}
 {% include lang.html %}
 {% include lugh-chips.html active=include.category %}
-{% assign cat_posts = site.categories[include.category] | where_exp: 'item', 'item.hidden != true' %}
+{% assign empty_list = '' | split: '' %}
+{% assign cat_posts = site.categories[include.category] | default: empty_list | where_exp: 'item', 'item.hidden != true' %}
 {% assign pinned = cat_posts | where: 'pin', true %}
 {% assign normal = cat_posts | where_exp: 'item', 'item.pin != true' %}
 {% assign ordered = pinned | concat: normal %}
