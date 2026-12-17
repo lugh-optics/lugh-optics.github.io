@@ -1,0 +1,8 @@
+{%- comment -%} Sets `cat_name` and `cat_class` for include.post. {%- endcomment -%}
+{%- assign cat_name = include.post.categories | first | default: 'Notes' -%}
+{%- case cat_name -%}
+  {%- when 'Research' -%}{%- assign cat_class = 'cat-research' -%}
+  {%- when 'Writing' -%}{%- assign cat_class = 'cat-writing' -%}
+  {%- when 'Reading' -%}{%- assign cat_class = 'cat-reading' -%}
+  {%- else -%}{%- assign cat_class = 'cat-other' -%}
+{%- endcase -%}

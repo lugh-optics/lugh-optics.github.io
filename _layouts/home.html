@@ -46,112 +46,27 @@ layout: default
   {% endfor %}
 {% endif %}
 
-<style>
-  #post-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-  }
-  @media (min-width: 576px) { #post-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 992px) { #post-grid { grid-template-columns: repeat(3, 1fr); } }
-  #post-grid .grid-card {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    border-radius: 0.75rem;
-    overflow: hidden;
-    background: var(--card-bg);
-    box-shadow: var(--card-shadow);
-    border: 1px solid var(--card-border-color, transparent);
-    color: inherit;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-  #post-grid .grid-card:hover {
-    transform: translateY(-3px);
-    text-decoration: none;
-  }
-  #post-grid .grid-thumb {
-    aspect-ratio: 16 / 9;
-    width: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  #post-grid .grid-thumb-empty {
-    aspect-ratio: 16 / 9;
-    background: linear-gradient(135deg, #1e3a5f 0%, #3b6ea5 55%, #c9a227 100%);
-    opacity: 0.85;
-  }
-  #post-grid .grid-body {
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
-    padding: 0.9rem 1rem 1rem;
-  }
-  #post-grid .grid-title {
-    font-size: 1.05rem;
-    font-weight: 600;
-    line-height: 1.35;
-    margin: 0 0 0.5rem;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    color: var(--heading-color);
-  }
-  #post-grid .grid-summary {
-    font-size: 0.875rem;
-    line-height: 1.5;
-    margin: 0 0 0.75rem;
-    color: var(--text-muted-color);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  #post-grid .grid-meta {
-    margin-top: auto;
-    font-size: 0.8rem;
-    color: var(--text-muted-color);
-  }
-  #post-grid-empty {
-    color: var(--text-muted-color);
-    padding: 2rem 0;
-  }
-</style>
+{% if paginator.page == 1 %}
+<section id="lugh-intro">
+  <p>
+    I am Byeongjoon Jeong, an optical engineer working on deflectometry, telescope alignment
+    and precision optical metrology. This site collects my research, my writing on science,
+    and notes on the books I read.
+  </p>
+  <a href="{{ '/about/' | relative_url }}">About me <i class="fas fa-angle-right fa-fw"></i></a>
+</section>
+{% endif %}
+
+{% include lugh-chips.html active='All' %}
 
 {% if posts.size > 0 %}
-<div id="post-grid" class="px-xl-1">
+<div id="post-grid" class="lugh-grid">
   {% for post in posts %}
-    <a href="{{ post.url | relative_url }}" class="grid-card">
-      {% if post.image %}
-        {% assign src = post.image.path | default: post.image %}
-        {% if post.media_subpath %}
-          {% unless src contains '://' %}
-            {% assign src = post.media_subpath | append: '/' | append: src | replace: '///', '/' | replace: '//', '/' %}
-          {% endunless %}
-        {% endif %}
-        {% assign alt = post.image.alt | xml_escape | default: 'Preview Image' %}
-        <img class="grid-thumb" src="{{ src | relative_url }}" alt="{{ alt }}" loading="lazy">
-      {% else %}
-        <div class="grid-thumb-empty"></div>
-      {% endif %}
-
-      <div class="grid-body">
-        <h2 class="grid-title">{{ post.title }}</h2>
-        <p class="grid-summary">{% include post-summary.html %}</p>
-        <div class="grid-meta">
-          <i class="far fa-calendar fa-fw me-1"></i>{% include datetime.html date=post.date lang=lang %}
-          {% if post.categories.size > 0 %}
-            <span class="ms-2"><i class="far fa-folder-open fa-fw me-1"></i>{{ post.categories | first }}</span>
-          {% endif %}
-          {% if post.pin %}<i class="fas fa-thumbtack fa-fw ms-2"></i>{% endif %}
-        </div>
-      </div>
-    </a>
+    {% include lugh-card.html post=post lang=lang %}
   {% endfor %}
 </div>
 {% else %}
-<p id="post-grid-empty">New posts are on the way.</p>
+<p class="lugh-empty">New posts are on the way.</p>
 {% endif %}
 
 {% if paginator.total_pages > 1 %}

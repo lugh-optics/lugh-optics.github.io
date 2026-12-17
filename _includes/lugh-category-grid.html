@@ -1,0 +1,19 @@
+{%- comment -%}
+  Card grid of every post in one category, newest first, selected work first.
+  Usage: {% include lugh-category-grid.html category='Research' empty='...' %}
+{%- endcomment -%}
+{% include lang.html %}
+{% include lugh-chips.html active=include.category %}
+{% assign cat_posts = site.categories[include.category] | where_exp: 'item', 'item.hidden != true' %}
+{% assign pinned = cat_posts | where: 'pin', true %}
+{% assign normal = cat_posts | where_exp: 'item', 'item.pin != true' %}
+{% assign ordered = pinned | concat: normal %}
+{% if ordered.size > 0 %}
+<div class="lugh-grid">
+  {% for post in ordered %}
+    {% include lugh-card.html post=post lang=lang %}
+  {% endfor %}
+</div>
+{% else %}
+<p class="lugh-empty">{{ include.empty }}</p>
+{% endif %}

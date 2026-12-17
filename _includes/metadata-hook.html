@@ -1,0 +1,120 @@
+<!-- Site-wide styles for the home grid, category colours and the Reading bookshelf. -->
+<style>
+  :root {
+    --lugh-research: #3b6ea5;
+    --lugh-writing: #2a9d8f;
+    --lugh-reading: #c98a1b;
+    --lugh-other: #6c757d;
+  }
+
+  .cat-research { --cat: var(--lugh-research); }
+  .cat-writing { --cat: var(--lugh-writing); }
+  .cat-reading { --cat: var(--lugh-reading); }
+  .cat-other { --cat: var(--lugh-other); }
+
+  /* Home intro */
+  #lugh-intro { margin: 0.5rem 0 1.5rem; }
+  #lugh-intro p { font-size: 1.05rem; line-height: 1.6; margin-bottom: 0.5rem; }
+
+  /* Category chips (home and section pages) */
+  .lugh-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+  .lugh-chip {
+    display: inline-block;
+    padding: 0.2rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--cat, var(--lugh-other));
+    color: var(--cat, var(--lugh-other)) !important;
+    font-size: 0.875rem;
+    text-decoration: none !important;
+  }
+  .lugh-chip.active,
+  .lugh-chip:hover { background: var(--cat, var(--lugh-other)); color: #fff !important; }
+
+  .lugh-section-title { font-size: 1.1rem; font-weight: 600; margin: 0.5rem 0 1rem; }
+
+  /* Post card grid */
+  .lugh-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; margin-bottom: 2rem; }
+  @media (min-width: 576px) { .lugh-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 992px) { .lugh-grid { grid-template-columns: repeat(3, 1fr); } }
+  .lugh-grid .grid-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--card-border-color, transparent);
+    border-top: 3px solid var(--cat, var(--lugh-other));
+    color: inherit;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .lugh-grid .grid-card:hover { transform: translateY(-3px); text-decoration: none; }
+  .lugh-grid .grid-thumb { aspect-ratio: 16 / 9; width: 100%; object-fit: cover; display: block; }
+  .lugh-grid .grid-thumb-empty {
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, var(--cat, var(--lugh-other)) 0%, transparent 140%);
+    opacity: 0.8;
+  }
+  .lugh-grid .grid-body { display: flex; flex-direction: column; flex-grow: 1; padding: 0.9rem 1rem 1rem; }
+  .lugh-badge {
+    align-self: flex-start;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--cat, var(--lugh-other));
+    margin-bottom: 0.35rem;
+  }
+  .lugh-grid .grid-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0 0 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--heading-color);
+  }
+  .lugh-grid .grid-summary {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin: 0 0 0.75rem;
+    color: var(--text-muted-color);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .lugh-grid .grid-meta { margin-top: auto; font-size: 0.8rem; color: var(--text-muted-color); }
+  .lugh-empty { color: var(--text-muted-color); padding: 1rem 0 2rem; }
+
+  /* Reading bookshelf */
+  .lugh-year { font-size: 1.25rem; font-weight: 600; margin: 1.5rem 0 0.75rem; }
+  .lugh-shelf { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem 1rem; }
+  @media (min-width: 576px) { .lugh-shelf { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 992px) { .lugh-shelf { grid-template-columns: repeat(4, 1fr); } }
+  .lugh-book { color: inherit; text-decoration: none !important; }
+  .lugh-book:hover .lugh-cover { transform: translateY(-3px); }
+  .lugh-cover {
+    aspect-ratio: 2 / 3;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 0.4rem;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.2s ease;
+    display: block;
+  }
+  .lugh-cover-empty {
+    display: flex;
+    align-items: flex-end;
+    padding: 0.75rem;
+    background: linear-gradient(160deg, var(--lugh-reading) 0%, #7a4f0a 100%);
+    color: #fff;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .lugh-book-title { font-weight: 600; font-size: 0.95rem; margin-top: 0.5rem; line-height: 1.3; color: var(--heading-color); }
+  .lugh-book-meta { font-size: 0.8rem; color: var(--text-muted-color); }
+</style>
