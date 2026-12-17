@@ -22,6 +22,14 @@ order: 4
 
 ### Conference Proceedings
 
+- **Simulation-based optimization of look up tables for TMS ASM operation at the Large Binocular Telescope**  
+  *Proc. SPIE* (Optical System Alignment, Tolerancing, and Verification XVII), 2026  
+  [DOI](https://doi.org/10.1117/12.3114462)
+
+- **Refining optical testing accuracy through advanced on-axis deflectometry**  
+  *Proc. SPIE* (Applied Optical Metrology VI), 2025  
+  [DOI](https://doi.org/10.1117/12.3066000)
+
 - **Optical fabrication properties of poly(S2-TIC-Cl2): sulfur copolymers**  
   *Proc. Optical Design and Fabrication Congress (ODF)*, 2024
 
@@ -29,11 +37,19 @@ order: 4
   *Proc. SPIE*, 2023  
   [DOI](https://doi.org/10.1117/12.2677686)
 
+- **Study on a magneto-rheological removal process of periodic turning marks**  
+  *Proc. SPIE* (Optifab 2017), 2017  
+  [DOI](https://doi.org/10.1117/12.2279870)
+
 ## Co-Author
 
 - **Alignment of multi-mirror telescopes with computational vector fiducials and reverse optimization**  
   *Applied Optics* 65(13), pp. 4240–4251, 2026  
   [DOI](https://doi.org/10.1364/AO.590727)
+
+- **Surface reconstruction via a rotating multi-line infrared source deflectometry setup**  
+  *Proc. SPIE* (Optical Manufacturing and Testing 2026), 2026  
+  [DOI](https://doi.org/10.1117/12.3113372)
 
 - **Laser-based metrology systems versus wavefront sensing techniques: a comparative overview between the Large Binocular Telescope and the Vera C. Rubin Observatory for the telescope alignment and collimation tracking**  
   *Proc. SPIE* (Ground-based and Airborne Telescopes XI), 2026  
@@ -42,6 +58,10 @@ order: 4
 - **Systematic radio telescope alignment using portable fringe projection profilometry**  
   *Nanomanufacturing and Metrology*, 2024  
   [DOI](https://doi.org/10.1007/s41871-024-00225-w)
+
+- **Scattering properties of black pigments: implications for detecting faint sources near the moon using ground-based telescopes**  
+  *Proc. SPIE* (Astronomical Optics: Design, Manufacture, and Test of Space and Ground Systems IV), 2023  
+  [DOI](https://doi.org/10.1117/12.2673551)
 
 - **Non-planar illumination deflectometry for axicon metrology**  
   *Optics Letters*, 2022  
