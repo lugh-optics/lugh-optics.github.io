@@ -23,13 +23,13 @@ description: >- # used by seo meta and the atom feed
 
 # Fill in the protocol & hostname for your site.
 # E.g. 'https://username.github.io', note that it does not end with a '/'.
-url: ""
+url: "https://lugh-optics.github.io"
 
 github:
   username: lugh-optics # change to your GitHub username
 
 twitter:
-  username: twitter_username # change to your Twitter username
+  username: # not used
 
 social:
   # Change to your full name.
@@ -197,6 +197,24 @@ defaults:
       path: _drafts
     values:
       comments: false
+  # Each kind of post lives in its own folder; the folder sets the category.
+  - scope:
+      path: _posts/research
+      type: posts
+    values:
+      categories: [Research]
+  - scope:
+      path: _posts/writing
+      type: posts
+    values:
+      categories: [Writing]
+      math: true
+      mermaid: true
+  - scope:
+      path: _posts/reading
+      type: posts
+    values:
+      categories: [Reading]
   - scope:
       path: ""
       type: tabs # see `site.collections`

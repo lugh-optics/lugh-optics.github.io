@@ -1,0 +1,30 @@
+{%- comment -%}
+  One post card for the grids on the home page and the section tabs.
+  Usage: {% include lugh-card.html post=post %}
+{%- endcomment -%}
+{% assign post = include.post %}
+{% include lugh-cat-class.html post=post %}
+<a href="{{ post.url | relative_url }}" class="grid-card {{ cat_class }}">
+  {% assign src = post.image.path | default: post.image | default: post.book_cover %}
+  {% if src %}
+    {% if post.media_subpath %}
+      {% unless src contains '://' %}
+        {% assign src = post.media_subpath | append: '/' | append: src | replace: '///', '/' | replace: '//', '/' %}
+      {% endunless %}
+    {% endif %}
+    {% assign alt = post.image.alt | default: post.title | xml_escape %}
+    <img class="grid-thumb" src="{{ src | relative_url }}" alt="{{ alt }}" loading="lazy">
+  {% else %}
+    <div class="grid-thumb-empty"></div>
+  {% endif %}
+
+  <div class="grid-body">
+    <span class="lugh-badge">{{ cat_name }}</span>
+    <h2 class="grid-title">{{ post.title }}</h2>
+    <p class="grid-summary">{% include post-summary.html %}</p>
+    <div class="grid-meta">
+      <i class="far fa-calendar fa-fw me-1"></i>{% include datetime.html date=post.date lang=include.lang %}
+      {% if post.pin %}<i class="fas fa-thumbtack fa-fw ms-2" title="Selected work"></i>{% endif %}
+    </div>
+  </div>
+</a>

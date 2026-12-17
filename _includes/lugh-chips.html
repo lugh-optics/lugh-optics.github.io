@@ -1,0 +1,7 @@
+{%- comment -%} Category navigation chips. Usage: {% include lugh-chips.html active='Research' %} {%- endcomment -%}
+<nav class="lugh-chips" aria-label="Sections">
+  <a class="lugh-chip cat-other{% if include.active == 'All' %} active{% endif %}" href="{{ '/' | relative_url }}">All</a>
+  <a class="lugh-chip cat-research{% if include.active == 'Research' %} active{% endif %}" href="{{ '/research/' | relative_url }}">Research</a>
+  <a class="lugh-chip cat-writing{% if include.active == 'Writing' %} active{% endif %}" href="{{ '/writing/' | relative_url }}">Writing</a>
+  <a class="lugh-chip cat-reading{% if include.active == 'Reading' %} active{% endif %}" href="{{ '/reading/' | relative_url }}">Reading</a>
+</nav>
