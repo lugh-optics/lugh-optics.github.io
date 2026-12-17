@@ -20,11 +20,7 @@ To be added.
 
 ## Education
 
-**Ph.D. in Optical Sciences**, University of Arizona, Tucson, USA  
-Sep 2021 – Dec 2026 (expected)
-
-**B.S. and M.S. in Space Science**, Kyung Hee University, South Korea  
-Mar 2010 – Feb 2016
+To be added.
 
 ## Contact
 
