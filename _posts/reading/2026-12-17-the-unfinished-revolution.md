@@ -1,6 +1,7 @@
 ---
 title: "The Unfinished Revolution"
 date: 2026-12-17 15:00:00 -0800
+read_date: 2024-06-21
 tags: [japanese-literature, kenzaburo-oe]
 description: "Why does 'revolution' always arrive with 'unfinished' attached? Notes on Ōe's Freedom Voyagers and a generation crashing into its era."
 book_title: "The Waters Are Come In unto My Soul"
