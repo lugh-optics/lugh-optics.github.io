@@ -1,4 +1,6 @@
 {%- comment -%}
+  Images are CSS backgrounds, not <img>: Chirpy wraps every <img> on a page in a
+  lightbox link, and a link inside the card link breaks the card apart.
   One post card for the grids on the home page and the section tabs.
   Usage: {% include lugh-card.html post=post %}
 {%- endcomment -%}
@@ -13,7 +15,7 @@
       {% endunless %}
     {% endif %}
     {% assign alt = post.image.alt | default: post.title | xml_escape %}
-    <img class="grid-thumb" src="{{ src | relative_url }}" alt="{{ alt }}" loading="lazy">
+    <div class="grid-thumb grid-thumb-img" role="img" aria-label="{{ alt }}" style="background-image: url('{{ src | relative_url }}')"></div>
   {% else %}
     <div class="grid-thumb-empty"></div>
   {% endif %}
