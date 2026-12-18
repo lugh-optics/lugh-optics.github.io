@@ -40,7 +40,7 @@ order: 5
     {% endif %}
     <a class="lugh-book" href="{{ post.url | relative_url }}">
       {% if post.book_cover %}
-        <img class="lugh-cover" src="{{ post.book_cover | relative_url }}" alt="{{ post.book_title | default: post.title | xml_escape }}" loading="lazy">
+        <div class="lugh-cover lugh-cover-img" role="img" aria-label="{{ post.book_title | default: post.title | xml_escape }}" style="background-image: url('{{ post.book_cover | relative_url }}')"></div>
       {% else %}
         <div class="lugh-cover lugh-cover-empty">{{ post.book_title | default: post.title }}</div>
       {% endif %}
