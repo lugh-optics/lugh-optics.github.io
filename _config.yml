@@ -149,7 +149,7 @@ assets:
     env: # [development | production]
 
 pwa:
-  enabled: true # The option for PWA feature (installable)
+  enabled: false # Off: no service worker. assets/js/dist/sw.min.js removes the old one.
   cache:
     enabled: false # Offline cache off: it served stale pages after each deploy
     # Paths defined here will be excluded from the PWA cache.
