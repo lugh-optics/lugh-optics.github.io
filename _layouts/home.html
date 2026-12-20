@@ -46,7 +46,7 @@ layout: default
   {% endfor %}
 {% endif %}
 
-{% if paginator.page == 1 %}
+{% unless paginator.page > 1 %}
 <section id="lugh-intro">
   <p>
     I am Byeongjoon Jeong, an optical engineer working on deflectometry, telescope alignment
@@ -55,7 +55,7 @@ layout: default
   </p>
   <a href="{{ '/about/' | relative_url }}">About me <i class="fas fa-angle-right fa-fw"></i></a>
 </section>
-{% endif %}
+{% endunless %}
 
 {% include lugh-chips.html active='All' %}
 
