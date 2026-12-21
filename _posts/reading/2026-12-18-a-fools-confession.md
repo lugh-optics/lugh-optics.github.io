@@ -9,6 +9,7 @@ book_title: "To the Spring Equinox and Beyond"
 book_author: "Natsume Sōseki"
 book_year: 1912
 book_cover: /assets/img/books/to-the-spring-equinox-and-beyond.jpg
+book_link: https://www.goodreads.com/book/show/169440
 image:
   path: /assets/img/books/to-the-spring-equinox-and-beyond.jpg
   alt: "The Korean edition of Sōseki's novel on a tablet, resting on a black table"

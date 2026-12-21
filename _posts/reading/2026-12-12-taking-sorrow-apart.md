@@ -10,6 +10,7 @@ book_title: "The Paper Menagerie and Other Stories"
 book_author: "Ken Liu"
 book_year: 2016
 book_cover: /assets/img/books/the-paper-menagerie.jpg
+book_link: https://www.goodreads.com/book/show/24885533
 image:
   path: /assets/img/books/the-paper-menagerie.jpg
   alt: "The Korean edition of Ken Liu's The Paper Menagerie and Other Stories on a tablet, resting on a black table"
