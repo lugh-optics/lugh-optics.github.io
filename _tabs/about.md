@@ -4,19 +4,27 @@ icon: fas fa-info-circle
 order: 1
 ---
 
+<div class="about-top" markdown="1">
+
 <div class="about-photo">
   <img src="{{ '/assets/img/about/joon-optica.jpg' | relative_url }}" alt="Joon smiling in front of a green conference backdrop" width="470" height="627">
 </div>
 
+<div class="about-intro" markdown="1">
 I am an optical engineer working on deflectometry, telescope alignment and precision optical
 metrology. My work spans the Large Binocular Telescope's laser truss metrology system,
 phase measuring deflectometry and semiconductor inspection optics.
+</div>
 
+<div class="about-interests" markdown="1">
 ## Research interests
 
 - Optical surface metrology and deflectometry
 - Alignment and active correction of large telescopes
 - Optical fabrication and testing
+</div>
+
+</div>
 
 ## Experience
 
