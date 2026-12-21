@@ -1,6 +1,7 @@
 ---
 title: "A Fool's Confession"
-date: 2026-12-18 10:00:00 -0800
+date: 2026-09-03 21:00:00 -0700
+last_modified_at: 2026-12-18 10:00:00 -0800
 read_date: 2026-09-03
 tags: [japanese-literature, natsume-soseki]
 description: "A rainy September night in the desert that felt like the spring equinox, and a small confession folded into a bottle."
@@ -8,6 +9,7 @@ book_title: "To the Spring Equinox and Beyond"
 book_author: "Natsume Sōseki"
 book_year: 1912
 book_cover: /assets/img/books/to-the-spring-equinox-and-beyond.jpg
+book_link: https://www.goodreads.com/book/show/169440
 image:
   path: /assets/img/books/to-the-spring-equinox-and-beyond.jpg
   alt: "The Korean edition of Sōseki's novel on a tablet, resting on a black table"
