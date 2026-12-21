@@ -13,6 +13,7 @@ book_title: "Cosmos"
 book_author: "Carl Sagan"
 book_year: 1980
 # book_cover: /assets/img/books/cosmos.jpg   # 2:3 portrait image
+# book_link: https://www.goodreads.com/book/show/...   # English edition, shown at the top of the post
 ---
 
 ## Why I read it
