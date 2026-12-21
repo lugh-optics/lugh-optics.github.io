@@ -1,7 +1,8 @@
 ---
-title: "I Work at an Observatory"
+title: "I Work at an Observatory: July 2024"
 date: 2024-07-31 21:00:00 -0700
-tags: [observatory, astronomy, instrumentation]
+tags: [observatory-diary, observatory, astronomy, instrumentation]
+series: "I Work at an Observatory"
 description: "A broken part, a call from the Vatican's observatory, days spent crawling under a telescope, and the Milky Way over coffee at dawn."
 image:
   path: /assets/img/posts/i-work-at-an-observatory/milky-way.jpg
