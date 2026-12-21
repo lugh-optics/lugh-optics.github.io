@@ -4,6 +4,10 @@
 
 Jekyll::Hooks.register :posts, :post_init do |post|
 
+  # A post can pin its "Updated" date (e.g. the day it was uploaded) with
+  # last_modified_at in front matter; then git history is not used.
+  next if post.data.key?('last_modified_at')
+
   commit_num = `git rev-list --count HEAD "#{ post.path }"`
 
   if commit_num.to_i > 1
