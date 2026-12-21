@@ -6,7 +6,7 @@ series: "I Work at an Observatory"
 description: "A broken part, a call from the Vatican's observatory, days spent crawling under a telescope, and the Milky Way over coffee at dawn."
 image:
   path: /assets/img/posts/i-work-at-an-observatory/milky-way.jpg
-  alt: "The Milky Way rising over a mountaintop railing and silhouetted trees at night"
+  alt: "The Milky Way over Mount Graham, Arizona, taken during the summer maintenance shutdown at the Large Binocular Telescope Observatory (LBTO)"
 ---
 
 Early this year, the observatory had a small problem. Something went wrong with the instrument our team looks after. A part that only gets made twice a year, in the whole world, had broken. Oh no. We're in real trouble. (Skipping ahead.) Thanks to all that, we ended up doing research with the Giant Magellan Telescope. Wait, what? Didn't I just skip a lot? All I really remember is my advisor being incredibly busy. Anyway, the Giant Magellan Telescope. Working there had been my dream since I was in high school. Somehow, sixteen years later, the dream had come true. And yet I didn't feel much of anything. All I could think about was what we'd do if the new part broke too. A dream is a dream, but solving the real problem in front of you comes first. That's the engineer's job.
