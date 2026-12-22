@@ -3,6 +3,14 @@
 - type: github
   icon: "fab fa-github"
 
+- type: linkedin
+  icon: "fab fa-linkedin"
+  url: "https://www.linkedin.com/in/byeongjoon-jeong-71315017b/"
+
+- type: google-scholar
+  icon: "fa-brands fa-google-scholar"
+  url: "https://scholar.google.com/citations?user=-0Z5FXsAAAAJ&hl=en"
+
 - type: email
   icon: "fas fa-envelope"
   noblank: true # open link in current tab
