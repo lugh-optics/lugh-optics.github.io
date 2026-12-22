@@ -129,12 +129,20 @@
     font-size: 0.95rem;
   }
 
-  /* Keep the theme toggle and all six contact icons on one row */
-  #sidebar .sidebar-bottom { padding-right: 0.5rem; }
+  /* Sidebar bottom: theme toggle on the left, contact icons in a 3 x 2 grid */
+  #sidebar .sidebar-bottom {
+    display: grid !important;
+    grid-template-columns: auto auto repeat(3, auto);
+    justify-content: start;
+    align-items: center;
+    row-gap: 0.6rem;
+  }
+  #sidebar .sidebar-bottom > .btn-group,
+  #sidebar .sidebar-bottom > .icon-border { grid-row: 1 / span 2; }
   #sidebar .sidebar-bottom > a,
-  #sidebar .sidebar-bottom #mode-toggle { width: 1.6rem; height: 1.6rem; }
-  #sidebar .sidebar-bottom > a:not(:last-child) { margin-right: 0.3rem; }
-  #sidebar .sidebar-bottom .icon-border { margin-left: 0.35rem; margin-right: 0.35rem; }
+  #sidebar .sidebar-bottom > .icon-border,
+  #sidebar .sidebar-bottom #mode-toggle { margin-bottom: 0; }
+  #sidebar .sidebar-bottom > a:not(:last-child) { margin-right: 0.8rem; }
 
   /* About page photo */
   .about-photo { float: right; width: 240px; margin: 0.25rem 0 1rem 1.75rem; }
