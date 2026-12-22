@@ -129,9 +129,12 @@
     font-size: 0.95rem;
   }
 
-  /* Keep all six sidebar contact icons on one row */
+  /* Keep the theme toggle and all six contact icons on one row */
   #sidebar .sidebar-bottom { padding-right: 0.5rem; }
-  #sidebar .sidebar-bottom > a:not(:last-child) { margin-right: 0.4rem; }
+  #sidebar .sidebar-bottom > a,
+  #sidebar .sidebar-bottom #mode-toggle { width: 1.6rem; height: 1.6rem; }
+  #sidebar .sidebar-bottom > a:not(:last-child) { margin-right: 0.3rem; }
+  #sidebar .sidebar-bottom .icon-border { margin-left: 0.35rem; margin-right: 0.35rem; }
 
   /* About page photo */
   .about-photo { float: right; width: 240px; margin: 0.25rem 0 1rem 1.75rem; }
