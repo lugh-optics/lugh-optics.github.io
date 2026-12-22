@@ -3,6 +3,10 @@
 - type: github
   icon: "fab fa-github"
 
+- type: google-scholar
+  icon: "fa-brands fa-google-scholar"
+  url: "https://scholar.google.com/citations?user=-0Z5FXsAAAAJ&hl=en"
+
 - type: email
   icon: "fas fa-envelope"
   noblank: true # open link in current tab
