@@ -10,8 +10,7 @@ book_title: "Religion and Science"
 book_author: "Bertrand Russell"
 book_year: 1935
 book_cover: /assets/img/books/religion-and-science.jpg
-book_link: https://academic.oup.com/book/49554
-book_link_label: "Oxford University Press"
+book_link: https://www.goodreads.com/book/show/51790.Religion_and_Science
 image:
   path: /assets/img/books/religion-and-science.jpg
   alt: "The Korean edition of Bertrand Russell's Religion and Science on a black table"
