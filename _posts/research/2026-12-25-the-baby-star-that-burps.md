@@ -5,7 +5,7 @@ tags: [astronomy, observatory, fu-orionis]
 description: "My first research target was a newborn star that eats too fast, and a summer spent waiting for the clouds to clear."
 image:
   path: /assets/img/posts/the-baby-star-that-burps/telescope.jpg
-  alt: "A telescope pointing up inside its dome"
+  alt: "The 30-inch Ritchey-Chrétien telescope I used for the observations, Kyung Hee University Observatory"
 ---
 
 Do you remember the first target you ever studied? I imagine every astronomer gets asked this at least once. Some might say a quasar, a hydrogen cloud bigger than the solar system, or a supernova that went off somewhere in the galaxy. (I took part in the observations for all of those projects, by the way.) When I get the question, I think back to what I observed first. My first research topic was a newborn star. FU Orionis. It has been a star for only one or two million years, and you could still call it a lump of mass without being wrong.
