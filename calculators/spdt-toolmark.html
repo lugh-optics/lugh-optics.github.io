@@ -40,16 +40,16 @@ toc: true
     <p class="spdt-note" id="spdt-scope-note" hidden></p>
     <figure>
       <figcaption><b>Simulated measurement, full field of view</b><span id="spdt-full-cap"></span></figcaption>
-      <button type="button" class="spdt-btn" id="spdt-zoom" aria-pressed="false">Show actual pixels</button>
-      <div class="spdt-report">
+      <button type="button" class="spdt-btn" id="spdt-zoom" aria-pressed="false">Enlarge map</button>
+      <div class="spdt-report" id="spdt-report">
         <div class="spdt-map">
           <div class="spdt-map-title" id="spdt-full-title"></div>
           <div class="spdt-map-body" id="spdt-map-body">
-            <div class="spdt-frame" id="spdt-frame" tabindex="0" role="group" aria-label="Height map">
-              <div class="spdt-axis-y" id="spdt-axis-y"></div>
+            <div class="spdt-frame">
+              <div id="spdt-axis-y"></div>
               <canvas id="spdt-full" width="480" height="480" role="img" aria-label="Simulated microscope height map over the full field of view"></canvas>
               <div class="spdt-axis-corner" id="spdt-axis-unit"></div>
-              <div class="spdt-axis-x" id="spdt-axis-x"></div>
+              <div id="spdt-axis-x"></div>
             </div>
             <div class="spdt-bar"><b>nm</b><div id="spdt-bar"></div></div>
           </div>
@@ -67,8 +67,18 @@ toc: true
     <p class="spdt-note" id="spdt-light-note" hidden></p>
     <figure>
       <figcaption><b>Pattern on the detector</b><span id="spdt-pattern-cap"></span></figcaption>
-      <canvas id="spdt-pattern" width="1200" height="220" role="img" aria-label="Simulated diffraction spots on the detector"></canvas>
-      <div class="spdt-scale"><span id="spdt-pattern-lo"></span><i></i><span>1</span></div>
+      <div class="spdt-map" id="spdt-pattern-map">
+        <div class="spdt-map-title" id="spdt-pattern-title"></div>
+        <div class="spdt-map-body">
+          <div class="spdt-frame">
+            <div id="spdt-pattern-y"></div>
+            <canvas id="spdt-pattern" width="1200" height="800" role="img" aria-label="Simulated diffraction spots on the detector"></canvas>
+            <div class="spdt-axis-corner">mm</div>
+            <div id="spdt-pattern-x"></div>
+          </div>
+          <div class="spdt-bar gray"><b>Share</b><div id="spdt-pattern-bar"></div></div>
+        </div>
+      </div>
     </figure>
     <figure>
       <figcaption><b>Power in each order</b><span>Share of all reflected light, log scale</span></figcaption>
@@ -117,7 +127,7 @@ toc: true
     <li>P. de Groot, "Principles of interference microscopy for the measurement of surface topography," <i>Adv. Opt. Photon.</i> 7, 1 (2015). <a href="https://doi.org/10.1364/AOP.7.000001">https://doi.org/10.1364/AOP.7.000001</a></li>
     <li>P. de Groot and X. Colonna de Lega, "Interpreting interferometric height measurements using the instrument transfer function," in <i>Fringe 2005</i>, 30–37 (2006). <a href="https://doi.org/10.1007/3-540-29303-5_3">https://doi.org/10.1007/3-540-29303-5_3</a></li>
     <li>J. E. Harvey, A. Krywonos, and D. Bogunovic, "Nonparaxial scalar treatment of sinusoidal phase gratings," <i>J. Opt. Soc. Am. A</i> 23, 858 (2006). <a href="https://doi.org/10.1364/JOSAA.23.000858">https://doi.org/10.1364/JOSAA.23.000858</a></li>
-    <li>The microscope presets use the field width and NA in Taylor Hobson's <a href="https://blogs.univ-poitiers.fr/surfacestopo/files/2014/01/Talysurf_CCI6000.pdf">Talysurf CCI 6000 brochure</a>.</li>
+    <li>The microscope presets use the field width and NA in the <a href="https://smlouvy.gov.cz/smlouva/soubor/34936171/0.1.2Objectives.pdf">objective chart for ZYGO's Nexview NX2 and NewView 9000</a>, for the square field at 1.0× zoom.</li>
   </ul>
 </div>
 

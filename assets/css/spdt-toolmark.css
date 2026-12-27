@@ -70,9 +70,6 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
 @media (max-width: 575px) { .spdt-panel { padding: 1rem; } }
 
 .spdt canvas { display: block; width: 100%; height: auto; border-radius: 0.3rem; }
-.spdt-scale { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem; font-size: 0.78rem; color: var(--text-muted-color); font-variant-numeric: tabular-nums; }
-.spdt-scale i { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #07101d, #257de0, #ffffff); }
-
 
 .spdt-chart { position: relative; }
 .spdt-chart svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
@@ -103,14 +100,13 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
 /* Measurement report: map with rulers and color bar, height parameters beside it */
 .spdt-report { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.25rem; }
 .spdt-map { flex: 1 1 480px; min-width: 0; border: 1px solid var(--line); }
+#spdt-pattern-map { width: fit-content; max-width: 100%; }
+.spdt-report.wide .spdt-map { flex-basis: 100%; }
 .spdt-map-title { padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line); font-size: 0.95rem; color: var(--heading-color); }
 .spdt-map-body { display: flex; gap: 14px; margin: 0.8rem; }
-.spdt-frame { display: grid; grid-template-columns: 44px max-content; flex: 0 1 auto; align-self: flex-start; min-width: 0; overflow: auto; }
-.spdt .spdt-frame canvas { max-width: none; image-rendering: pixelated; border-radius: 0; }
-.spdt-axis-y, .spdt-axis-x, .spdt-axis-corner { position: sticky; z-index: 1; background: var(--card-bg); }
-.spdt-axis-y { left: 0; }
-.spdt-axis-x { bottom: 0; }
-.spdt-axis-corner { bottom: 0; left: 0; z-index: 2; padding: 2px 10px 0 0; font-size: 11px; text-align: right; color: var(--text-muted-color); }
+.spdt-frame { display: grid; grid-template-columns: 44px max-content; flex: 0 1 auto; align-self: flex-start; min-width: 0; }
+.spdt .spdt-frame canvas { max-width: none; border-radius: 0; }
+.spdt-axis-corner { padding: 2px 10px 0 0; font-size: 11px; text-align: right; color: var(--text-muted-color); }
 .spdt-frame svg { display: block; }
 .spdt-frame line { stroke: var(--text-color); stroke-width: 1; }
 .spdt-frame text { fill: var(--text-color); font-size: 11px; font-variant-numeric: tabular-nums; }
@@ -123,6 +119,8 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
   border: 1px solid var(--text-color);
   background: linear-gradient(0deg, #000, #00007f, #0005ff, #0043ff, #0087ff, #00c5ff, #00fff4, #00ffb7, #0fff75, #6fff35, #c6ff00, #e5ff00, #fff700, #ffc400, #ff9500, #ff6300, #ff4f17, #ff947f, #ffc7c7, #ffe3e3, #fffcfc);
 }
+.spdt-bar.gray { min-height: 190px; }
+.spdt-bar.gray div { background: linear-gradient(0deg, #000, #fff); }
 .spdt-bar span { position: absolute; left: 13px; line-height: 0; white-space: nowrap; }
 .spdt-bar span::before { content: ''; display: inline-block; width: 6px; height: 1px; margin-right: 4px; vertical-align: middle; background: var(--text-color); }
 .spdt-iso { flex: 1 1 210px; max-width: 300px; }

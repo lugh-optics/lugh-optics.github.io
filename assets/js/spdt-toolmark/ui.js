@@ -5,13 +5,14 @@
   const M = window.SpdtModel;
   const $ = (id) => document.getElementById('spdt-' + id);
 
-  // Field width and NA from the Taylor Hobson Talysurf CCI 6000 brochure (1024 x 1024 camera)
+  // Field width and NA from the ZYGO Nexview / NewView 9000 objective chart, square field at 1.0x zoom
   const OBJECTIVES = {
-    '2.5': { fov: 7000, na: 0.075 },
-    '5': { fov: 3600, na: 0.13 },
-    '10': { fov: 1800, na: 0.3 },
-    '20': { fov: 900, na: 0.4 },
-    '50': { fov: 360, na: 0.55 },
+    '2.75': { fov: 3130, na: 0.08 },
+    '5.5': { fov: 1560, na: 0.15 },
+    '10': { fov: 870, na: 0.3 },
+    '20': { fov: 430, na: 0.4 },
+    '50': { fov: 170, na: 0.55 },
+    '100': { fov: 90, na: 0.85 },
   };
 
   const FIELDS = [
@@ -20,7 +21,7 @@
     { group: 'cut', key: 'feed', label: 'Feed', min: 0.001, max: 1000, def: 5, options: { key: 'feedUnit', def: 'mmmin', list: { mmmin: 'mm/min', umrev: 'µm/rev' } } },
     { group: 'cut', key: 'pv', label: 'Measured toolmark PV (optional)', unit: 'nm', min: 0.001, max: 10000, optional: true },
     { group: 'scope', key: 'objective', label: 'Objective', def: '20', list: { ...Object.fromEntries(Object.keys(OBJECTIVES).map((m) => [m, m + '×'])), custom: 'Custom' } },
-    { group: 'scope', key: 'fov', label: 'Field of view (width)', unit: 'µm', min: 5, max: 20000, def: 900 },
+    { group: 'scope', key: 'fov', label: 'Field of view (width)', unit: 'µm', min: 5, max: 20000, def: 430 },
     { group: 'scope', key: 'na', label: 'Numerical aperture (NA)', unit: '', min: 0.01, max: 0.95, def: 0.4 },
     { group: 'scope', key: 'scopeWl', label: 'Microscope wavelength', unit: 'nm', min: 200, max: 2000, def: 633 },
     { group: 'scope', key: 'pixels', label: 'Camera pixels across', unit: 'px', min: 64, max: 2048, def: 1024, integer: true },
@@ -305,7 +306,7 @@
     [255, 227, 227], [255, 252, 252],
   ];
   const HEIGHT = ramp(PALETTE);
-  const LIGHT = ramp([[7, 16, 29], [37, 125, 224], [255, 255, 255]]);
+  const GRAY = ramp([[0, 0, 0], [255, 255, 255]]);
 
   /** Paint w x h values, clipped to the range lo to hi. */
   function paint(canvas, data, w, h, colors, [lo, hi]) {
@@ -406,67 +407,68 @@
   }
 
   let measuredPv = ''; // read off the full frame, so it follows a moment after the rest
-  let actualPixels = false;
+  let enlarged = false;
   let map = null; // last frame: heights with y upwards, and the color limit
 
-  /** Ruler along one side of the map; minor ticks at a fifth of the labelled step. */
-  function ruler(target, side, size, span, unit) {
+  const RULER = 44 + 78; // width taken by the vertical ruler and the color bar
+
+  /** Ruler along one side of a map; minor ticks at a fifth of the labelled step. */
+  function ruler(target, side, size, [lo, hi], unit) {
     const across = side === 'x';
     const box = across ? [size, 34] : [44, size];
     const s = svg('svg', { width: box[0], height: box[1], viewBox: `0 0 ${box.join(' ')}`, 'aria-hidden': 'true' });
-    const major = linearTicks([0, span], size < 420 ? 4 : 8);
-    const step = major[1] - major[0];
-    const at = (v) => (across ? (v / span) * size : size - (v / span) * size);
-    const mark = (v, len) => s.append(svg('line', across
-      ? { x1: at(v), x2: at(v), y1: 0, y2: len }
-      : { x1: 44 - len, x2: 44, y1: at(v), y2: at(v) }));
-    for (let i = 0; (i * step) / 5 <= span * (1 + 1e-9); i++) mark((i * step) / 5, i % 5 ? 3 : 7);
+    const major = linearTicks([lo, hi], size < 420 ? 4 : 8);
+    const minor = (major[1] - major[0]) / 5;
+    const at = (v) => (across ? (v - lo) / (hi - lo) : (hi - v) / (hi - lo)) * size;
+    for (let i = Math.ceil(lo / minor - 1e-9); i * minor <= hi + minor * 1e-9; i++) {
+      const p = at(i * minor);
+      const len = i % 5 ? 3 : 7;
+      s.append(svg('line', across ? { x1: p, x2: p, y1: 0, y2: len } : { x1: 44 - len, x2: 44, y1: p, y2: p }));
+    }
     major.forEach((v, i) => {
-      const last = i === major.length - 1;
-      const text = tick(v, false) + (last ? ' ' + unit : '');
       const p = at(v);
-      if (across) s.append(svg('text', { x: Math.min(size - 2, p), y: 20, 'text-anchor': i === 0 ? 'start' : p > size - 24 ? 'end' : 'middle' }, text));
-      else s.append(svg('text', { x: 34, y: Math.min(size - 2, Math.max(10, p + 4)), 'text-anchor': 'end' }, tick(v, false)));
+      const text = tick(v, false);
+      if (across) {
+        const last = i === major.length - 1;
+        s.append(svg('text', { x: Math.min(size - 2, p), y: 20, 'text-anchor': p < 8 ? 'start' : p > size - 24 ? 'end' : 'middle' }, last ? `${text} ${unit}` : text));
+      } else s.append(svg('text', { x: 34, y: Math.min(size - 2, Math.max(10, p + 4)), 'text-anchor': 'end' }, text));
     });
     target.replaceChildren(s);
   }
 
-  /** Draw the map as the whole field, or with one screen dot per camera pixel. */
+  /** Labels of a color bar, evenly spaced from top to bottom. */
+  function bar(target, labels) {
+    target.replaceChildren(...labels.map((text, i) => {
+      const e = el('span', {}, text);
+      e.style.top = (100 * i) / (labels.length - 1) + '%';
+      return e;
+    }));
+  }
+
+  /** Draw the whole field beside its table, or across the full width of the page. */
   function sizeFull(s) {
-    const frame = $('frame');
+    $('report').classList.toggle('wide', enlarged);
     const dpr = window.devicePixelRatio || 1;
-    const room = Math.max(160, $('map-body').clientWidth - 44 - 78); // rulers and color bar
+    const room = Math.max(160, $('map-body').clientWidth - RULER);
     const n = s.pixels;
-    // Whole pixels per screen dot, or whole dots per pixel: an uneven ratio would add moire
-    const block = actualPixels ? 1 : Math.ceil(n / (room * dpr));
-    const enlarge = actualPixels || block > 1 ? 1 : Math.floor((room * dpr) / n);
-    const w = Math.floor(n / block);
-    let shown = map.data;
-    if (block > 1) {
-      shown = new Float32Array(w * w);
-      for (let j = 0; j < w * block; j++) {
-        for (let i = 0; i < w * block; i++) shown[Math.floor(j / block) * w + Math.floor(i / block)] += map.data[j * n + i] / (block * block);
-      }
-    }
-    paint($('full'), shown, w, w, HEIGHT, [-map.limit, map.limit]);
-    const size = (w * enlarge) / dpr;
-    const scrolls = size > room;
+    paint($('full'), map.data, n, n, HEIGHT, [-map.limit, map.limit]);
+    // Whole dots per pixel when they fit. Otherwise the browser shrinks the map smoothly.
+    const size = Math.min(room, (n * Math.max(1, Math.floor((room * dpr) / n))) / dpr);
+    const fit = (size * dpr) / n;
     $('full').style.width = size + 'px';
-    frame.style.maxHeight = scrolls ? Math.max(300, room) + 34 + 'px' : 'none';
-    frame.style.overflow = scrolls ? 'auto' : 'hidden';
+    $('full').style.imageRendering = fit < 1 ? 'auto' : 'pixelated';
     const mm = s.fov >= 100;
-    ruler($('axis-x'), 'x', size, mm ? s.fov / 1000 : s.fov, mm ? 'mm' : 'µm');
-    ruler($('axis-y'), 'y', size, mm ? s.fov / 1000 : s.fov, mm ? 'mm' : 'µm');
+    const span = [0, mm ? s.fov / 1000 : s.fov];
+    ruler($('axis-x'), 'x', size, span, mm ? 'mm' : 'µm');
+    ruler($('axis-y'), 'y', size, span, mm ? 'mm' : 'µm');
     $('axis-unit').textContent = mm ? 'mm' : 'µm';
-    $('zoom').textContent = actualPixels ? 'Show whole field' : 'Show actual pixels';
-    $('zoom').setAttribute('aria-pressed', String(actualPixels));
-    $('zoom').style.display = block > 1 || scrolls ? '' : 'none'; // nothing to switch when every pixel already fits
-    $('full-cap').textContent = `${n} × ${n} pixels.` + (scrolls ? ' Scroll to see the rest.' : '') +
-      (block > 1 ? ` Each dot shows the average of ${block} × ${block} pixels, so fine stripes look weaker and can form broad bands that are not in the data. Actual pixels show the true pattern.` : '');
-    if (!frame.dataset.placed || frame.dataset.placed !== String(size)) {
-      frame.scrollTop = frame.scrollHeight; // start at the origin, lower left
-      frame.dataset.placed = String(size);
-    }
+    $('zoom').textContent = enlarged ? 'Show beside the table' : 'Enlarge map';
+    $('zoom').setAttribute('aria-pressed', String(enlarged));
+    // Enlarging helps only while the map is short of dots and the table takes some of its width
+    const beside = $('iso').offsetTop < $('map-body').offsetTop + size;
+    $('zoom').style.display = enlarged || (fit < 1 && beside) ? '' : 'none';
+    $('full-cap').textContent = `${n} × ${n} pixels.` +
+      (fit < 1 ? ` Shown at ${Math.round(fit * 100)}% of actual size to fit your screen, which can add bands that are not in the data.` : '');
   }
 
   function drawFull(s) {
@@ -481,11 +483,7 @@
     for (let j = 0; j < n; j++) upright.set(data.subarray(j * n, (j + 1) * n), (n - 1 - j) * n);
     map = { data: upright, limit };
     const steps = Math.round((2 * limit) / major);
-    $('bar').replaceChildren(...Array.from({ length: steps + 1 }, (_, i) => {
-      const e = el('span', {}, tick(limit - i * major, false));
-      e.style.top = (100 * i) / steps + '%';
-      return e;
-    }));
+    bar($('bar'), Array.from({ length: steps + 1 }, (_, i) => tick(limit - i * major, false)));
 
     $('full-title').textContent = `${state.objective === 'custom' ? 'Custom objective' : state.objective + '×'}, ${num(state.offset)} mm from part center`;
     const cell = (v) => (v === null ? '–' : v.toFixed(4));
@@ -582,10 +580,17 @@
     });
     const lo = Math.log10(floor);
     for (let i = 0; i < data.length; i++) data[i] = data[i] > floor ? Math.log10(data[i]) : lo;
-    paint($('pattern'), data, w, h, LIGHT, [lo, 0]);
-    $('pattern').style.width = `min(100%, ${Math.round((520 * w) / h)}px)`; // keeps a tall detector on screen
-    $('pattern-lo').textContent = num(floor, 1);
-    $('pattern-cap').textContent = `${num(state.detW)} × ${num(state.detH)} mm detector, specular beam at the center, log brightness. A camera would show the weak orders far dimmer.` +
+    paint($('pattern'), data, w, h, GRAY, [lo, 0]);
+
+    const room = Math.max(160, $('pattern-map').parentElement.clientWidth - 28 - RULER);
+    const width = Math.min(room, (520 * w) / h); // keeps a tall detector on screen
+    $('pattern').style.width = width + 'px';
+    ruler($('pattern-x'), 'x', width, [-state.detW / 2, state.detW / 2], 'mm');
+    ruler($('pattern-y'), 'y', (width * h) / w, [-state.detH / 2, state.detH / 2], 'mm');
+    const skip = [1, 2, 3, 4, 5, 6, 7].find((k) => lo % k === 0 && -lo / k <= 7) || -lo;
+    bar($('pattern-bar'), Array.from({ length: -lo / skip + 1 }, (_, i) => tick(Math.pow(10, -i * skip), true)));
+    $('pattern-title').textContent = `${num(state.detW)} × ${num(state.detH)} mm detector, ${num(state.dist)} mm from surface`;
+    $('pattern-cap').textContent = 'Specular beam at the center. Brightness is the share of light in each order, on a log scale, so a camera would show the weak orders far dimmer.' +
       (spots.some((o) => M.spotRadius(o, s).across < SPOT * mm) ? ' Spots are drawn larger than life.' : '');
   }
 
@@ -634,7 +639,7 @@
       sync();
     });
     $('zoom').addEventListener('click', () => {
-      actualPixels = !actualPixels;
+      enlarged = !enlarged;
       schedule();
     });
     $('copy').addEventListener('click', async () => {
