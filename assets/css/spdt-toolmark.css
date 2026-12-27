@@ -1,0 +1,111 @@
+.spdt {
+  --s1: #257de0;
+  --s2: #f47230;
+  --grid: rgb(128 128 128 / 22%);
+  --line: rgb(128 128 128 / 40%);
+}
+html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-mode]) .spdt { --s1: #338ced; --s2: #e76624; }
+}
+
+.spdt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.spdt-actions span { font-size: 0.875rem; color: var(--text-muted-color); }
+.spdt-btn {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text-color);
+  font-size: 0.875rem;
+}
+.spdt-btn:hover { border-color: var(--s1); }
+
+.spdt-panel {
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+.spdt-panel > * + * { margin-top: 1.25rem; }
+.spdt-panel [hidden] { display: none; }
+
+.spdt-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem 1.5rem; align-items: end; }
+.spdt-field label { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; color: var(--heading-color); }
+.spdt-input { display: flex; align-items: center; gap: 0.5rem; }
+.spdt-field input[type='number'],
+.spdt-field select {
+  min-width: 0;
+  width: 100%;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--main-bg);
+  color: var(--text-color);
+  font-size: 1rem;
+}
+.spdt-field input[aria-invalid='true'] { border-color: #ec4647; }
+.spdt-input > span { flex: none; font-size: 0.85rem; color: var(--text-muted-color); }
+.spdt-input > select { flex: 0 0 6.2rem; width: 6.2rem; }
+.spdt-field input[type='range'] { display: block; width: 100%; margin: 0.5rem 0 0; accent-color: var(--s1); }
+.spdt-field :is(input, select):focus-visible,
+.spdt-btn:focus-visible { outline: 2px solid var(--s1); outline-offset: 1px; }
+
+.spdt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.9rem 1rem; margin-bottom: 0; }
+.spdt-stats dt { font-weight: 400; font-size: 0.8rem; line-height: 1.35; color: var(--text-muted-color); }
+.spdt-stats dd { margin: 0.1rem 0 0; font-size: 1.25rem; font-weight: 600; color: var(--heading-color); }
+
+.spdt-note, .spdt-verdict { margin-bottom: 0; font-size: 0.95rem; line-height: 1.55; }
+.spdt-note { padding-left: 0.8rem; border-left: 3px solid var(--s2); }
+.spdt-verdict b { display: block; font-size: 1.1rem; color: var(--heading-color); }
+
+.spdt figure { margin-bottom: 0; min-width: 0; }
+.spdt figcaption { margin-bottom: 0.5rem; font-size: 0.95rem; line-height: 1.4; text-align: left; color: var(--heading-color); }
+.spdt figcaption b { font-weight: 600; }
+.spdt figcaption span { display: block; font-size: 0.8rem; color: var(--text-muted-color); }
+.spdt-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+@media (max-width: 575px) { .spdt-pair { grid-template-columns: 1fr; } .spdt-panel { padding: 1rem; } }
+
+.spdt canvas { display: block; width: 100%; height: auto; border-radius: 0.3rem; }
+.spdt-scale { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem; font-size: 0.78rem; color: var(--text-muted-color); font-variant-numeric: tabular-nums; }
+.spdt-scale i { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #0e3d7e, #257de0, #cce3fd); }
+.spdt-scale-dark i { background: linear-gradient(90deg, #07101d, #257de0, #ffffff); }
+
+.spdt-legend { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; margin-bottom: 0.4rem; font-size: 0.8rem; color: var(--text-color); }
+.spdt-legend i { display: inline-block; width: 16px; height: 3px; margin-right: 0.4rem; vertical-align: middle; border-radius: 2px; }
+.spdt-legend .l1 { background: var(--s1); }
+.spdt-legend .l2 { background: var(--s2); }
+
+.spdt-chart { position: relative; }
+.spdt-chart svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+.spdt-chart text { fill: var(--text-muted-color); font-size: 11px; font-variant-numeric: tabular-nums; }
+.spdt-chart .grid { stroke: var(--grid); stroke-width: 1; }
+.spdt-chart .ref { stroke: var(--text-muted-color); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.spdt-chart .c1 { stroke: var(--s1); }
+.spdt-chart .c2 { stroke: var(--s2); }
+.spdt-chart path { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spdt-chart .stem { stroke-width: 2; }
+.spdt-chart circle { stroke: var(--card-bg); stroke-width: 1.5; }
+.spdt-chart circle.c1 { fill: var(--s1); }
+.spdt-chart circle.c2 { fill: var(--s2); }
+.spdt-chart .cross { stroke: var(--line); stroke-width: 1; }
+.spdt-tip {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--main-bg);
+  color: var(--text-color);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  white-space: pre;
+  pointer-events: none;
+}
+.spdt-table { width: 100%; font-variant-numeric: tabular-nums; }
+.spdt .spdt-frame { max-height: 640px; overflow: auto; border-radius: 0.3rem; }
+.spdt .spdt-frame canvas { max-width: none; border-radius: 0; }
+/* Line the pattern up with the plot area of the chart below it */
+.spdt #spdt-pattern { width: calc(100% - 68px); margin-left: 56px; }
+.spdt mjx-container[display='true'] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
