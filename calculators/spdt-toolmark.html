@@ -6,7 +6,7 @@ permalink: /tools/spdt-toolmark/
 math: true
 toc: true
 ---
-<link rel="stylesheet" href="{{ '/assets/css/spdt-toolmark.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/spdt-toolmark.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 
 <div class="spdt" id="spdt">
   <p>Single-point diamond turning (SPDT) leaves a fine spiral groove on the part. Enter the cutting
@@ -36,8 +36,7 @@ toc: true
   <div class="spdt-panel">
     <figure>
       <figcaption><b>Simulated measurement, full field of view</b><span id="spdt-full-cap"></span></figcaption>
-      <button type="button" class="spdt-btn" id="spdt-zoom" aria-pressed="false">Enlarge map</button>
-      <div class="spdt-report" id="spdt-report">
+      <div class="spdt-report">
         <div class="spdt-map">
           <div class="spdt-map-title" id="spdt-full-title"></div>
           <div class="spdt-map-body" id="spdt-map-body">
@@ -134,5 +133,5 @@ toc: true
   </ul>
 </div>
 
-<script defer src="{{ '/assets/js/spdt-toolmark/model.js' | relative_url }}"></script>
-<script defer src="{{ '/assets/js/spdt-toolmark/ui.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/spdt-toolmark/model.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/js/spdt-toolmark/ui.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

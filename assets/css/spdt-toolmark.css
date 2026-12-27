@@ -32,8 +32,8 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
 
 .spdt-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 1rem; align-items: start; }
 @media (min-width: 1200px) {
-  .spdt-fields { grid-template-columns: repeat(4, 155px); column-gap: 1.5rem; }
-  .spdt-fields[data-fields='light'] { grid-template-columns: repeat(5, minmax(0, 155px)); }
+  .spdt-fields { grid-template-columns: repeat(4, 155px); justify-content: space-between; }
+  .spdt-fields[data-fields='light'] { grid-template-columns: repeat(5, minmax(0, 155px)); column-gap: 1.25rem; }
 }
 .spdt-field label { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; color: var(--heading-color); }
 .spdt-input { display: flex; align-items: center; gap: 0.5rem; }
@@ -105,11 +105,10 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
   pointer-events: none;
 }
 .spdt-table { width: 100%; font-variant-numeric: tabular-nums; }
-/* Measurement report: map with rulers and color bar, height parameters beside it */
-.spdt-report { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.25rem; }
-.spdt-map { flex: 1 1 480px; min-width: 0; border: 1px solid var(--line); }
+/* Measurement report: map with rulers and color bar, height parameters below it */
+.spdt-report { display: grid; gap: 1rem; }
+.spdt-map { min-width: 0; border: 1px solid var(--line); }
 #spdt-pattern-map { width: fit-content; max-width: 100%; }
-.spdt-report.wide .spdt-map { flex-basis: 100%; }
 .spdt-map-title { padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line); font-size: 0.95rem; color: var(--heading-color); }
 .spdt-map-body { display: flex; gap: 14px; margin: 0.8rem; }
 .spdt-frame { display: grid; grid-template-columns: 44px max-content; flex: 0 1 auto; align-self: flex-start; min-width: 0; }
@@ -132,18 +131,18 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
 .spdt-bar.gray div { background: linear-gradient(0deg, #000, #fff); }
 .spdt-bar span { position: absolute; left: 13px; line-height: 0; white-space: nowrap; }
 .spdt-bar span::before { content: ''; display: inline-block; width: 6px; height: 1px; margin-right: 4px; vertical-align: middle; background: var(--text-color); }
-.spdt-iso { flex: 1 1 210px; max-width: 300px; }
 .spdt-iso table { width: 100%; margin: 0; border: 1px solid var(--line); border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .spdt-iso caption { caption-side: top; padding: 0.4rem 0.6rem; border: 1px solid var(--line); border-bottom: 0; background: rgb(128 128 128 / 22%); font-size: 0.95rem; font-weight: 700; color: var(--heading-color); }
 .spdt-iso th, .spdt-iso td { padding: 0.25rem 0.6rem; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
 .spdt-iso thead th { background: rgb(128 128 128 / 12%); font-weight: 700; }
 .spdt-iso tbody th { background: rgb(128 128 128 / 6%); }
-.spdt-iso td:nth-child(2) { text-align: right; }
+.spdt-iso td:nth-child(3n + 2) { text-align: right; }
 
-/* This page only: use the side panel's space, so the map and its table fit side by side */
+/* This page only: use the side panel's space. The map sets the width, and the rest lines up with it. */
+.spdt { max-width: 900px; }
 @media (min-width: 1200px) {
   #panel-wrapper { display: none; }
-  main[aria-label='Main Content'], #tail-wrapper { width: 100%; }
+  main[aria-label='Main Content'] { width: 100%; }
+  #tail-wrapper { width: 100%; max-width: 956px; }
 }
-.spdt #spdt-zoom { margin-bottom: 0.6rem; }
 .spdt mjx-container[display='true'] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
