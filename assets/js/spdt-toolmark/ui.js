@@ -22,7 +22,7 @@
     { group: 'cut', key: 'pv', label: 'Measured toolmark PV (optional)', unit: 'nm', min: 0.001, max: 10000, optional: true },
     { group: 'scope', key: 'objective', label: 'Objective', def: '10', list: { ...Object.fromEntries(Object.keys(OBJECTIVES).map((m) => [m, m + '×'])), custom: 'Custom' } },
     { group: 'scope', key: 'fov', label: 'Field of view (width)', unit: 'µm', min: 5, max: 20000, def: 870 },
-    { group: 'scope', key: 'res', label: 'Optical resolution (Sparrow)', unit: 'µm', min: 0.1, max: 50, def: 0.95 },
+    { group: 'scope', key: 'res', label: 'Optical resolution (0.5 λ/NA)', help: 'Finest spacing the objective can separate, from its data sheet.', unit: 'µm', min: 0.1, max: 50, def: 0.95 },
     { group: 'scope', key: 'pixels', label: 'Camera pixels across', unit: 'px', min: 64, max: 2048, def: 1000, integer: true },
     { group: 'scope', key: 'angle', label: 'Groove tilt from camera columns', unit: '°', min: 0, max: 90, def: 0, linear: true },
     { group: 'scope', key: 'offset', label: 'Distance from part center', unit: 'mm', min: 0, max: 500, def: 10, linear: true, sliderMax: 100 },
@@ -121,6 +121,10 @@
       box.append(slider);
       c.slider = slider;
     }
+    if (f.help) {
+      box.append(el('small', { id: id + '-help' }, f.help));
+      input.setAttribute('aria-describedby', id + '-help');
+    }
     return box;
   }
 
@@ -216,18 +220,18 @@
   }
 
   /**
-   * Line/stem chart. series: {type: 'line'|'dots'|'stems', cls, points: [[x, y]]}.
+   * Line/stem chart. series: {type: 'line'|'stems', cls, points: [[x, y]]}.
    * `tips` are the hover stops: {x, y, text}.
    */
   function chart(target, o) {
     const W = Math.max(240, target.clientWidth);
     const H = o.height || 240;
-    const m = { l: 56, r: 12, t: o.refs ? 28 : 12, b: 40 };
+    const m = { l: 56, r: 12, t: 12, b: 40 };
     const scale = (range, log, a, b) => (v) => {
       const t = log ? Math.log(v / range[0]) / Math.log(range[1] / range[0]) : (v - range[0]) / (range[1] - range[0]);
       return a + t * (b - a);
     };
-    const X = scale(o.x, o.logX, m.l, W - m.r);
+    const X = scale(o.x, false, m.l, W - m.r);
     const Y = scale(o.y, o.logY, H - m.b, m.t);
     const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': o.title });
 
@@ -235,29 +239,21 @@
       s.append(svg('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }));
       s.append(svg('text', { x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, tick(v, o.logY)));
     });
-    (o.logX ? logTicks(o.x, 6) : linearTicks(o.x, W < 420 ? 4 : 8)).forEach((v) => {
+    linearTicks(o.x, W < 420 ? 4 : 8).forEach((v) => {
       s.append(svg('text', { x: X(v), y: H - m.b + 16, 'text-anchor': 'middle' }, tick(v, false)));
     });
     s.append(svg('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle' }, o.xLabel));
     s.append(svg('text', { x: 12, y: (m.t + H - m.b) / 2, 'text-anchor': 'middle', transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})` }, o.yLabel));
 
-    // Labels sit outside the pair of lines so that close lines stay readable
-    [...(o.refs || [])].sort((a, b) => a.x - b.x).forEach((r, i) => {
-      const x = X(r.x);
-      const right = i === 0;
-      s.append(svg('line', { class: 'ref', x1: x, x2: x, y1: 10, y2: H - m.b }));
-      s.append(svg('text', { x: x + (right ? -5 : 5), y: 18, 'text-anchor': right ? 'end' : 'start' }, r.label));
-    });
     o.series.forEach((q) => {
       if (q.type === 'line') {
         s.append(svg('path', { class: q.cls, d: 'M' + q.points.map(([x, y]) => X(x).toFixed(1) + ' ' + Y(y).toFixed(1)).join('L') }));
       }
       if (q.type === 'stems') {
-        q.points.forEach(([x, y]) => s.append(svg('line', { class: 'stem ' + q.cls, x1: X(x), x2: X(x), y1: H - m.b, y2: Y(y) })));
-      }
-      if (q.type !== 'line') {
-        const r = q.type === 'stems' ? 5 : Math.min(4, Math.max(2, (W / q.points.length) * 0.3));
-        q.points.forEach(([x, y]) => s.append(svg('circle', { class: q.cls, cx: X(x), cy: Y(y), r })));
+        q.points.forEach(([x, y]) => {
+          s.append(svg('line', { class: 'stem ' + q.cls, x1: X(x), x2: X(x), y1: H - m.b, y2: Y(y) }));
+          s.append(svg('circle', { class: q.cls, cx: X(x), cy: Y(y), r: 5 }));
+        });
       }
     });
 
@@ -338,12 +334,13 @@
     stats($('cut-stats'), [
       ['Groove pitch (feed per turn)', length(pitch)],
       ['Theoretical PV', height(theory.pv)],
-      [state.pv ? 'Ra from measured PV' : 'Ra', height(used.ra)],
-      [state.pv ? 'Rq from measured PV' : 'Rq', height(used.rq)],
+      [state.pv ? 'Ra from measured PV' : 'Theoretical Ra', height(used.ra)],
+      [state.pv ? 'Rq from measured PV' : 'Theoretical Rq', height(used.rq)],
       ['Spatial frequency', num(1000 / pitch) + ' /mm'],
     ]);
     note($('cut-note'), [
       state.pv && `Using your measured PV of ${height(state.pv)}, ${num(state.pv / theory.pv)} times the theoretical cusp. The cusp shape is kept and only its height changes.`,
+      !state.pv && 'These are the geometric minimum. Real surfaces are rougher, especially at fine feeds, so enter a measured PV if you have one.',
     ]);
     const points = [];
     const tips = [];
@@ -384,132 +381,48 @@
 
   function drawScope(s) {
     const c = M.classify(s);
-    const n = s.pixels;
     const [head, body] = verdict(c, s);
     $('verdict').replaceChildren(el('b', {}, head), body);
-    const flat = s.pv * 1e-6;
-
-    // Area shown close up: enough grooves, false periods and pixels, but not so many grooves that the drawing itself aliases
-    const alias = c.state === 'aliased' && Number.isFinite(c.apparentPitch) ? 3 * c.apparentPitch : 0;
-    const want = Math.max(6 * s.pitch, 12 * c.pixel, Math.min(alias, 40 * s.pitch));
-    const count = Math.min(n, Math.ceil(want / c.pixel));
-    const first = Math.floor((n - count) / 2);
-    const size = count * c.pixel;
-    const x0 = M.pixelCenter(first, s) - c.pixel / 2;
-
-    const T = 480;
-    const turns = M.spiral(s);
-    const actual = new Float32Array(T * T);
-    for (let j = 0; j < T; j++) {
-      const y = x0 + ((j + 0.5) / T) * size;
-      for (let i = 0; i < T; i++) actual[j * T + i] = M.cuspHeight(turns(x0 + ((i + 0.5) / T) * size, y), s.pv);
-    }
-    const full = [-s.pv / 3, (2 * s.pv) / 3];
-    paint($('true'), actual, T, T, HEIGHT, full, flat);
-    scaleLabels('true', full, flat);
-    $('true-cap').textContent = `${length(size)} wide, at the center of the field`;
-
-    const measure = M.microscope(s);
-    const crop = new Float32Array(count * count);
-    for (let j = 0; j < count; j++) {
-      for (let i = 0; i < count; i++) crop[j * count + i] = measure(M.pixelCenter(first + i, s), M.pixelCenter(first + j, s));
-    }
-    const cr = range(crop);
-    // Whole-number enlargement keeps every camera pixel a crisp square
-    const zoom = Math.max(1, Math.round(T / count));
-    const big = new Float32Array((count * zoom) ** 2);
-    for (let j = 0; j < count * zoom; j++) {
-      for (let i = 0; i < count * zoom; i++) big[j * count * zoom + i] = crop[Math.floor(j / zoom) * count + Math.floor(i / zoom)];
-    }
-    paint($('crop'), big, count * zoom, count * zoom, HEIGHT, cr, flat);
-    scaleLabels('crop', cr, flat);
-    $('crop-cap').textContent = `${count} × ${count} pixels, own color scale`;
-
     stats($('scope-stats'), [
       ['Pixel size on the part', length(c.pixel)],
       ['Shortest period the camera can sample', length(2 * c.pixel)],
       ['Shortest period the optics pass', length(s.resolution)],
-      ['Measured PV here', cr[1] - cr[0] <= flat ? '0 nm' : height(cr[1] - cr[0])],
+      ['Measured PV', measuredPv],
       ['Actual PV', height(s.pv)],
     ]);
     note($('scope-note'), [
       s.pv > 70 && 'This toolmark is tall enough that a real microscope may no longer respond linearly, so treat the measured heights as approximate.',
       s.fov < 2 * s.pitch && 'The field of view covers fewer than two grooves.',
     ]);
-
-    drawLine(s, c, measure, first, count);
-    drawTransfer(s, c);
   }
 
-  function drawLine(s, c, measure, first, count) {
-    const alongRow = s.angle <= 45;
-    const mid = M.pixelCenter(Math.floor(s.pixels / 2), s);
-    const at = (fn, v) => (alongRow ? fn(v, mid) : fn(mid, v));
-    const turns = M.spiral(s);
-    const start = M.pixelCenter(first, s) - c.pixel / 2;
-    const end = start + count * c.pixel;
-    const N = Math.min(6000, Math.max(600, Math.ceil(((end - start) / s.pitch) * 40)));
-    const truth = [];
-    for (let i = 0; i <= N; i++) {
-      const v = start + ((end - start) * i) / N;
-      truth.push([v, M.cuspHeight(at(turns, v), s.pv)]);
-    }
-    const seen = [];
-    const tips = [];
-    for (let i = 0; i < count; i++) {
-      const v = M.pixelCenter(first + i, s);
-      const h = at(measure, v);
-      const t = M.cuspHeight(at(turns, v), s.pv);
-      seen.push([v, h]);
-      tips.push({ x: v, text: `${signed(v)} µm\nActual ${signed(t)} nm\nMeasured ${signed(h)} nm` });
-    }
-    $('line-cap').textContent = alongRow ? 'Along a camera row through the center' : 'Along a camera column through the center';
-    chart($('line-chart'), {
-      title: 'Actual and measured height along one line of pixels', x: [start, end], y: [-0.45 * s.pv, 0.78 * s.pv],
-      xLabel: 'Position in the field (µm)', yLabel: 'Height (nm)', tips,
-      series: [
-        { type: 'line', cls: 'c1', points: truth },
-        { type: 'line', cls: 'c2', points: seen },
-        { type: 'dots', cls: 'c2', points: seen },
-      ],
-    });
-  }
+  let measuredPv = ''; // read off the full frame, so it follows a moment after the rest
+  let actualPixels = false;
 
-  function drawTransfer(s, c) {
-    const lo = Math.min(s.resolution, 2 * c.pixel, s.pitch) / 2;
-    const hi = Math.max(s.resolution, 2 * c.pixel, s.pitch) * 10;
-    const dx = Math.cos((s.angle * Math.PI) / 180);
-    const dy = Math.sin((s.angle * Math.PI) / 180);
-    const T = (p) => 100 * Math.abs(M.systemTransfer(dx / p, dy / p, s.resolution, c.pixel));
-    const points = [];
-    const tips = [];
-    for (let i = 0; i <= 400; i++) {
-      const p = lo * Math.pow(hi / lo, i / 400);
-      points.push([p, T(p)]);
-      tips.push({ x: p, text: `Period ${length(p)}\n${num(T(p), 2)}% kept` });
-    }
-    chart($('itf-chart'), {
-      title: 'Share of the true height kept, against period', x: [lo, hi], y: [0, 100], logX: true,
-      xLabel: 'Period on the surface (µm)', yLabel: 'Amplitude kept (%)', tips,
-      refs: [
-        { x: 2 * c.pixel, label: `Camera limit ${length(2 * c.pixel)}` },
-        { x: s.pitch, label: `Toolmark ${length(s.pitch)}` },
-      ],
-      series: [{ type: 'line', cls: 'c1', points }, { type: 'dots', cls: 'c2', points: [[s.pitch, T(s.pitch)]] }],
-    });
+  /** Whole field shrunk to the page, or one screen dot per camera pixel. */
+  function sizeFull(s) {
+    const canvas = $('full');
+    const native = s.pixels / (window.devicePixelRatio || 1);
+    const shrunk = !actualPixels && native > canvas.parentElement.clientWidth;
+    canvas.style.width = actualPixels ? native + 'px' : '100%';
+    $('zoom').textContent = actualPixels ? 'Show whole field' : 'Show actual pixels';
+    $('zoom').setAttribute('aria-pressed', String(actualPixels));
+    $('full-cap').textContent = `${length(s.fov)} wide, ${s.pixels} × ${s.pixels} pixels.` +
+      (actualPixels ? ' Scroll to see the rest.' : '') +
+      (shrunk ? ' Shrunk to fit, so fine stripes can blur or form patterns that are not in the data. Actual pixels show them as measured.' : '');
   }
 
   function drawFull(s) {
     const n = s.pixels;
     const data = M.frame(s);
     const canvas = $('full');
-    // One screen dot per camera pixel: shrinking the frame would add moire of its own
-    canvas.style.width = n / (window.devicePixelRatio || 1) + 'px';
     const r = range(data);
     const flat = s.pv * 1e-6;
     paint(canvas, data, n, n, HEIGHT, r, flat);
     scaleLabels('full', r, flat);
-    $('full-cap').textContent = `${length(s.fov)} wide, one screen dot per camera pixel, own color scale. Scroll to see the rest if it does not fit`;
+    measuredPv = r[1] - r[0] <= flat ? '0 nm' : height(r[1] - r[0]);
+    drawScope(s);
+    sizeFull(s);
   }
 
   function drawLight(pitch, pv) {
@@ -637,6 +550,10 @@
     $('reset').addEventListener('click', () => {
       Object.assign(state, defaults);
       sync();
+    });
+    $('zoom').addEventListener('click', () => {
+      actualPixels = !actualPixels;
+      sizeFull({ fov: state.fov, pixels: state.pixels });
     });
     $('copy').addEventListener('click', async () => {
       writeHash();

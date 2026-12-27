@@ -14,6 +14,21 @@ test('pitch and cusp height', () => {
   assert.equal(M.cusp(0.001, 5), null);
 });
 
+test('Ra agrees with overlapping circular tool passes', () => {
+  // Lower envelope of the passes: no cusp formula involved
+  const R = 312.8;
+  const f = 3;
+  const N = 100000;
+  const z = Array.from({ length: N }, (_, i) => {
+    const x = (i / N) * f;
+    return 1000 * Math.min(...[-1, 0, 1, 2].map((k) => R - Math.sqrt(R * R - (x - k * f) ** 2)));
+  });
+  const mean = z.reduce((a, b) => a + b) / N;
+  const ra = z.reduce((a, b) => a + Math.abs(b - mean), 0) / N;
+  near(M.cusp(R / 1000, f).ra, ra, 1e-4);
+  near(ra, 0.923, 1e-3); // 0.032 f^2 / R
+});
+
 test('Ra and Rq match a numerical average', () => {
   const N = 200000;
   let a = 0;

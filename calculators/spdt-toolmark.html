@@ -37,29 +37,9 @@ toc: true
     <p class="spdt-verdict" id="spdt-verdict" role="status"></p>
     <dl class="spdt-stats" id="spdt-scope-stats"></dl>
     <p class="spdt-note" id="spdt-scope-note" hidden></p>
-    <div class="spdt-pair">
-      <figure>
-        <figcaption><b>Actual surface</b><span id="spdt-true-cap"></span></figcaption>
-        <canvas id="spdt-true" width="480" height="480" role="img" aria-label="Height map of the actual surface near the center of the field"></canvas>
-        <div class="spdt-scale"><span id="spdt-true-lo"></span><i></i><span id="spdt-true-hi"></span></div>
-      </figure>
-      <figure>
-        <figcaption><b>Measured, same area</b><span id="spdt-crop-cap"></span></figcaption>
-        <canvas id="spdt-crop" width="480" height="480" role="img" aria-label="Simulated microscope height map of the same area, one square per camera pixel"></canvas>
-        <div class="spdt-scale"><span id="spdt-crop-lo"></span><i></i><span id="spdt-crop-hi"></span></div>
-      </figure>
-    </div>
     <figure>
-      <figcaption><b>Profile along one line of camera pixels</b><span id="spdt-line-cap"></span></figcaption>
-      <div class="spdt-legend"><span><i class="l1"></i>Actual surface</span><span><i class="l2"></i>Measured, one dot per pixel</span></div>
-      <div class="spdt-chart" id="spdt-line-chart"></div>
-    </figure>
-    <figure>
-      <figcaption><b>How much of each period survives</b><span>Optics and pixel averaging together</span></figcaption>
-      <div class="spdt-chart" id="spdt-itf-chart"></div>
-    </figure>
-    <figure>
-      <figcaption><b>Measured, full field of view</b><span id="spdt-full-cap"></span></figcaption>
+      <figcaption><b>Simulated measurement, full field of view</b><span id="spdt-full-cap"></span></figcaption>
+      <button type="button" class="spdt-btn" id="spdt-zoom" aria-pressed="false">Show actual pixels</button>
       <div class="spdt-frame" tabindex="0"><canvas id="spdt-full" width="480" height="480" role="img" aria-label="Simulated microscope height map over the full field of view"></canvas></div>
       <div class="spdt-scale"><span id="spdt-full-lo"></span><i></i><span id="spdt-full-hi"></span></div>
     </figure>
@@ -91,14 +71,16 @@ toc: true
   A round nose of radius \(R\) leaves a cusp of height
   \[ \mathrm{PV} = R - \sqrt{R^2 - f^2/4} \approx \frac{f^2}{8R}, \]
   with \(R_a \approx 0.257\,\mathrm{PV}\) and \(R_q \approx 0.298\,\mathrm{PV}\).
-  This is the smallest mark the geometry allows. Edge waviness, vibration, and the way the material springs
-  back or swells usually make the real one taller. If you have measured it, enter that height and the rest
-  of the page will use it.</p>
+  These values come from geometry alone, so real surfaces are rougher. The gap is widest at fine feeds, where the
+  material, the tool edge, and vibration matter more than the cusp. Li et al. measured an \(R_a\) of 7 nm on Al6061
+  with a 0.3128 mm tool at 3 µm per turn, where the formula gives 0.92 nm. If you have measured the
+  toolmark, enter its height and the rest of the page will use it.</p>
   <h3 id="method-microscope">Microscope</h3>
   <p>For heights well below a quarter of the wavelength, an interference microscope acts as a linear filter.
   The model multiplies each harmonic of the cusp by the diffraction-limited transfer function, then by the averaging over a square pixel of width \(p\):
   \[ T(\nu) = \frac{2}{\pi}\left[\cos^{-1}\nu - \nu\sqrt{1-\nu^2}\right]\mathrm{sinc}(p f_x)\,\mathrm{sinc}(p f_y). \]
-  Here \(\nu = d\sqrt{f_x^2+f_y^2}\), and \(d\) is the optical resolution by the Sparrow criterion, \(0.5\lambda/\mathrm{NA}\), which is how makers usually quote it. The result is
+  Here \(\nu = d\sqrt{f_x^2+f_y^2}\), and \(d = 0.5\lambda/\mathrm{NA}\) is the optical resolution. This is the Sparrow criterion: the
+  spacing at which the images of two points just merge into one. The result is
   then sampled at the pixel centers. A mark finer than two pixels but coarser than \(d\) still reaches the
   camera, and shows up as a false, longer period.</p>
   <h3 id="method-diffraction">Diffraction</h3>
@@ -116,6 +98,7 @@ toc: true
   <h3 id="references">References</h3>
   <ul>
     <li>C. He and W. Zong, "Influencing factors and theoretical models for the surface topography in diamond turning process: a review," <i>Micromachines</i> 10, 288 (2019). <a href="https://doi.org/10.3390/mi10050288">https://doi.org/10.3390/mi10050288</a></li>
+    <li>L. H. Li, N. H. Yu, C. Y. Chan, and W. B. Lee, "Al6061 surface roughness and optical reflectance when machined by single point diamond turning at a low feed rate," <i>PLoS ONE</i> 13, e0195083 (2018). <a href="https://doi.org/10.1371/journal.pone.0195083">https://doi.org/10.1371/journal.pone.0195083</a></li>
     <li>P. de Groot, "Principles of interference microscopy for the measurement of surface topography," <i>Adv. Opt. Photon.</i> 7, 1 (2015). <a href="https://doi.org/10.1364/AOP.7.000001">https://doi.org/10.1364/AOP.7.000001</a></li>
     <li>P. de Groot and X. Colonna de Lega, "Interpreting interferometric height measurements using the instrument transfer function," in <i>Fringe 2005</i>, 30–37 (2006). <a href="https://doi.org/10.1007/3-540-29303-5_3">https://doi.org/10.1007/3-540-29303-5_3</a></li>
     <li>J. E. Harvey, A. Krywonos, and D. Bogunovic, "Nonparaxial scalar treatment of sinusoidal phase gratings," <i>J. Opt. Soc. Am. A</i> 23, 858 (2006). <a href="https://doi.org/10.1364/JOSAA.23.000858">https://doi.org/10.1364/JOSAA.23.000858</a></li>
