@@ -424,7 +424,9 @@
     const across = side === 'x';
     const box = across ? [size, 34] : [44, size];
     const s = svg('svg', { width: box[0], height: box[1], viewBox: `0 0 ${box.join(' ')}`, 'aria-hidden': 'true' });
-    const major = linearTicks([lo, hi], Math.min(8, Math.max(1, Math.floor(size / 60))));
+    let count = Math.min(8, Math.ceil(size / 60));
+    let major = linearTicks([lo, hi], count);
+    while (major.length < 2 && size > 80) major = linearTicks([lo, hi], ++count); // a lone 0 gives no scale
     const minor = (major.length > 1 ? major[1] - major[0] : hi - lo) / 5;
     const at = (v) => (across ? (v - lo) / (hi - lo) : (hi - v) / (hi - lo)) * size;
     for (let i = Math.ceil(lo / minor - 1e-9); i * minor <= hi + minor * 1e-9; i++) {
