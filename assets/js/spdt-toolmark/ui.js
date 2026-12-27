@@ -19,7 +19,7 @@
     { group: 'cut', key: 'radius', label: 'Tool nose radius', unit: 'mm', min: 0.01, max: 100, def: 0.5 },
     { group: 'cut', key: 'rpm', label: 'Spindle speed', unit: 'RPM', min: 10, max: 20000, def: 1000 },
     { group: 'cut', key: 'feed', label: 'Feed', min: 0.001, max: 1000, def: 5, options: { key: 'feedUnit', def: 'mmmin', list: { mmmin: 'mm/min', umrev: 'µm/rev' } } },
-    { group: 'cut', key: 'pv', label: 'Measured toolmark PV (optional)', unit: 'nm', min: 0.001, max: 10000, optional: true },
+    { group: 'cut', key: 'pv', label: 'Measured toolmark PV (optional)', unit: 'nm', min: 0.001, max: 10000, optional: true, placeholder: 'use theory' },
     { group: 'scope', key: 'objective', label: 'Objective', def: '20', list: { ...Object.fromEntries(Object.keys(OBJECTIVES).map((m) => [m, m + '×'])), custom: 'Custom' } },
     { group: 'scope', key: 'fov', label: 'Field of view (width)', unit: 'µm', min: 5, max: 20000, def: 430 },
     { group: 'scope', key: 'na', label: 'Numerical aperture (NA)', unit: '', min: 0.01, max: 0.95, def: 0.4 },
@@ -27,6 +27,8 @@
     { group: 'scope', key: 'pixels', label: 'Camera pixels across', unit: 'px', min: 64, max: 2048, def: 1024, integer: true },
     { group: 'scope', key: 'angle', label: 'Groove tilt from camera columns', unit: '°', min: 0, max: 90, def: 0, linear: true },
     { group: 'scope', key: 'offset', label: 'Distance from part center', unit: 'mm', min: 0, max: 500, def: 5, linear: true, sliderMax: 100 },
+    { group: 'scope', key: 'barMin', label: 'Color bar minimum (optional)', unit: 'nm', min: -100000, max: 100000, optional: true, placeholder: 'auto' },
+    { group: 'scope', key: 'barMax', label: 'Color bar maximum (optional)', unit: 'nm', min: -100000, max: 100000, optional: true, placeholder: 'auto' },
     { group: 'light', key: 'wl', label: 'Wavelength', unit: 'nm', min: 10, max: 20000, def: 633 },
     { group: 'light', key: 'dist', label: 'Surface to detector', unit: 'mm', min: 0.1, max: 100000, def: 100 },
     { group: 'light', key: 'detW', label: 'Detector width', unit: 'mm', min: 0.1, max: 2000, def: 36 },
@@ -84,7 +86,7 @@
       return box;
     }
     const input = el('input', { id, type: 'number', step: 'any', min: f.min, max: f.max, inputmode: 'decimal' });
-    if (f.optional) input.placeholder = 'use theory';
+    if (f.optional) input.placeholder = f.placeholder;
     const row = el('div', { class: 'spdt-input' }, input);
     box.append(row);
     const c = (controls[f.key] = { f, input });
@@ -402,13 +404,14 @@
     ]);
     note($('scope-note'), [
       s.pv > state.scopeWl / 8 && 'This toolmark is tall enough that a real microscope may no longer respond linearly, so treat the measured heights as approximate.',
+      map && map.rejected && 'The color bar minimum is not below the maximum, so the map uses the automatic range.',
       s.fov < 2 * s.pitch && 'The field of view covers fewer than two grooves.',
     ]);
   }
 
   let measuredPv = ''; // read off the full frame, so it follows a moment after the rest
   let enlarged = false;
-  let map = null; // last frame: heights with y upwards, and the color limit
+  let map = null; // last frame: heights with y upwards, and the color bar's range
 
   const RULER = 44 + 78; // width taken by the vertical ruler and the color bar
 
@@ -436,11 +439,11 @@
     target.replaceChildren(s);
   }
 
-  /** Labels of a color bar, evenly spaced from top to bottom. */
+  /** Labels of a color bar: [text, distance from the top as a fraction]. */
   function bar(target, labels) {
-    target.replaceChildren(...labels.map((text, i) => {
+    target.replaceChildren(...labels.map(([text, at]) => {
       const e = el('span', {}, text);
-      e.style.top = (100 * i) / (labels.length - 1) + '%';
+      e.style.top = 100 * at + '%';
       return e;
     }));
   }
@@ -451,7 +454,7 @@
     const dpr = window.devicePixelRatio || 1;
     const room = Math.max(160, $('map-body').clientWidth - RULER);
     const n = s.pixels;
-    paint($('full'), map.data, n, n, HEIGHT, [-map.limit, map.limit]);
+    paint($('full'), map.data, n, n, HEIGHT, map.range);
     // Whole dots per pixel when they fit. Otherwise the browser shrinks the map smoothly.
     const size = Math.min(room, (n * Math.max(1, Math.floor((room * dpr) / n))) / dpr);
     const fit = (size * dpr) / n;
@@ -481,9 +484,13 @@
     const limit = major * Math.ceil(Math.max(peak, major) / major - 1e-9);
     const upright = new Float32Array(n * n); // y runs upwards on the map
     for (let j = 0; j < n; j++) upright.set(data.subarray(j * n, (j + 1) * n), (n - 1 - j) * n);
-    map = { data: upright, limit };
-    const steps = Math.round((2 * limit) / major);
-    bar($('bar'), Array.from({ length: steps + 1 }, (_, i) => tick(limit - i * major, false)));
+    const chosen = [state.barMin ?? -limit, state.barMax ?? limit];
+    const rejected = chosen[0] >= chosen[1];
+    const range = rejected ? [-limit, limit] : chosen;
+    map = { data: upright, range, rejected };
+    const [lo, hi] = range;
+    const inner = linearTicks(range, 6).filter((v) => Math.min(v - lo, hi - v) > 0.05 * (hi - lo));
+    bar($('bar'), [hi, ...inner, lo].map((v) => [tick(v, false), (hi - v) / (hi - lo)]));
 
     $('full-title').textContent = `${state.objective === 'custom' ? 'Custom objective' : state.objective + '×'}, ${num(state.offset)} mm from part center`;
     const cell = (v) => (v === null ? '–' : v.toFixed(4));
@@ -588,7 +595,7 @@
     ruler($('pattern-x'), 'x', width, [-state.detW / 2, state.detW / 2], 'mm');
     ruler($('pattern-y'), 'y', (width * h) / w, [-state.detH / 2, state.detH / 2], 'mm');
     const skip = [1, 2, 3, 4, 5, 6, 7].find((k) => lo % k === 0 && -lo / k <= 7) || -lo;
-    bar($('pattern-bar'), Array.from({ length: -lo / skip + 1 }, (_, i) => tick(Math.pow(10, -i * skip), true)));
+    bar($('pattern-bar'), Array.from({ length: -lo / skip + 1 }, (_, i) => [tick(Math.pow(10, -i * skip), true), (i * skip) / -lo]));
     $('pattern-title').textContent = `${num(state.detW)} × ${num(state.detH)} mm detector, ${num(state.dist)} mm from surface`;
     $('pattern-cap').textContent = 'Specular beam at the center. Brightness is the share of light in each order, on a log scale, so a camera would show the weak orders far dimmer.' +
       (spots.some((o) => M.spotRadius(o, s).across < SPOT * mm) ? ' Spots are drawn larger than life.' : '');
