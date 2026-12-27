@@ -1,0 +1,138 @@
+---
+layout: page
+title: SPDT Toolmark Analyzer
+description: Predict the toolmark of a diamond-turned surface, how an interference microscope would measure it, and where it diffracts light.
+permalink: /tools/spdt-toolmark/
+math: true
+toc: true
+---
+<link rel="stylesheet" href="{{ '/assets/css/spdt-toolmark.css' | relative_url }}">
+
+<div class="spdt" id="spdt">
+  <p>Single-point diamond turning (SPDT) leaves a fine spiral groove on the part. Enter the cutting
+  conditions to see that groove, what an interference microscope would make of it, and where it
+  sends light.</p>
+
+  <div class="spdt-actions">
+    <button type="button" class="spdt-btn" id="spdt-copy">Copy link to these settings</button>
+    <button type="button" class="spdt-btn" id="spdt-reset">Reset</button>
+    <span id="spdt-status" role="status"></span>
+  </div>
+  <noscript><p>This calculator needs JavaScript.</p></noscript>
+
+  <h2 id="toolmark">1. Toolmark</h2>
+  <div class="spdt-panel">
+    <div class="spdt-fields" data-fields="cut"></div>
+    <dl class="spdt-stats" id="spdt-cut-stats"></dl>
+    <p class="spdt-note" id="spdt-cut-note" hidden></p>
+    <figure>
+      <figcaption><b>Surface profile across the grooves</b><span>Height is stretched far more than width.</span></figcaption>
+      <div class="spdt-chart" id="spdt-cut-chart"></div>
+    </figure>
+    <p class="spdt-formula"><b>How Ra is found.</b> Ra is the average distance between the profile and its mean height. For a round-nosed tool, <span id="spdt-cut-ra"></span>.</p>
+  </div>
+
+  <h2 id="microscope">2. Seen by an interference microscope</h2>
+  <div class="spdt-panel">
+    <div class="spdt-fields" data-fields="scope"></div>
+    <p class="spdt-verdict" id="spdt-verdict" role="status"></p>
+    <dl class="spdt-stats" id="spdt-scope-stats"></dl>
+    <p class="spdt-note" id="spdt-scope-note" hidden></p>
+    <figure>
+      <figcaption><b>Simulated measurement, full field of view</b><span id="spdt-full-cap"></span></figcaption>
+      <button type="button" class="spdt-btn" id="spdt-zoom" aria-pressed="false">Enlarge map</button>
+      <div class="spdt-report" id="spdt-report">
+        <div class="spdt-map">
+          <div class="spdt-map-title" id="spdt-full-title"></div>
+          <div class="spdt-map-body" id="spdt-map-body">
+            <div class="spdt-frame">
+              <div id="spdt-axis-y"></div>
+              <canvas id="spdt-full" width="480" height="480" role="img" aria-label="Simulated microscope height map over the full field of view"></canvas>
+              <div class="spdt-axis-corner" id="spdt-axis-unit"></div>
+              <div id="spdt-axis-x"></div>
+            </div>
+            <div class="spdt-bar"><b>nm</b><div id="spdt-bar"></div></div>
+          </div>
+        </div>
+        <div class="spdt-iso" id="spdt-iso"></div>
+      </div>
+    </figure>
+    <p class="spdt-formula"><b>Why simulate the measurement.</b> Toolmarks can be finer than the spacing an instrument can sample. They then alias, and the map shows stripes with a period that is not on the surface. This simulation checks whether that happens for a given toolmark and microscope. <span id="spdt-purpose"></span></p>
+  </div>
+
+  <h2 id="diffraction">3. Diffraction</h2>
+  <div class="spdt-panel">
+    <div class="spdt-fields" data-fields="light"></div>
+    <dl class="spdt-stats" id="spdt-light-stats"></dl>
+    <p class="spdt-note" id="spdt-light-note" hidden></p>
+    <figure>
+      <figcaption><b>Pattern on the detector</b><span id="spdt-pattern-cap"></span></figcaption>
+      <div class="spdt-map" id="spdt-pattern-map">
+        <div class="spdt-map-title" id="spdt-pattern-title"></div>
+        <div class="spdt-map-body">
+          <div class="spdt-frame">
+            <div id="spdt-pattern-y"></div>
+            <canvas id="spdt-pattern" width="1200" height="800" role="img" aria-label="Simulated diffraction spots on the detector"></canvas>
+            <div class="spdt-axis-corner">mm</div>
+            <div id="spdt-pattern-x"></div>
+          </div>
+          <div class="spdt-bar gray"><b>Normalized<br>irradiance</b><div id="spdt-pattern-bar"></div></div>
+        </div>
+      </div>
+    </figure>
+    <figure>
+      <figcaption><b>Diffraction efficiency of each order</b><span>Power in the order divided by all reflected power, log scale</span></figcaption>
+      <div class="spdt-chart" id="spdt-order-chart"></div>
+    </figure>
+    <div class="table-wrapper"><table class="spdt-table">
+      <thead><tr><th>Order</th><th>Angle</th><th>Position</th><th>Gap to next order in</th><th>Efficiency</th></tr></thead>
+      <tbody id="spdt-order-rows"></tbody>
+    </table></div>
+  </div>
+
+  <h2 id="method">How it works</h2>
+  <h3 id="method-toolmark">Toolmark</h3>
+  <p>The tool advances by \(f\) = feed rate / spindle speed on every turn, so the groove pitch is \(f\).
+  A round nose of radius \(R\) leaves a cusp of height
+  \[ \mathrm{PV} = R - \sqrt{R^2 - f^2/4} \approx \frac{f^2}{8R}, \]
+  with \(R_a \approx 0.257\,\mathrm{PV}\) and \(R_q \approx 0.298\,\mathrm{PV}\).
+  These values come from geometry alone, so real surfaces are rougher. The gap is widest at fine feeds, where the
+  material, the tool edge, and vibration matter more than the cusp. Li et al. measured an \(R_a\) of 7 nm on Al6061
+  with a 0.3128 mm tool at 3 µm per turn, where the formula gives 0.92 nm. If you have measured the
+  toolmark, enter its height and the rest of the page will use it.</p>
+  <h3 id="method-microscope">Microscope</h3>
+  <p>For heights well below a quarter of the wavelength, an interference microscope acts as a linear filter.
+  The model multiplies each harmonic of the cusp by the diffraction-limited transfer function, then by the averaging over a square pixel of width \(p\):
+  \[ T(\nu) = \frac{2}{\pi}\left[\cos^{-1}\nu - \nu\sqrt{1-\nu^2}\right]\mathrm{sinc}(p f_x)\,\mathrm{sinc}(p f_y). \]
+  Here \(\nu = d\sqrt{f_x^2+f_y^2}\), and \(d = 0.5\lambda/\mathrm{NA}\) is the optical resolution at the microscope's wavelength \(\lambda\). This is the Sparrow criterion: the
+  spacing at which the images of two points just merge into one. The result is
+  then sampled at the pixel centers. A mark finer than two pixels but coarser than \(d\) still reaches the
+  camera, and shows up as a false, longer period.</p>
+  <h3 id="method-diffraction">Diffraction</h3>
+  <p>The grooves act as a reflection grating. Order \(m\) leaves at \(\theta_m\) and lands a distance \(x_m\) from the specular spot
+  on a detector that faces the specular beam at distance \(L\):
+  \[ \sin\theta_m = \sin\theta_i + \frac{m\lambda}{f}, \quad x_m = L\tan(\theta_m - \theta_i). \]
+  The diffraction efficiency \(\eta_m\) is the squared Fourier coefficient of the phase \(4\pi\cos\theta_i\,h(x)/\lambda\) that the cusp adds to the beam.
+  It is the fraction of the reflected power in order \(m\). A Gaussian spot with \(1/e^2\) radii \(a_m\) and \(b_m\) has a peak irradiance
+  \[ E_m \propto \frac{2\eta_m}{\pi a_m b_m}, \]
+  and the pattern shows the irradiance divided by the highest of these peaks.</p>
+  <h3 id="method-limits">What is left out</h3>
+  <ul>
+    <li>Tool edge defects, vibration, material effects, and random roughness.</li>
+    <li>Microscope noise, lens aberrations, and any filtering by the instrument's software. With toolmarks below a nanometer, noise can hide a mark that this page shows clearly.</li>
+    <li>Polarization. Scalar theory is only a rough guide to the efficiency of each order once the pitch is within a few wavelengths. The angles and positions stay exact.</li>
+    <li>The curve of the grooves inside the beam. The pattern is for a small beam away from the center of a flat part. Light covering the whole part spreads each order into a ring.</li>
+  </ul>
+  <h3 id="references">References</h3>
+  <ul>
+    <li>C. He and W. Zong, "Influencing factors and theoretical models for the surface topography in diamond turning process: a review," <i>Micromachines</i> 10, 288 (2019). <a href="https://doi.org/10.3390/mi10050288">https://doi.org/10.3390/mi10050288</a></li>
+    <li>L. H. Li, N. H. Yu, C. Y. Chan, and W. B. Lee, "Al6061 surface roughness and optical reflectance when machined by single point diamond turning at a low feed rate," <i>PLoS ONE</i> 13, e0195083 (2018). <a href="https://doi.org/10.1371/journal.pone.0195083">https://doi.org/10.1371/journal.pone.0195083</a></li>
+    <li>P. de Groot, "Principles of interference microscopy for the measurement of surface topography," <i>Adv. Opt. Photon.</i> 7, 1 (2015). <a href="https://doi.org/10.1364/AOP.7.000001">https://doi.org/10.1364/AOP.7.000001</a></li>
+    <li>P. de Groot and X. Colonna de Lega, "Interpreting interferometric height measurements using the instrument transfer function," in <i>Fringe 2005</i>, 30–37 (2006). <a href="https://doi.org/10.1007/3-540-29303-5_3">https://doi.org/10.1007/3-540-29303-5_3</a></li>
+    <li>J. E. Harvey, A. Krywonos, and D. Bogunovic, "Nonparaxial scalar treatment of sinusoidal phase gratings," <i>J. Opt. Soc. Am. A</i> 23, 858 (2006). <a href="https://doi.org/10.1364/JOSAA.23.000858">https://doi.org/10.1364/JOSAA.23.000858</a></li>
+    <li>The microscope presets use the field width and NA in the <a href="https://smlouvy.gov.cz/smlouva/soubor/34936171/0.1.2Objectives.pdf">objective chart for ZYGO's Nexview NX2 and NewView 9000</a>, for the square field at 1.0× zoom.</li>
+  </ul>
+</div>
+
+<script defer src="{{ '/assets/js/spdt-toolmark/model.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/spdt-toolmark/ui.js' | relative_url }}"></script>
