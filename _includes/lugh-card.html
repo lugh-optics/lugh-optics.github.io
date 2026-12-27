@@ -2,12 +2,13 @@
   Images are CSS backgrounds, not <img>: Chirpy wraps every <img> on a page in a
   lightbox link, and a link inside the card link breaks the card apart.
   One post card for the grids on the home page and the section tabs.
+  image.card (optional) is a separate crop for the card; otherwise image.path is used.
   Usage: {% include lugh-card.html post=post %}
 {%- endcomment -%}
 {% assign post = include.post %}
 {% include lugh-cat-class.html post=post %}
 <a href="{{ post.url | relative_url }}" class="grid-card {{ cat_class }}">
-  {% assign src = post.image.path | default: post.image | default: post.book_cover %}
+  {% assign src = post.image.card | default: post.image.path | default: post.image | default: post.book_cover %}
   {% if src %}
     {% if post.media_subpath %}
       {% unless src contains '://' %}
