@@ -79,6 +79,7 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
 .spdt-chart svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
 .spdt-chart text { fill: var(--text-muted-color); font-size: 11px; font-variant-numeric: tabular-nums; }
 .spdt-chart .grid { stroke: var(--grid); stroke-width: 1; }
+.spdt-chart .ref { stroke: var(--text-muted-color); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .spdt-chart .c1 { stroke: var(--s1); }
 .spdt-chart path { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .spdt-chart .stem { stroke-width: 2; }
@@ -103,6 +104,4 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
 .spdt .spdt-frame { max-height: 760px; overflow: auto; border-radius: 0.3rem; }
 .spdt .spdt-frame canvas { max-width: none; border-radius: 0; }
 .spdt #spdt-zoom { margin-bottom: 0.6rem; }
-/* Line the pattern up with the plot area of the chart below it */
-.spdt #spdt-pattern { width: calc(100% - 68px); margin-left: 56px; }
 .spdt mjx-container[display='true'] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }

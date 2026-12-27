@@ -29,6 +29,8 @@
     { group: 'scope', key: 'offset', label: 'Distance from part center', unit: 'mm', min: 0, max: 500, def: 5, linear: true, sliderMax: 100 },
     { group: 'light', key: 'wl', label: 'Wavelength', unit: 'nm', min: 10, max: 20000, def: 633 },
     { group: 'light', key: 'dist', label: 'Surface to detector', unit: 'mm', min: 0.1, max: 100000, def: 100 },
+    { group: 'light', key: 'detW', label: 'Detector width', unit: 'mm', min: 0.1, max: 2000, def: 36 },
+    { group: 'light', key: 'detH', label: 'Detector height', unit: 'mm', min: 0.1, max: 2000, def: 24 },
     { group: 'light', key: 'aoi', label: 'Angle of incidence', unit: '°', min: 0, max: 85, def: 0, linear: true },
     { group: 'light', key: 'beam', label: 'Beam diameter (1/e²)', unit: 'mm', min: 0.01, max: 100, def: 1 },
   ];
@@ -244,6 +246,13 @@
     s.append(svg('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle' }, o.xLabel));
     s.append(svg('text', { x: 12, y: (m.t + H - m.b) / 2, 'text-anchor': 'middle', transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})` }, o.yLabel));
 
+    if (o.edges && o.edges.at < o.x[1]) {
+      [-1, 1].forEach((side) => {
+        const x = X(side * o.edges.at);
+        s.append(svg('line', { class: 'ref', x1: x, x2: x, y1: m.t, y2: H - m.b }));
+      });
+      s.append(svg('text', { x: X(o.edges.at) + 5, y: m.t + 10 }, o.edges.label));
+    }
     o.series.forEach((q) => {
       if (q.type === 'line') {
         s.append(svg('path', { class: q.cls, d: 'M' + q.points.map(([x, y]) => X(x).toFixed(1) + ' ' + Y(y).toFixed(1)).join('L') }));
@@ -377,6 +386,13 @@
     return ['Resolved', `The microscope sees the ${p} pitch and keeps ${num(c.transfer * 100, 2)}% of its amplitude.`];
   }
 
+  function purpose(c, s) {
+    const camera = `the camera can sample periods down to ${length(2 * c.pixel)}`;
+    if (c.state === 'lost') return `Here the ${length(s.pitch)} pitch is too fine for the optics, so the toolmark disappears instead of aliasing.`;
+    if (c.state === 'aliased') return `Here the pitch is ${length(s.pitch)} and ${camera}, so the stripes in this map are aliased.`;
+    return `Here the pitch is ${length(s.pitch)} and ${camera}, so the toolmark does not alias.`;
+  }
+
   function scopeInput(pitch, pv) {
     return { pitch, pv, fov: state.fov, pixels: state.pixels, resolution: M.sparrow(state.scopeWl, state.na), angle: state.angle, offsetMm: state.offset };
   }
@@ -385,6 +401,7 @@
     const c = M.classify(s);
     const [head, body] = verdict(c, s);
     $('verdict').replaceChildren(el('b', {}, head), body);
+    $('purpose').textContent = purpose(c, s);
     stats($('scope-stats'), [
       ['Pixel size on the part', length(c.pixel)],
       ['Shortest period, camera', length(2 * c.pixel)],
@@ -400,7 +417,7 @@
   }
 
   let measuredPv = ''; // read off the full frame, so it follows a moment after the rest
-  let actualPixels = false;
+  let actualPixels = true;
 
   /** Whole field shrunk to the page, or one screen dot per camera pixel. */
   function sizeFull(s) {
@@ -411,7 +428,7 @@
     $('zoom').textContent = actualPixels ? 'Show whole field' : 'Show actual pixels';
     $('zoom').setAttribute('aria-pressed', String(actualPixels));
     $('full-cap').textContent = `${length(s.fov)} wide, ${s.pixels} × ${s.pixels} pixels.` +
-      (actualPixels ? ' Scroll to see the rest.' : '') +
+      (actualPixels && native > canvas.parentElement.clientWidth ? ' Scroll to see the rest.' : '') +
       (shrunk ? ' Shrunk to fit, so fine stripes can blur or form patterns that are not in the data. Actual pixels show them as measured.' : '');
   }
 
@@ -441,6 +458,7 @@
       return ones.map((o) => signed(o[key])).join(' / ') + unit;
     };
     const w0 = M.spotRadius(zero, s);
+    const hits = (o) => o.x !== null && Math.abs(o.x) <= state.detW / 2;
     const total = highest - lowest; // every propagating order, not only those listed
 
     stats($('light-stats'), [
@@ -449,6 +467,7 @@
       ['Orders besides specular', String(total)],
     ], [
       ['Light in the ±1 orders', share(list.filter((o) => Math.abs(o.m) === 1).reduce((a, o) => a + o.power, 0))],
+      ['Spots on the detector', String(list.filter(hits).length)],
       ['Specular spot diameter', num(2 * w0.along) + ' mm'],
     ]);
     note($('light-note'), [
@@ -463,11 +482,12 @@
     const half = Math.max(4 * w0.along, ...seen.map((o) => Math.abs(o.x) * 1.12));
     const view = list.filter((o) => o.x !== null && Math.abs(o.x) <= half);
     const floor = Math.pow(10, Math.floor(Math.log10(Math.max(1e-14, Math.min(...view.map((o) => o.power))))) - 1);
-    drawPattern(s, view, half, floor);
+    drawPattern(s, list.filter((o) => o.x !== null), floor);
 
     chart($('order-chart'), {
       title: 'Power in each diffraction order against position on the detector', x: [-half, half], y: [floor, 1], logY: true,
       xLabel: 'Distance from specular spot (mm)', yLabel: 'Share of light',
+      edges: { at: state.detW / 2, label: 'Detector edge' },
       series: [{ type: 'stems', cls: 'c1', points: view.map((o) => [o.x, Math.max(floor, o.power)]) }],
       tips: view.map((o) => ({ x: o.x, text: `Order ${signed(o.m)}\n${signed(o.x)} mm, ${signed(o.deviation)}°\n${share(o.power)}` })),
     });
@@ -478,24 +498,26 @@
       const gap = o.m && o.x !== null && inner && inner.x !== null ? num(Math.abs(o.x - inner.x)) + ' mm' : '–';
       return el('tr', {}, ...[
         o.m === 0 ? '0 (specular)' : signed(o.m), signed(o.deviation) + '°',
-        o.x === null ? 'Misses detector' : signed(o.x) + ' mm', gap, share(o.power),
+        o.x === null ? 'Never arrives' : signed(o.x) + ' mm' + (hits(o) ? '' : ' (off detector)'), gap, share(o.power),
       ].map((t) => el('td', {}, t)));
     }));
   }
 
-  function drawPattern(s, view, half, floor) {
-    const w = 1200;
-    const h = 220;
-    const mm = (2 * half) / w;
+  /** The detector face to scale, with the specular beam at its center. */
+  function drawPattern(s, spots, floor) {
+    const long = 1200;
+    const mm = Math.max(state.detW, state.detH) / long;
+    const w = Math.max(1, Math.round(state.detW / mm));
+    const h = Math.max(1, Math.round(state.detH / mm));
     const SPOT = 5; // smallest radius drawn, in canvas pixels, so small spots stay visible
     const data = new Float32Array(w * h);
-    view.forEach((o) => {
+    spots.forEach((o) => {
       const r = M.spotRadius(o, s);
       const a = Math.max(r.along, SPOT * mm);
       const b = Math.max(r.across, SPOT * mm);
       // Peak shown is the order's power, so spots compare with the chart below
       for (let i = 0; i < w; i++) {
-        const x = (-half + (i + 0.5) * mm - o.x) / a;
+        const x = ((i + 0.5 - w / 2) * mm - o.x) / a;
         if (x * x > 40) continue;
         for (let j = 0; j < h; j++) {
           const y = ((j + 0.5 - h / 2) * mm) / b;
@@ -506,9 +528,10 @@
     const lo = Math.log10(floor);
     for (let i = 0; i < data.length; i++) data[i] = data[i] > floor ? Math.log10(data[i]) : lo;
     paint($('pattern'), data, w, h, LIGHT, [lo, 0], 0);
+    $('pattern').style.width = `min(100%, ${Math.round((520 * w) / h)}px)`; // keeps a tall detector on screen
     $('pattern-lo').textContent = num(floor, 1);
-    $('pattern-cap').textContent = `${num(2 * half)} mm wide, log brightness. A camera would show the weak orders far dimmer.` +
-      (view.some((o) => M.spotRadius(o, s).across < SPOT * mm) ? ' Spots are drawn larger than life.' : '');
+    $('pattern-cap').textContent = `${num(state.detW)} × ${num(state.detH)} mm detector, specular beam at the center, log brightness. A camera would show the weak orders far dimmer.` +
+      (spots.some((o) => M.spotRadius(o, s).across < SPOT * mm) ? ' Spots are drawn larger than life.' : '');
   }
 
   /* ---------- Drawing loop ---------- */

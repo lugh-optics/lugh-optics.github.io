@@ -40,10 +40,11 @@ toc: true
     <p class="spdt-note" id="spdt-scope-note" hidden></p>
     <figure>
       <figcaption><b>Simulated measurement, full field of view</b><span id="spdt-full-cap"></span></figcaption>
-      <button type="button" class="spdt-btn" id="spdt-zoom" aria-pressed="false">Show actual pixels</button>
+      <button type="button" class="spdt-btn" id="spdt-zoom" aria-pressed="true">Show whole field</button>
       <div class="spdt-frame" tabindex="0"><canvas id="spdt-full" width="480" height="480" role="img" aria-label="Simulated microscope height map over the full field of view"></canvas></div>
       <div class="spdt-scale"><span id="spdt-full-lo"></span><i></i><span id="spdt-full-hi"></span></div>
     </figure>
+    <p class="spdt-formula"><b>Why simulate the measurement.</b> Toolmarks can be finer than the spacing an instrument can sample. They then alias, and the map shows stripes with a period that is not on the surface. This simulation checks whether that happens for a given toolmark and microscope. <span id="spdt-purpose"></span></p>
   </div>
 
   <h2 id="diffraction">3. Diffraction</h2>
