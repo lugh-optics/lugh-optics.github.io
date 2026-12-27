@@ -414,7 +414,6 @@
   }
 
   let measuredPv = ''; // read off the full frame, so it follows a moment after the rest
-  let enlarged = false;
   let map = null; // last frame: heights with y upwards, and the color bar's range
 
   const RULER = 44 + 78; // width taken by the vertical ruler and the color bar
@@ -454,9 +453,8 @@
     }));
   }
 
-  /** Draw the whole field beside its table, or across the full width of the page. */
+  /** Draw the whole field at the width of the page. */
   function sizeFull(s) {
-    $('report').classList.toggle('wide', enlarged);
     const dpr = window.devicePixelRatio || 1;
     const room = Math.max(160, $('map-body').clientWidth - RULER);
     const n = s.pixels;
@@ -471,11 +469,6 @@
     ruler($('axis-x'), 'x', size, span, mm ? 'mm' : 'µm');
     ruler($('axis-y'), 'y', size, span, mm ? 'mm' : 'µm');
     $('axis-unit').textContent = mm ? 'mm' : 'µm';
-    $('zoom').textContent = enlarged ? 'Show beside the table' : 'Enlarge map';
-    $('zoom').setAttribute('aria-pressed', String(enlarged));
-    // Enlarging helps only while the map is short of dots and the table takes some of its width
-    const beside = $('iso').offsetTop < $('map-body').offsetTop + size;
-    $('zoom').style.display = enlarged || (fit < 1 && beside) ? '' : 'none';
     $('full-cap').textContent = `${n} × ${n} pixels.` +
       (fit < 1 ? ` Shown at ${Math.round(fit * 100)}% of actual size to fit your screen, which can add bands that are not in the data.` : '');
   }
@@ -502,9 +495,10 @@
     const cell = (v) => (v === null ? '–' : v.toFixed(4));
     $('iso').replaceChildren(el('table', {},
       el('caption', {}, 'ISO 25178'),
-      el('thead', {}, el('tr', {}, el('th', { colspan: 3, scope: 'colgroup' }, 'Height Parameters'))),
-      el('tbody', {}, ...['Sq', 'Ssk', 'Sku', 'Sp', 'Sv', 'Sz', 'Sa'].map((k) => el('tr', {},
-        el('th', { scope: 'row' }, k), el('td', {}, cell(iso[k])), el('td', {}, k === 'Ssk' || k === 'Sku' ? '' : 'nm'))))));
+      el('thead', {}, el('tr', {}, el('th', { colspan: 6, scope: 'colgroup' }, 'Height Parameters'))),
+      el('tbody', {}, ...[['Sq', 'Sv'], ['Ssk', 'Sz'], ['Sku', 'Sa'], ['Sp', null]].map((pair) => el('tr', {}, ...pair.flatMap((k) => (k
+        ? [el('th', { scope: 'row' }, k), el('td', {}, cell(iso[k])), el('td', {}, k === 'Ssk' || k === 'Sku' ? '' : 'nm')]
+        : [el('td', { colspan: 3 })])))))));
 
     measuredPv = height(iso.Sz);
     drawScope(s);
@@ -654,10 +648,6 @@
     $('reset').addEventListener('click', () => {
       Object.assign(state, defaults);
       sync();
-    });
-    $('zoom').addEventListener('click', () => {
-      enlarged = !enlarged;
-      schedule();
     });
     $('copy').addEventListener('click', async () => {
       writeHash();
