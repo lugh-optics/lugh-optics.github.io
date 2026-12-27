@@ -152,3 +152,22 @@
     .about-photo { float: none; width: 70%; max-width: 280px; margin: 0 auto 1.5rem; }
   }
 </style>
+{% if page.image.full %}
+<!-- image.full: show the whole cover photo at the top of the post, uncropped. -->
+<style>
+  header .preview-img {
+    display: block;
+    aspect-ratio: auto;
+    width: fit-content;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+  header .preview-img img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: min(80vh, 40rem);
+  }
+</style>
+{% endif %}

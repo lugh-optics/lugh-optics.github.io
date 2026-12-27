@@ -4,7 +4,9 @@ title: "The Baby Star That Burps"
 tags: [astronomy, observatory, fu-orionis]
 description: "My first research target was a newborn star that eats too fast, and a summer spent waiting for the clouds to clear."
 image:
-  path: /assets/img/posts/the-baby-star-that-burps/telescope.jpg
+  path: /assets/img/posts/the-baby-star-that-burps/telescope-full.jpg
+  card: /assets/img/posts/the-baby-star-that-burps/telescope.jpg
+  full: true
   alt: "The 30-inch Ritchey-Chrétien telescope I used for the observations, Kyung Hee University Observatory"
 ---
 
