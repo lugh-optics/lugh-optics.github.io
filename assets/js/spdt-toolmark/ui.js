@@ -5,14 +5,13 @@
   const M = window.SpdtModel;
   const $ = (id) => document.getElementById('spdt-' + id);
 
-  // Field width and NA from the ZYGO Nexview / NewView 9000 objective chart, at 1.0x zoom
+  // Field width and NA from the Taylor Hobson Talysurf CCI 6000 brochure (1024 x 1024 camera)
   const OBJECTIVES = {
-    '2.75': { fov: 3130, na: 0.08 },
-    '5.5': { fov: 1560, na: 0.15 },
-    '10': { fov: 870, na: 0.3 },
-    '20': { fov: 430, na: 0.4 },
-    '50': { fov: 170, na: 0.55 },
-    '100': { fov: 90, na: 0.85 },
+    '2.5': { fov: 7000, na: 0.075 },
+    '5': { fov: 3600, na: 0.13 },
+    '10': { fov: 1800, na: 0.3 },
+    '20': { fov: 900, na: 0.4 },
+    '50': { fov: 360, na: 0.55 },
   };
 
   const FIELDS = [
@@ -21,7 +20,7 @@
     { group: 'cut', key: 'feed', label: 'Feed', min: 0.001, max: 1000, def: 5, options: { key: 'feedUnit', def: 'mmmin', list: { mmmin: 'mm/min', umrev: 'µm/rev' } } },
     { group: 'cut', key: 'pv', label: 'Measured toolmark PV (optional)', unit: 'nm', min: 0.001, max: 10000, optional: true },
     { group: 'scope', key: 'objective', label: 'Objective', def: '20', list: { ...Object.fromEntries(Object.keys(OBJECTIVES).map((m) => [m, m + '×'])), custom: 'Custom' } },
-    { group: 'scope', key: 'fov', label: 'Field of view (width)', unit: 'µm', min: 5, max: 20000, def: 430 },
+    { group: 'scope', key: 'fov', label: 'Field of view (width)', unit: 'µm', min: 5, max: 20000, def: 900 },
     { group: 'scope', key: 'na', label: 'Numerical aperture (NA)', unit: '', min: 0.01, max: 0.95, def: 0.4 },
     { group: 'scope', key: 'scopeWl', label: 'Microscope wavelength', unit: 'nm', min: 200, max: 2000, def: 633 },
     { group: 'scope', key: 'pixels', label: 'Camera pixels across', unit: 'px', min: 64, max: 2048, def: 1024, integer: true },
@@ -407,7 +406,8 @@
   }
 
   let measuredPv = ''; // read off the full frame, so it follows a moment after the rest
-  let actualPixels = true;
+  let actualPixels = false;
+  let map = null; // last frame: heights with y upwards, and the color limit
 
   /** Ruler along one side of the map; minor ticks at a fifth of the labelled step. */
   function ruler(target, side, size, span, unit) {
@@ -431,23 +431,37 @@
     target.replaceChildren(s);
   }
 
-  /** Whole field shrunk to the page, or one screen dot per camera pixel. */
+  /** Draw the map as the whole field, or with one screen dot per camera pixel. */
   function sizeFull(s) {
     const frame = $('frame');
-    const native = s.pixels / (window.devicePixelRatio || 1);
-    const room = Math.max(200, $('map-body').clientWidth - 44 - 78); // rulers and color bar
-    const size = Math.round(actualPixels ? native : room);
+    const dpr = window.devicePixelRatio || 1;
+    const room = Math.max(160, $('map-body').clientWidth - 44 - 78); // rulers and color bar
+    const n = s.pixels;
+    // Whole pixels per screen dot, or whole dots per pixel: an uneven ratio would add moire
+    const block = actualPixels ? 1 : Math.ceil(n / (room * dpr));
+    const enlarge = actualPixels || block > 1 ? 1 : Math.floor((room * dpr) / n);
+    const w = Math.floor(n / block);
+    let shown = map.data;
+    if (block > 1) {
+      shown = new Float32Array(w * w);
+      for (let j = 0; j < w * block; j++) {
+        for (let i = 0; i < w * block; i++) shown[Math.floor(j / block) * w + Math.floor(i / block)] += map.data[j * n + i] / (block * block);
+      }
+    }
+    paint($('full'), shown, w, w, HEIGHT, [-map.limit, map.limit]);
+    const size = (w * enlarge) / dpr;
+    const scrolls = size > room;
     $('full').style.width = size + 'px';
-    frame.style.maxHeight = Math.max(300, room) + 34 + 'px'; // a square window when the map scrolls
+    frame.style.maxHeight = scrolls ? Math.max(300, room) + 34 + 'px' : 'none';
+    frame.style.overflow = scrolls ? 'auto' : 'hidden';
     const mm = s.fov >= 100;
     ruler($('axis-x'), 'x', size, mm ? s.fov / 1000 : s.fov, mm ? 'mm' : 'µm');
     ruler($('axis-y'), 'y', size, mm ? s.fov / 1000 : s.fov, mm ? 'mm' : 'µm');
     $('axis-unit').textContent = mm ? 'mm' : 'µm';
     $('zoom').textContent = actualPixels ? 'Show whole field' : 'Show actual pixels';
     $('zoom').setAttribute('aria-pressed', String(actualPixels));
-    $('full-cap').textContent = `${s.pixels} × ${s.pixels} pixels.` +
-      (actualPixels && native > room ? ' Scroll to see the rest.' : '') +
-      (!actualPixels && native > room ? ' Shrunk to fit, so fine stripes can blur or form patterns that are not in the data. Actual pixels show them as measured.' : '');
+    $('full-cap').textContent = `${n} × ${n} pixels.` + (scrolls ? ' Scroll to see the rest.' : '') +
+      (block > 1 ? ` Each dot shows the average of ${block} × ${block} pixels, so fine stripes look weaker than they were measured.` : '');
     if (!frame.dataset.placed || frame.dataset.placed !== String(size)) {
       frame.scrollTop = frame.scrollHeight; // start at the origin, lower left
       frame.dataset.placed = String(size);
@@ -464,7 +478,7 @@
     const limit = major * Math.ceil(Math.max(peak, major) / major - 1e-9);
     const upright = new Float32Array(n * n); // y runs upwards on the map
     for (let j = 0; j < n; j++) upright.set(data.subarray(j * n, (j + 1) * n), (n - 1 - j) * n);
-    paint($('full'), upright, n, n, HEIGHT, [-limit, limit]);
+    map = { data: upright, limit };
     const steps = Math.round((2 * limit) / major);
     $('bar').replaceChildren(...Array.from({ length: steps + 1 }, (_, i) => {
       const e = el('span', {}, tick(limit - i * major, false));
@@ -620,7 +634,7 @@
     });
     $('zoom').addEventListener('click', () => {
       actualPixels = !actualPixels;
-      sizeFull({ fov: state.fov, pixels: state.pixels });
+      schedule();
     });
     $('copy').addEventListener('click', async () => {
       writeHash();
