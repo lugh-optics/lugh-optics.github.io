@@ -460,8 +460,9 @@
     $('axis-unit').textContent = mm ? 'mm' : 'µm';
     $('zoom').textContent = actualPixels ? 'Show whole field' : 'Show actual pixels';
     $('zoom').setAttribute('aria-pressed', String(actualPixels));
+    $('zoom').style.display = block > 1 || scrolls ? '' : 'none'; // nothing to switch when every pixel already fits
     $('full-cap').textContent = `${n} × ${n} pixels.` + (scrolls ? ' Scroll to see the rest.' : '') +
-      (block > 1 ? ` Each dot shows the average of ${block} × ${block} pixels, so fine stripes look weaker than they were measured.` : '');
+      (block > 1 ? ` Each dot shows the average of ${block} × ${block} pixels, so fine stripes look weaker and can form broad bands that are not in the data. Actual pixels show the true pattern.` : '');
     if (!frame.dataset.placed || frame.dataset.placed !== String(size)) {
       frame.scrollTop = frame.scrollHeight; // start at the origin, lower left
       frame.dataset.placed = String(size);

@@ -105,7 +105,7 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
 .spdt-map { flex: 1 1 480px; min-width: 0; border: 1px solid var(--line); }
 .spdt-map-title { padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line); font-size: 0.95rem; color: var(--heading-color); }
 .spdt-map-body { display: flex; gap: 14px; margin: 0.8rem; }
-.spdt-frame { display: grid; grid-template-columns: 44px max-content; flex: 0 1 auto; min-width: 0; overflow: auto; }
+.spdt-frame { display: grid; grid-template-columns: 44px max-content; flex: 0 1 auto; align-self: flex-start; min-width: 0; overflow: auto; }
 .spdt .spdt-frame canvas { max-width: none; image-rendering: pixelated; border-radius: 0; }
 .spdt-axis-y, .spdt-axis-x, .spdt-axis-corner { position: sticky; z-index: 1; background: var(--card-bg); }
 .spdt-axis-y { left: 0; }
