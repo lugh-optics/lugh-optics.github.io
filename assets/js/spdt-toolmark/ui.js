@@ -19,20 +19,20 @@
     { group: 'cut', key: 'radius', label: 'Tool nose radius', unit: 'mm', min: 0.01, max: 100, def: 0.5 },
     { group: 'cut', key: 'rpm', label: 'Spindle speed', unit: 'RPM', min: 10, max: 20000, def: 1000 },
     { group: 'cut', key: 'feed', label: 'Feed', min: 0.001, max: 1000, def: 5, options: { key: 'feedUnit', def: 'mmmin', list: { mmmin: 'mm/min', umrev: 'µm/rev' } } },
-    { group: 'cut', key: 'pv', label: 'Measured toolmark PV (optional)', unit: 'nm', min: 0.001, max: 10000, optional: true, placeholder: 'use theory' },
+    { group: 'cut', key: 'pv', label: 'Measured PV (optional)', unit: 'nm', min: 0.001, max: 10000, optional: true, placeholder: 'use theory' },
     { group: 'scope', key: 'objective', label: 'Objective', def: '20', list: { ...Object.fromEntries(Object.keys(OBJECTIVES).map((m) => [m, m + '×'])), custom: 'Custom' } },
     { group: 'scope', key: 'fov', label: 'Field of view (width)', unit: 'µm', min: 5, max: 20000, def: 430 },
     { group: 'scope', key: 'na', label: 'Numerical aperture (NA)', unit: '', min: 0.01, max: 0.95, def: 0.4 },
     { group: 'scope', key: 'scopeWl', label: 'Microscope wavelength', unit: 'nm', min: 200, max: 2000, def: 633 },
     { group: 'scope', key: 'pixels', label: 'Camera pixels across', unit: 'px', min: 64, max: 2048, def: 1024, integer: true },
-    { group: 'scope', key: 'angle', label: 'Groove tilt from camera columns', unit: '°', min: 0, max: 90, def: 0, linear: true },
+    { group: 'scope', key: 'angle', label: 'Groove tilt from columns', unit: '°', min: 0, max: 90, def: 0, linear: true },
     { group: 'scope', key: 'offset', label: 'Distance from part center', unit: 'mm', min: 0, max: 500, def: 5, linear: true, sliderMax: 100 },
-    { group: 'scope', key: 'barMin', label: 'Color bar min / max (optional)', unit: 'nm', min: -100000, max: 100000, optional: true, placeholder: 'auto' },
+    { group: 'scope', key: 'barMin', label: 'Color bar min / max', alone: 'Color bar minimum', unit: 'nm', min: -100000, max: 100000, optional: true, placeholder: 'auto' },
     { group: 'scope', key: 'barMax', joins: 'barMin', label: 'Color bar maximum', unit: 'nm', min: -100000, max: 100000, optional: true, placeholder: 'auto' },
     { group: 'light', key: 'wl', label: 'Wavelength', unit: 'nm', min: 10, max: 20000, def: 633 },
     { group: 'light', key: 'dist', label: 'Surface to detector', unit: 'mm', min: 0.1, max: 100000, def: 100 },
-    { group: 'light', key: 'detW', label: 'Detector width', unit: 'mm', min: 0.1, max: 2000, def: 36 },
-    { group: 'light', key: 'detH', label: 'Detector height', unit: 'mm', min: 0.1, max: 2000, def: 24 },
+    { group: 'light', key: 'detW', label: 'Detector width / height', alone: 'Detector width', unit: 'mm', min: 0.1, max: 2000, def: 36 },
+    { group: 'light', key: 'detH', joins: 'detW', label: 'Detector height', unit: 'mm', min: 0.1, max: 2000, def: 24 },
     { group: 'light', key: 'aoi', label: 'Angle of incidence', unit: '°', min: 0, max: 85, def: 0, linear: true },
     { group: 'light', key: 'beam', label: 'Beam diameter (1/e²)', unit: 'mm', min: 0.01, max: 100, def: 1 },
   ];
@@ -90,9 +90,9 @@
     const row = el('div', { class: 'spdt-input' }, input);
     if (f.joins) { // second input of a pair, in the first one's box
       controls[f.joins].input.after(input);
-      controls[f.joins].input.setAttribute('aria-label', 'Color bar minimum');
       input.setAttribute('aria-label', f.label);
     } else box.append(row);
+    if (f.alone) input.setAttribute('aria-label', f.alone);
     const c = (controls[f.key] = { f, input });
 
     const set = (v, from) => {
@@ -124,7 +124,7 @@
     } else {
       row.append(el('span', {}, f.unit));
     }
-    if (!f.optional) {
+    if (!f.optional && !f.alone && !f.joins) {
       const slider = el('input', { type: 'range', min: 0, max: STEPS, step: 1, 'aria-label': f.label + ' slider' });
       slider.addEventListener('input', () => set(fromSlider(f, Number(slider.value)), slider));
       box.append(slider);
@@ -186,7 +186,7 @@
   const signed = (v, digits) => (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v), digits);
   const height = (nm) => (Math.abs(nm) >= 1000 ? num(nm / 1000) + ' µm' : num(nm) + ' nm');
   const length = (um) => (um >= 1000 ? num(um / 1000) + ' mm' : num(um) + ' µm');
-  const share = (p) => (p >= 1e-4 ? num(p * 100) + '%' : num(p));
+  const percent = (p) => (p >= 1e-4 ? num(p * 100) + '%' : num(p));
 
   /** Each argument after the target is one line of [title, value] pairs. */
   function stats(target, ...lines) {
@@ -424,8 +424,8 @@
     const across = side === 'x';
     const box = across ? [size, 34] : [44, size];
     const s = svg('svg', { width: box[0], height: box[1], viewBox: `0 0 ${box.join(' ')}`, 'aria-hidden': 'true' });
-    const major = linearTicks([lo, hi], size < 420 ? 4 : 8);
-    const minor = (major[1] - major[0]) / 5;
+    const major = linearTicks([lo, hi], Math.min(8, Math.max(1, Math.floor(size / 60))));
+    const minor = (major.length > 1 ? major[1] - major[0] : hi - lo) / 5;
     const at = (v) => (across ? (v - lo) / (hi - lo) : (hi - v) / (hi - lo)) * size;
     for (let i = Math.ceil(lo / minor - 1e-9); i * minor <= hi + minor * 1e-9; i++) {
       const p = at(i * minor);
@@ -530,14 +530,14 @@
       ['±1 orders, angle', pair('deviation', '°')],
       ['Orders besides specular', String(total)],
     ], [
-      ['Light in the ±1 orders', share(list.filter((o) => Math.abs(o.m) === 1).reduce((a, o) => a + o.power, 0))],
+      ['Efficiency, ±1 orders total', percent(list.filter((o) => Math.abs(o.m) === 1).reduce((a, o) => a + o.power, 0))],
       ['Spots on the detector', String(list.filter(hits).length)],
       ['Specular spot diameter', num(2 * w0.along) + ' mm'],
     ]);
     note($('light-note'), [
       !total && 'The pitch is too fine for this wavelength to diffract, so all the light stays in the specular beam.',
       nearest < 2 * w0.along && 'The first order lands within one spot diameter of the specular beam, so the two overlap. Move the detector back or use a smaller beam to separate them.',
-      total && pitch < (5 * s.wavelength) / 1000 && 'The pitch is under five wavelengths. The positions hold, but treat the power in each order as an estimate.',
+      total && pitch < (5 * s.wavelength) / 1000 && 'The pitch is under five wavelengths. The positions hold, but treat the efficiencies as an estimate.',
     ]);
 
     // Wide-angle orders would squeeze the rest into a dot, so frame the first few
@@ -546,14 +546,14 @@
     const half = Math.max(4 * w0.along, ...seen.map((o) => Math.abs(o.x) * 1.12));
     const view = list.filter((o) => o.x !== null && Math.abs(o.x) <= half);
     const floor = Math.pow(10, Math.floor(Math.log10(Math.max(1e-14, Math.min(...view.map((o) => o.power))))) - 1);
-    drawPattern(s, list.filter((o) => o.x !== null), floor);
+    drawPattern(s, list.filter((o) => o.x !== null));
 
     chart($('order-chart'), {
-      title: 'Power in each diffraction order against position on the detector', x: [-half, half], y: [floor, 1], logY: true,
-      xLabel: 'Distance from specular spot (mm)', yLabel: 'Share of light',
+      title: 'Diffraction efficiency of each order against position on the detector', x: [-half, half], y: [floor, 1], logY: true,
+      xLabel: 'Distance from specular spot (mm)', yLabel: 'Diffraction efficiency',
       edges: { at: state.detW / 2, label: 'Detector edge' },
       series: [{ type: 'stems', cls: 'c1', points: view.map((o) => [o.x, Math.max(floor, o.power)]) }],
-      tips: view.map((o) => ({ x: o.x, text: `Order ${signed(o.m)}\n${signed(o.x)} mm, ${signed(o.deviation)}°\n${share(o.power)}` })),
+      tips: view.map((o) => ({ x: o.x, text: `Order ${signed(o.m)}\n${signed(o.x)} mm, ${signed(o.deviation)}°\nEfficiency ${percent(o.power)}` })),
     });
 
     const byOrder = new Map(list.map((o) => [o.m, o]));
@@ -562,34 +562,38 @@
       const gap = o.m && o.x !== null && inner && inner.x !== null ? num(Math.abs(o.x - inner.x)) + ' mm' : '–';
       return el('tr', {}, ...[
         o.m === 0 ? '0 (specular)' : signed(o.m), signed(o.deviation) + '°',
-        o.x === null ? 'Never arrives' : signed(o.x) + ' mm' + (hits(o) ? '' : ' (off detector)'), gap, share(o.power),
+        o.x === null ? 'Never arrives' : signed(o.x) + ' mm' + (hits(o) ? '' : ' (off detector)'), gap, percent(o.power),
       ].map((t) => el('td', {}, t)));
     }));
   }
 
   /** The detector face to scale, with the specular beam at its center. */
-  function drawPattern(s, spots, floor) {
+  function drawPattern(s, spots) {
+    const peaks = spots.map((o) => M.peakIrradiance(o, s));
+    const brightest = Math.max(...peaks);
+    const visible = peaks.filter((_, i) => Math.abs(spots[i].x) <= state.detW / 2).map((e) => e / brightest);
+    // One decade below the weakest spot on the detector
+    const lo = Math.floor(Math.log10(Math.min(1e-2, Math.max(1e-14, Math.min(...visible))))) - 1;
+    const floor = Math.pow(10, lo);
     const long = 1200;
     const mm = Math.max(state.detW, state.detH) / long;
     const w = Math.max(1, Math.round(state.detW / mm));
     const h = Math.max(1, Math.round(state.detH / mm));
     const SPOT = 5; // smallest radius drawn, in canvas pixels, so small spots stay visible
     const data = new Float32Array(w * h);
-    spots.forEach((o) => {
+    spots.forEach((o, n) => {
       const r = M.spotRadius(o, s);
       const a = Math.max(r.along, SPOT * mm);
       const b = Math.max(r.across, SPOT * mm);
-      // Peak shown is the order's power, so spots compare with the chart below
       for (let i = 0; i < w; i++) {
         const x = ((i + 0.5 - w / 2) * mm - o.x) / a;
         if (x * x > 40) continue;
         for (let j = 0; j < h; j++) {
           const y = ((j + 0.5 - h / 2) * mm) / b;
-          data[j * w + i] += o.power * Math.exp(-2 * (x * x + y * y));
+          data[j * w + i] += (peaks[n] / brightest) * Math.exp(-2 * (x * x + y * y));
         }
       }
     });
-    const lo = Math.log10(floor);
     for (let i = 0; i < data.length; i++) data[i] = data[i] > floor ? Math.log10(data[i]) : lo;
     paint($('pattern'), data, w, h, GRAY, [lo, 0]);
 
@@ -601,7 +605,7 @@
     const skip = [1, 2, 3, 4, 5, 6, 7].find((k) => lo % k === 0 && -lo / k <= 7) || -lo;
     bar($('pattern-bar'), Array.from({ length: -lo / skip + 1 }, (_, i) => [tick(Math.pow(10, -i * skip), true), (i * skip) / -lo]));
     $('pattern-title').textContent = `${num(state.detW)} × ${num(state.detH)} mm detector, ${num(state.dist)} mm from surface`;
-    $('pattern-cap').textContent = 'Specular beam at the center. Brightness is the share of light in each order, on a log scale, so a camera would show the weak orders far dimmer.' +
+    $('pattern-cap').textContent = 'Specular beam at the center. Irradiance is divided by its highest peak and drawn on a log scale, so a camera would show the weak orders far dimmer.' +
       (spots.some((o) => M.spotRadius(o, s).across < SPOT * mm) ? ' Spots are drawn larger than life.' : '');
   }
 

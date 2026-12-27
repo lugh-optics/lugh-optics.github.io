@@ -151,3 +151,15 @@ test('grating equation, energy and the weak-grating limit', () => {
   for (let m = -200; m <= 200; m++) sum += M.orderPower(m, 200, 633, 0);
   near(sum, 1, 1e-4);
 });
+
+test('irradiance of a spot integrates to the power in its order', () => {
+  const s = { pitch: 1.5, pv: 60, wavelength: 633, aoi: 10, distanceMm: 400, beamMm: 0.5, maxOrder: 2 };
+  const order = M.orders(s).list.find((o) => o.m === 1);
+  const r = M.spotRadius(order, s);
+  const step = 0.05;
+  let sum = 0;
+  for (let x = -4; x <= 4; x += step) {
+    for (let y = -4; y <= 4; y += step) sum += Math.exp(-2 * (x * x + y * y)) * step * step;
+  }
+  near(M.peakIrradiance(order, s) * sum * r.along * r.across, order.power, 1e-6);
+});

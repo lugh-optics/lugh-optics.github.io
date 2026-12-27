@@ -76,16 +76,16 @@ toc: true
             <div class="spdt-axis-corner">mm</div>
             <div id="spdt-pattern-x"></div>
           </div>
-          <div class="spdt-bar gray"><b>Share</b><div id="spdt-pattern-bar"></div></div>
+          <div class="spdt-bar gray"><b>Normalized<br>irradiance</b><div id="spdt-pattern-bar"></div></div>
         </div>
       </div>
     </figure>
     <figure>
-      <figcaption><b>Power in each order</b><span>Share of all reflected light, log scale</span></figcaption>
+      <figcaption><b>Diffraction efficiency of each order</b><span>Power in the order divided by all reflected power, log scale</span></figcaption>
       <div class="spdt-chart" id="spdt-order-chart"></div>
     </figure>
     <div class="table-wrapper"><table class="spdt-table">
-      <thead><tr><th>Order</th><th>Angle</th><th>Position</th><th>Gap to next order in</th><th>Share of light</th></tr></thead>
+      <thead><tr><th>Order</th><th>Angle</th><th>Position</th><th>Gap to next order in</th><th>Efficiency</th></tr></thead>
       <tbody id="spdt-order-rows"></tbody>
     </table></div>
   </div>
@@ -112,12 +112,15 @@ toc: true
   <p>The grooves act as a reflection grating. Order \(m\) leaves at \(\theta_m\) and lands a distance \(x_m\) from the specular spot
   on a detector that faces the specular beam at distance \(L\):
   \[ \sin\theta_m = \sin\theta_i + \frac{m\lambda}{f}, \quad x_m = L\tan(\theta_m - \theta_i). \]
-  The power in each order is the squared Fourier coefficient of the phase \(4\pi\cos\theta_i\,h(x)/\lambda\) that the cusp adds to the beam.</p>
+  The diffraction efficiency \(\eta_m\) is the squared Fourier coefficient of the phase \(4\pi\cos\theta_i\,h(x)/\lambda\) that the cusp adds to the beam.
+  It is the fraction of the reflected power in order \(m\). A Gaussian spot with \(1/e^2\) radii \(a_m\) and \(b_m\) has a peak irradiance
+  \[ E_m \propto \frac{2\eta_m}{\pi a_m b_m}, \]
+  and the pattern shows the irradiance divided by the highest of these peaks.</p>
   <h3 id="method-limits">What is left out</h3>
   <ul>
     <li>Tool edge defects, vibration, material effects, and random roughness.</li>
     <li>Microscope noise, lens aberrations, and any filtering by the instrument's software. With toolmarks below a nanometer, noise can hide a mark that this page shows clearly.</li>
-    <li>Polarization. Scalar theory is only a rough guide to the power in each order once the pitch is within a few wavelengths. The angles and positions stay exact.</li>
+    <li>Polarization. Scalar theory is only a rough guide to the efficiency of each order once the pitch is within a few wavelengths. The angles and positions stay exact.</li>
     <li>The curve of the grooves inside the beam. The pattern is for a small beam away from the center of a flat part. Light covering the whole part spreads each order into a ring.</li>
   </ul>
   <h3 id="references">References</h3>

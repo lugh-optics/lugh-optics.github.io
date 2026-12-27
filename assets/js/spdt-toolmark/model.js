@@ -250,9 +250,15 @@
     };
   }
 
+  /** Irradiance at the center of an order's spot (1/mm^2), as a fraction of the reflected power. */
+  function peakIrradiance(order, s) {
+    const r = spotRadius(order, s);
+    return (2 * order.power) / (Math.PI * r.along * r.across);
+  }
+
   return {
     pitchFromFeed, cusp, cuspStats, cuspHeight, cuspHarmonic, sinc, sparrow, opticalTransfer,
     systemTransfer, foldFrequency, classify, spiral, microscope, pixelCenter, frame, heightParameters,
-    orderPower, orders, spotRadius,
+    orderPower, orders, spotRadius, peakIrradiance,
   };
 });

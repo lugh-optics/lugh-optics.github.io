@@ -30,7 +30,11 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
 .spdt-panel > * + * { margin-top: 1.25rem; }
 .spdt-panel [hidden] { display: none; }
 
-.spdt-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem 1.5rem; align-items: start; }
+.spdt-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 1rem; align-items: start; }
+@media (min-width: 1200px) {
+  .spdt-fields { grid-template-columns: repeat(4, 155px); column-gap: 1.5rem; }
+  .spdt-fields[data-fields='light'] { grid-template-columns: repeat(5, minmax(0, 155px)); }
+}
 .spdt-field label { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; color: var(--heading-color); }
 .spdt-input { display: flex; align-items: center; gap: 0.5rem; }
 .spdt-field input[type='number'],
@@ -45,12 +49,12 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
   color: var(--text-color);
   font-size: 1rem;
 }
-/* Two inputs in one box: no room for the arrows */
-.spdt-field input:has(+ input), .spdt-field input + input { appearance: textfield; }
-.spdt-field input:has(+ input)::-webkit-inner-spin-button, .spdt-field input + input::-webkit-inner-spin-button { display: none; }
+/* Two controls in one box: no room for the arrows */
+.spdt-field input:has(+ input), .spdt-field input + input, .spdt-field input:has(+ select) { appearance: textfield; }
+.spdt-field input:has(+ input)::-webkit-inner-spin-button, .spdt-field input + input::-webkit-inner-spin-button, .spdt-field input:has(+ select)::-webkit-inner-spin-button { display: none; }
 .spdt-field input[aria-invalid='true'] { border-color: #ec4647; }
 .spdt-input > span { flex: none; font-size: 0.85rem; color: var(--text-muted-color); }
-.spdt-input > select { flex: 0 0 6.2rem; width: 6.2rem; }
+.spdt-field .spdt-input > select { flex: 0 0 5.2rem; width: 5.2rem; padding: 0.3rem; font-size: 0.85rem; }
 .spdt-field input[type='range'] { display: block; width: 100%; margin: 0.5rem 0 0; accent-color: var(--s1); }
 .spdt-field :is(input, select):focus-visible,
 .spdt-btn:focus-visible { outline: 2px solid var(--s1); outline-offset: 1px; }
@@ -124,6 +128,7 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
   background: linear-gradient(0deg, #000, #00007f, #0005ff, #0043ff, #0087ff, #00c5ff, #00fff4, #00ffb7, #0fff75, #6fff35, #c6ff00, #e5ff00, #fff700, #ffc400, #ff9500, #ff6300, #ff4f17, #ff947f, #ffc7c7, #ffe3e3, #fffcfc);
 }
 .spdt-bar.gray { min-height: 190px; }
+.spdt-bar.gray b { line-height: 1.2; }
 .spdt-bar.gray div { background: linear-gradient(0deg, #000, #fff); }
 .spdt-bar span { position: absolute; left: 13px; line-height: 0; white-space: nowrap; }
 .spdt-bar span::before { content: ''; display: inline-block; width: 6px; height: 1px; margin-right: 4px; vertical-align: middle; background: var(--text-color); }
