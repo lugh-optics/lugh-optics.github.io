@@ -108,6 +108,19 @@ test('camera frame: dominant period is the predicted alias', () => {
   near(amp, Math.abs(M.cuspHarmonic(1, 0.3)) * M.classify(s).transfer, 0.03);
 });
 
+test('ISO 25178 height parameters', () => {
+  // One period of the cusp: a parabola has closed-form moments
+  const h = Float64Array.from({ length: 100000 }, (_, i) => M.cuspHeight((i + 0.5) / 100000, 10) + 3);
+  const p = M.heightParameters(h);
+  near(p.Sa, M.cuspStats(10).ra, 1e-4);
+  near(p.Sq, M.cuspStats(10).rq, 1e-4);
+  near(p.Sz, 10, 1e-4);
+  near(p.Sp, 20 / 3, 1e-4);
+  near(p.Ssk, (2 * Math.sqrt(5)) / 7, 1e-4);
+  near(p.Sku, 15 / 7, 1e-4);
+  assert.equal(M.heightParameters([0, 0]).Ssk, null);
+});
+
 test('pixel averaging matches brute-force integration of the surface', () => {
   const s = { ...base, pitch: 6, resolution: 1e-3, fov: 200, pixels: 100, angle: 25, offsetMm: 30 };
   const turns = M.spiral(s);

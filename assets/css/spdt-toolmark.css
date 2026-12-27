@@ -71,8 +71,7 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
 
 .spdt canvas { display: block; width: 100%; height: auto; border-radius: 0.3rem; }
 .spdt-scale { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem; font-size: 0.78rem; color: var(--text-muted-color); font-variant-numeric: tabular-nums; }
-.spdt-scale i { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, rgb(0 0 200), rgb(0 140 255), rgb(0 220 160), rgb(120 230 40), rgb(255 225 0), rgb(255 120 0), rgb(215 0 0)); }
-.spdt-scale-dark i { background: linear-gradient(90deg, #07101d, #257de0, #ffffff); }
+.spdt-scale i { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #07101d, #257de0, #ffffff); }
 
 
 .spdt-chart { position: relative; }
@@ -101,7 +100,44 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
   pointer-events: none;
 }
 .spdt-table { width: 100%; font-variant-numeric: tabular-nums; }
-.spdt .spdt-frame { max-height: 760px; overflow: auto; border-radius: 0.3rem; }
+/* Measurement report: map with rulers and color bar, height parameters beside it */
+.spdt-report { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.25rem; }
+.spdt-map { flex: 1 1 480px; min-width: 0; border: 1px solid var(--line); }
+.spdt-map-title { padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line); font-size: 0.95rem; color: var(--heading-color); }
+.spdt-map-body { display: flex; gap: 14px; margin: 0.8rem; }
+.spdt-frame { display: grid; grid-template-columns: 44px max-content; flex: 0 1 auto; min-width: 0; overflow: auto; }
 .spdt .spdt-frame canvas { max-width: none; border-radius: 0; }
+.spdt-axis-y, .spdt-axis-x, .spdt-axis-corner { position: sticky; z-index: 1; background: var(--card-bg); }
+.spdt-axis-y { left: 0; }
+.spdt-axis-x { bottom: 0; }
+.spdt-axis-corner { bottom: 0; left: 0; z-index: 2; padding: 2px 10px 0 0; font-size: 11px; text-align: right; color: var(--text-muted-color); }
+.spdt-frame svg { display: block; }
+.spdt-frame line { stroke: var(--text-color); stroke-width: 1; }
+.spdt-frame text { fill: var(--text-color); font-size: 11px; font-variant-numeric: tabular-nums; }
+.spdt-bar { flex: 0 0 64px; display: flex; flex-direction: column; min-height: 260px; padding-bottom: 34px; font-size: 11px; color: var(--text-color); font-variant-numeric: tabular-nums; }
+.spdt-bar b { margin-bottom: 8px; font-weight: 400; line-height: 1; }
+.spdt-bar div {
+  position: relative;
+  flex: 1;
+  width: 14px;
+  border: 1px solid var(--text-color);
+  background: linear-gradient(0deg, #000, #00007f, #0005ff, #0043ff, #0087ff, #00c5ff, #00fff4, #00ffb7, #0fff75, #6fff35, #c6ff00, #e5ff00, #fff700, #ffc400, #ff9500, #ff6300, #ff4f17, #ff947f, #ffc7c7, #ffe3e3, #fffcfc);
+}
+.spdt-bar span { position: absolute; left: 13px; line-height: 0; white-space: nowrap; }
+.spdt-bar span::before { content: ''; display: inline-block; width: 6px; height: 1px; margin-right: 4px; vertical-align: middle; background: var(--text-color); }
+.spdt-iso { flex: 1 1 210px; max-width: 300px; }
+.spdt-iso table { width: 100%; margin: 0; border: 1px solid var(--line); border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.spdt-iso caption { caption-side: top; padding: 0.4rem 0.6rem; border: 1px solid var(--line); border-bottom: 0; background: rgb(128 128 128 / 22%); font-size: 0.95rem; font-weight: 700; color: var(--heading-color); }
+.spdt-iso th, .spdt-iso td { padding: 0.25rem 0.6rem; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+.spdt-iso thead th { background: rgb(128 128 128 / 12%); font-weight: 700; }
+.spdt-iso tbody th { background: rgb(128 128 128 / 6%); }
+.spdt-iso td:nth-child(2) { text-align: right; }
+
+/* This page only: use the side panel's space, so the map and its table fit side by side */
+@media (min-width: 1200px) {
+  #panel-wrapper { display: none; }
+  main[aria-label='Main Content'] { width: 100%; }
+}
+.spdt > p, .spdt > ul, .spdt-formula, .spdt-note, .spdt-verdict { max-width: 75ch; }
 .spdt #spdt-zoom { margin-bottom: 0.6rem; }
 .spdt mjx-container[display='true'] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }

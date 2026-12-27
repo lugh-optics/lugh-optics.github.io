@@ -41,8 +41,21 @@ toc: true
     <figure>
       <figcaption><b>Simulated measurement, full field of view</b><span id="spdt-full-cap"></span></figcaption>
       <button type="button" class="spdt-btn" id="spdt-zoom" aria-pressed="true">Show whole field</button>
-      <div class="spdt-frame" tabindex="0"><canvas id="spdt-full" width="480" height="480" role="img" aria-label="Simulated microscope height map over the full field of view"></canvas></div>
-      <div class="spdt-scale"><span id="spdt-full-lo"></span><i></i><span id="spdt-full-hi"></span></div>
+      <div class="spdt-report">
+        <div class="spdt-map">
+          <div class="spdt-map-title" id="spdt-full-title"></div>
+          <div class="spdt-map-body" id="spdt-map-body">
+            <div class="spdt-frame" id="spdt-frame" tabindex="0" role="group" aria-label="Height map, scrollable">
+              <div class="spdt-axis-y" id="spdt-axis-y"></div>
+              <canvas id="spdt-full" width="480" height="480" role="img" aria-label="Simulated microscope height map over the full field of view"></canvas>
+              <div class="spdt-axis-corner" id="spdt-axis-unit"></div>
+              <div class="spdt-axis-x" id="spdt-axis-x"></div>
+            </div>
+            <div class="spdt-bar"><b>nm</b><div id="spdt-bar"></div></div>
+          </div>
+        </div>
+        <div class="spdt-iso" id="spdt-iso"></div>
+      </div>
     </figure>
     <p class="spdt-formula"><b>Why simulate the measurement.</b> Toolmarks can be finer than the spacing an instrument can sample. They then alias, and the map shows stripes with a period that is not on the surface. This simulation checks whether that happens for a given toolmark and microscope. <span id="spdt-purpose"></span></p>
   </div>
@@ -55,7 +68,7 @@ toc: true
     <figure>
       <figcaption><b>Pattern on the detector</b><span id="spdt-pattern-cap"></span></figcaption>
       <canvas id="spdt-pattern" width="1200" height="220" role="img" aria-label="Simulated diffraction spots on the detector"></canvas>
-      <div class="spdt-scale spdt-scale-dark"><span id="spdt-pattern-lo"></span><i></i><span>1</span></div>
+      <div class="spdt-scale"><span id="spdt-pattern-lo"></span><i></i><span>1</span></div>
     </figure>
     <figure>
       <figcaption><b>Power in each order</b><span>Share of all reflected light, log scale</span></figcaption>

@@ -298,28 +298,24 @@
     const k = Math.min(stops.length - 2, Math.floor(t));
     return stops[k].map((c, j) => Math.round(c + (stops[k + 1][j] - c) * (t - k)));
   });
-  const HEIGHT = ramp([[0, 0, 200], [0, 140, 255], [0, 220, 160], [120, 230, 40], [255, 225, 0], [255, 120, 0], [215, 0, 0]]);
+  // Low to high, after the palette of the TalyMap reports that people compare this map with
+  const PALETTE = [
+    [0, 0, 0], [0, 0, 127], [0, 5, 255], [0, 67, 255], [0, 135, 255], [0, 197, 255], [0, 255, 244],
+    [0, 255, 183], [15, 255, 117], [111, 255, 53], [198, 255, 0], [229, 255, 0], [255, 247, 0],
+    [255, 196, 0], [255, 149, 0], [255, 99, 0], [255, 79, 23], [255, 148, 127], [255, 199, 199],
+    [255, 227, 227], [255, 252, 252],
+  ];
+  const HEIGHT = ramp(PALETTE);
   const LIGHT = ramp([[7, 16, 29], [37, 125, 224], [255, 255, 255]]);
 
-  function range(data) {
-    let lo = Infinity;
-    let hi = -Infinity;
-    for (const v of data) {
-      if (v < lo) lo = v;
-      if (v > hi) hi = v;
-    }
-    return [lo, hi];
-  }
-
-  /** Paint w x h values; `flat` is the spread below which the map counts as blank. */
-  function paint(canvas, data, w, h, colors, [lo, hi], flat) {
+  /** Paint w x h values, clipped to the range lo to hi. */
+  function paint(canvas, data, w, h, colors, [lo, hi]) {
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext('2d');
     const img = ctx.createImageData(w, h);
-    const blank = hi - lo <= flat;
     for (let i = 0; i < data.length; i++) {
-      const t = blank ? 0.5 : Math.min(1, Math.max(0, (data[i] - lo) / (hi - lo)));
+      const t = Math.min(1, Math.max(0, (data[i] - lo) / (hi - lo)));
       const c = colors[Math.round(t * 255)];
       img.data[4 * i] = c[0];
       img.data[4 * i + 1] = c[1];
@@ -328,12 +324,6 @@
     }
     ctx.putImageData(img, 0, 0);
   }
-  function scaleLabels(name, [lo, hi], flat) {
-    const blank = hi - lo <= flat;
-    $(name + '-lo').textContent = blank ? 'Flat' : signed(lo) + ' nm';
-    $(name + '-hi').textContent = blank ? '' : signed(hi) + ' nm';
-  }
-
   /* ---------- Sections ---------- */
 
   const pitchOf = (s) => (s.feedUnit === 'umrev' ? s.feed : M.pitchFromFeed(s.feed, s.rpm));
@@ -419,28 +409,78 @@
   let measuredPv = ''; // read off the full frame, so it follows a moment after the rest
   let actualPixels = true;
 
+  /** Ruler along one side of the map; minor ticks at a fifth of the labelled step. */
+  function ruler(target, side, size, span, unit) {
+    const across = side === 'x';
+    const box = across ? [size, 34] : [44, size];
+    const s = svg('svg', { width: box[0], height: box[1], viewBox: `0 0 ${box.join(' ')}`, 'aria-hidden': 'true' });
+    const major = linearTicks([0, span], size < 420 ? 4 : 8);
+    const step = major[1] - major[0];
+    const at = (v) => (across ? (v / span) * size : size - (v / span) * size);
+    const mark = (v, len) => s.append(svg('line', across
+      ? { x1: at(v), x2: at(v), y1: 0, y2: len }
+      : { x1: 44 - len, x2: 44, y1: at(v), y2: at(v) }));
+    for (let i = 0; (i * step) / 5 <= span * (1 + 1e-9); i++) mark((i * step) / 5, i % 5 ? 3 : 7);
+    major.forEach((v, i) => {
+      const last = i === major.length - 1;
+      const text = tick(v, false) + (last ? ' ' + unit : '');
+      const p = at(v);
+      if (across) s.append(svg('text', { x: Math.min(size - 2, p), y: 20, 'text-anchor': i === 0 ? 'start' : p > size - 24 ? 'end' : 'middle' }, text));
+      else s.append(svg('text', { x: 34, y: Math.min(size - 2, Math.max(10, p + 4)), 'text-anchor': 'end' }, tick(v, false)));
+    });
+    target.replaceChildren(s);
+  }
+
   /** Whole field shrunk to the page, or one screen dot per camera pixel. */
   function sizeFull(s) {
-    const canvas = $('full');
+    const frame = $('frame');
     const native = s.pixels / (window.devicePixelRatio || 1);
-    const shrunk = !actualPixels && native > canvas.parentElement.clientWidth;
-    canvas.style.width = actualPixels ? native + 'px' : '100%';
+    const room = Math.max(200, $('map-body').clientWidth - 44 - 78); // rulers and color bar
+    const size = Math.round(actualPixels ? native : room);
+    $('full').style.width = size + 'px';
+    frame.style.maxHeight = Math.max(300, room) + 34 + 'px'; // a square window when the map scrolls
+    const mm = s.fov >= 100;
+    ruler($('axis-x'), 'x', size, mm ? s.fov / 1000 : s.fov, mm ? 'mm' : 'µm');
+    ruler($('axis-y'), 'y', size, mm ? s.fov / 1000 : s.fov, mm ? 'mm' : 'µm');
+    $('axis-unit').textContent = mm ? 'mm' : 'µm';
     $('zoom').textContent = actualPixels ? 'Show whole field' : 'Show actual pixels';
     $('zoom').setAttribute('aria-pressed', String(actualPixels));
-    $('full-cap').textContent = `${length(s.fov)} wide, ${s.pixels} × ${s.pixels} pixels.` +
-      (actualPixels && native > canvas.parentElement.clientWidth ? ' Scroll to see the rest.' : '') +
-      (shrunk ? ' Shrunk to fit, so fine stripes can blur or form patterns that are not in the data. Actual pixels show them as measured.' : '');
+    $('full-cap').textContent = `${s.pixels} × ${s.pixels} pixels.` +
+      (actualPixels && native > room ? ' Scroll to see the rest.' : '') +
+      (!actualPixels && native > room ? ' Shrunk to fit, so fine stripes can blur or form patterns that are not in the data. Actual pixels show them as measured.' : '');
+    if (!frame.dataset.placed || frame.dataset.placed !== String(size)) {
+      frame.scrollTop = frame.scrollHeight; // start at the origin, lower left
+      frame.dataset.placed = String(size);
+    }
   }
 
   function drawFull(s) {
     const n = s.pixels;
     const data = M.frame(s);
-    const canvas = $('full');
-    const r = range(data);
-    const flat = s.pv * 1e-6;
-    paint(canvas, data, n, n, HEIGHT, r, flat);
-    scaleLabels('full', r, flat);
-    measuredPv = r[1] - r[0] <= flat ? '0 nm' : height(r[1] - r[0]);
+    const iso = M.heightParameters(data);
+
+    const peak = Math.max(iso.Sp, iso.Sv);
+    const major = peak > s.pv * 1e-6 ? linearTicks([0, peak], 5)[1] : 1;
+    const limit = major * Math.ceil(Math.max(peak, major) / major - 1e-9);
+    const upright = new Float32Array(n * n); // y runs upwards on the map
+    for (let j = 0; j < n; j++) upright.set(data.subarray(j * n, (j + 1) * n), (n - 1 - j) * n);
+    paint($('full'), upright, n, n, HEIGHT, [-limit, limit]);
+    const steps = Math.round((2 * limit) / major);
+    $('bar').replaceChildren(...Array.from({ length: steps + 1 }, (_, i) => {
+      const e = el('span', {}, tick(limit - i * major, false));
+      e.style.top = (100 * i) / steps + '%';
+      return e;
+    }));
+
+    $('full-title').textContent = `${state.objective === 'custom' ? 'Custom objective' : state.objective + '×'}, ${num(state.offset)} mm from part center`;
+    const cell = (v) => (v === null ? '–' : v.toFixed(4));
+    $('iso').replaceChildren(el('table', {},
+      el('caption', {}, 'ISO 25178'),
+      el('thead', {}, el('tr', {}, el('th', { colspan: 3, scope: 'colgroup' }, 'Height Parameters'))),
+      el('tbody', {}, ...['Sq', 'Ssk', 'Sku', 'Sp', 'Sv', 'Sz', 'Sa'].map((k) => el('tr', {},
+        el('th', { scope: 'row' }, k), el('td', {}, cell(iso[k])), el('td', {}, k === 'Ssk' || k === 'Sku' ? '' : 'nm'))))));
+
+    measuredPv = height(iso.Sz);
     drawScope(s);
     sizeFull(s);
   }
@@ -527,7 +567,7 @@
     });
     const lo = Math.log10(floor);
     for (let i = 0; i < data.length; i++) data[i] = data[i] > floor ? Math.log10(data[i]) : lo;
-    paint($('pattern'), data, w, h, LIGHT, [lo, 0], 0);
+    paint($('pattern'), data, w, h, LIGHT, [lo, 0]);
     $('pattern').style.width = `min(100%, ${Math.round((520 * w) / h)}px)`; // keeps a tall detector on screen
     $('pattern-lo').textContent = num(floor, 1);
     $('pattern-cap').textContent = `${num(state.detW)} × ${num(state.detH)} mm detector, specular beam at the center, log brightness. A camera would show the weak orders far dimmer.` +

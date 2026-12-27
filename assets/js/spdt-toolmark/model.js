@@ -168,6 +168,33 @@
     return out;
   }
 
+  /** ISO 25178 height parameters of a levelled map, in the unit of its heights. */
+  function heightParameters(map) {
+    const n = map.length;
+    let mean = 0;
+    for (const v of map) mean += v / n;
+    let s1 = 0;
+    let s2 = 0;
+    let s3 = 0;
+    let s4 = 0;
+    let Sp = 0;
+    let Sv = 0;
+    for (const v of map) {
+      const d = v - mean;
+      s1 += Math.abs(d);
+      s2 += d * d;
+      s3 += d * d * d;
+      s4 += d * d * d * d;
+      if (d > Sp) Sp = d;
+      if (-d > Sv) Sv = -d;
+    }
+    const Sq = Math.sqrt(s2 / n);
+    return {
+      Sq, Ssk: Sq ? s3 / n / Sq ** 3 : null, Sku: Sq ? s4 / n / Sq ** 4 : null,
+      Sp, Sv, Sz: Sp + Sv, Sa: s1 / n,
+    };
+  }
+
   /* ---------- 3. Diffraction ---------- */
 
   /** Share of the reflected light in order m, for a perfectly reflecting phase grating. */
@@ -225,7 +252,7 @@
 
   return {
     pitchFromFeed, cusp, cuspStats, cuspHeight, cuspHarmonic, sinc, sparrow, opticalTransfer,
-    systemTransfer, foldFrequency, classify, spiral, microscope, pixelCenter, frame,
+    systemTransfer, foldFrequency, classify, spiral, microscope, pixelCenter, frame, heightParameters,
     orderPower, orders, spotRadius,
   };
 });
