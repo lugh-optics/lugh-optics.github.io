@@ -143,8 +143,7 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
 /* This page only: use the side panel's space, so the map and its table fit side by side */
 @media (min-width: 1200px) {
   #panel-wrapper { display: none; }
-  main[aria-label='Main Content'] { width: 100%; }
+  main[aria-label='Main Content'], #tail-wrapper { width: 100%; }
 }
-.spdt > p, .spdt > ul, .spdt-formula, .spdt-note, .spdt-verdict { max-width: 75ch; }
 .spdt #spdt-zoom { margin-bottom: 0.6rem; }
 .spdt mjx-container[display='true'] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
