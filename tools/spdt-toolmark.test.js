@@ -73,6 +73,11 @@ test('optical transfer equals the overlap of two pupils', () => {
 
 const base = { pv: 0.3, pitch: 1.5, fov: 870, pixels: 1000, resolution: 0.95, angle: 0, offsetMm: 20 };
 
+test('optical resolution', () => {
+  near(M.sparrow(570, 0.3), 0.95, 1e-9); // ZYGO chart, 10x objective
+  near(M.sparrow(633, 0.3), 1.055, 1e-9);
+});
+
 test('the four verdicts', () => {
   const state = (o) => M.classify({ ...base, ...o }).state;
   assert.equal(state({}), 'aliased');

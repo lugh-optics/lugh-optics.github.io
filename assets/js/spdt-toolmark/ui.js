@@ -5,27 +5,28 @@
   const M = window.SpdtModel;
   const $ = (id) => document.getElementById('spdt-' + id);
 
-  // Objective chart for ZYGO Nexview / NewView 9000: 1.0x zoom, 1000 x 1000 pixels
+  // Field width and NA from the ZYGO Nexview / NewView 9000 objective chart, at 1.0x zoom
   const OBJECTIVES = {
-    '2.75': { fov: 3130, res: 3.56 },
-    '5.5': { fov: 1560, res: 1.9 },
-    '10': { fov: 870, res: 0.95 },
-    '20': { fov: 430, res: 0.71 },
-    '50': { fov: 170, res: 0.52 },
-    '100': { fov: 90, res: 0.34 },
+    '2.75': { fov: 3130, na: 0.08 },
+    '5.5': { fov: 1560, na: 0.15 },
+    '10': { fov: 870, na: 0.3 },
+    '20': { fov: 430, na: 0.4 },
+    '50': { fov: 170, na: 0.55 },
+    '100': { fov: 90, na: 0.85 },
   };
 
   const FIELDS = [
-    { group: 'cut', key: 'radius', label: 'Tool nose radius', unit: 'mm', min: 0.01, max: 100, def: 1 },
-    { group: 'cut', key: 'rpm', label: 'Spindle speed', unit: 'RPM', min: 10, max: 20000, def: 2000 },
-    { group: 'cut', key: 'feed', label: 'Feed', min: 0.001, max: 1000, def: 3, options: { key: 'feedUnit', def: 'mmmin', list: { mmmin: 'mm/min', umrev: 'µm/rev' } } },
+    { group: 'cut', key: 'radius', label: 'Tool nose radius', unit: 'mm', min: 0.01, max: 100, def: 0.5 },
+    { group: 'cut', key: 'rpm', label: 'Spindle speed', unit: 'RPM', min: 10, max: 20000, def: 1000 },
+    { group: 'cut', key: 'feed', label: 'Feed', min: 0.001, max: 1000, def: 5, options: { key: 'feedUnit', def: 'mmmin', list: { mmmin: 'mm/min', umrev: 'µm/rev' } } },
     { group: 'cut', key: 'pv', label: 'Measured toolmark PV (optional)', unit: 'nm', min: 0.001, max: 10000, optional: true },
     { group: 'scope', key: 'objective', label: 'Objective', def: '10', list: { ...Object.fromEntries(Object.keys(OBJECTIVES).map((m) => [m, m + '×'])), custom: 'Custom' } },
     { group: 'scope', key: 'fov', label: 'Field of view (width)', unit: 'µm', min: 5, max: 20000, def: 870 },
-    { group: 'scope', key: 'res', label: 'Optical resolution (0.5 λ/NA)', help: 'Finest spacing the objective can separate, from its data sheet.', unit: 'µm', min: 0.1, max: 50, def: 0.95 },
-    { group: 'scope', key: 'pixels', label: 'Camera pixels across', unit: 'px', min: 64, max: 2048, def: 1000, integer: true },
+    { group: 'scope', key: 'na', label: 'Numerical aperture (NA)', unit: '', min: 0.01, max: 0.95, def: 0.3 },
+    { group: 'scope', key: 'scopeWl', label: 'Microscope wavelength', unit: 'nm', min: 200, max: 2000, def: 633 },
+    { group: 'scope', key: 'pixels', label: 'Camera pixels across', unit: 'px', min: 64, max: 2048, def: 1024, integer: true },
     { group: 'scope', key: 'angle', label: 'Groove tilt from camera columns', unit: '°', min: 0, max: 90, def: 0, linear: true },
-    { group: 'scope', key: 'offset', label: 'Distance from part center', unit: 'mm', min: 0, max: 500, def: 10, linear: true, sliderMax: 100 },
+    { group: 'scope', key: 'offset', label: 'Distance from part center', unit: 'mm', min: 0, max: 500, def: 5, linear: true, sliderMax: 100 },
     { group: 'light', key: 'wl', label: 'Wavelength', unit: 'nm', min: 10, max: 20000, def: 633 },
     { group: 'light', key: 'dist', label: 'Surface to detector', unit: 'mm', min: 0.1, max: 100000, def: 100 },
     { group: 'light', key: 'aoi', label: 'Angle of incidence', unit: '°', min: 0, max: 85, def: 0, linear: true },
@@ -73,7 +74,7 @@
       s.addEventListener('change', () => {
         state[f.key] = s.value;
         const o = OBJECTIVES[s.value];
-        if (o) Object.assign(state, { fov: o.fov, res: o.res, pixels: 1000 });
+        if (o) Object.assign(state, o);
         sync();
       });
       box.append(s);
@@ -88,7 +89,7 @@
 
     const set = (v, from) => {
       state[f.key] = v;
-      if (['fov', 'res', 'pixels'].includes(f.key)) state.objective = 'custom';
+      if (['fov', 'na'].includes(f.key)) state.objective = 'custom';
       sync(from);
     };
     input.addEventListener('input', () => {
@@ -121,10 +122,6 @@
       box.append(slider);
       c.slider = slider;
     }
-    if (f.help) {
-      box.append(el('small', { id: id + '-help' }, f.help));
-      input.setAttribute('aria-describedby', id + '-help');
-    }
     return box;
   }
 
@@ -137,7 +134,7 @@
       }
       if (c.slider) {
         if (c.slider !== source) c.slider.value = toSlider(c.f, state[key]);
-        c.slider.setAttribute('aria-valuetext', `${state[key]} ${c.f.unit || controls.feedUnit.f.list[state.feedUnit]}`);
+        c.slider.setAttribute('aria-valuetext', `${state[key]} ${c.f.unit ?? controls.feedUnit.f.list[state.feedUnit]}`);
       }
     });
     schedule();
@@ -156,7 +153,7 @@
     });
     // A preset name must not claim numbers that differ from it
     const o = OBJECTIVES[state.objective];
-    if (o && (o.fov !== state.fov || o.res !== state.res || state.pixels !== 1000)) state.objective = 'custom';
+    if (o && (o.fov !== state.fov || o.na !== state.na)) state.objective = 'custom';
   }
 
   function writeHash() {
@@ -183,8 +180,10 @@
   const length = (um) => (um >= 1000 ? num(um / 1000) + ' mm' : num(um) + ' µm');
   const share = (p) => (p >= 1e-4 ? num(p * 100) + '%' : num(p));
 
-  function stats(target, rows) {
-    target.replaceChildren(...rows.map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v))));
+  /** Each argument after the target is one line of [title, value] pairs. */
+  function stats(target, ...lines) {
+    target.replaceChildren(...lines.flatMap((line) => line.map(([k, v], i) =>
+      el('div', i ? {} : { class: 'first' }, el('dt', {}, k), el('dd', {}, v)))));
   }
   function note(target, lines) {
     const text = lines.filter(Boolean).join(' ');
@@ -290,7 +289,7 @@
     const k = Math.min(stops.length - 2, Math.floor(t));
     return stops[k].map((c, j) => Math.round(c + (stops[k + 1][j] - c) * (t - k)));
   });
-  const HEIGHT = ramp([[14, 61, 126], [37, 125, 224], [204, 227, 253]]);
+  const HEIGHT = ramp([[0, 0, 200], [0, 140, 255], [0, 220, 160], [120, 230, 40], [255, 225, 0], [255, 120, 0], [215, 0, 0]]);
   const LIGHT = ramp([[7, 16, 29], [37, 125, 224], [255, 255, 255]]);
 
   function range(data) {
@@ -333,11 +332,14 @@
   function drawCut(pitch, theory, used) {
     stats($('cut-stats'), [
       ['Groove pitch (feed per turn)', length(pitch)],
+      ['Spatial frequency', num(1000 / pitch) + ' /mm'],
+    ], [
       ['Theoretical PV', height(theory.pv)],
       [state.pv ? 'Ra from measured PV' : 'Theoretical Ra', height(used.ra)],
       [state.pv ? 'Rq from measured PV' : 'Theoretical Rq', height(used.rq)],
-      ['Spatial frequency', num(1000 / pitch) + ' /mm'],
     ]);
+    $('cut-ra').textContent = `Ra = (1/f) ∫ |h(x) − mean| dx = 4 PV / (9√3) ≈ 0.257 × ${height(used.pv)} = ${height(used.ra)}` +
+      (state.pv ? '' : ', the same as 0.032 f² / R');
     note($('cut-note'), [
       state.pv && `Using your measured PV of ${height(state.pv)}, ${num(state.pv / theory.pv)} times the theoretical cusp. The cusp shape is kept and only its height changes.`,
       !state.pv && 'These are the geometric minimum. Real surfaces are rougher, especially at fine feeds, so enter a measured PV if you have one.',
@@ -376,7 +378,7 @@
   }
 
   function scopeInput(pitch, pv) {
-    return { pitch, pv, fov: state.fov, pixels: state.pixels, resolution: state.res, angle: state.angle, offsetMm: state.offset };
+    return { pitch, pv, fov: state.fov, pixels: state.pixels, resolution: M.sparrow(state.scopeWl, state.na), angle: state.angle, offsetMm: state.offset };
   }
 
   function drawScope(s) {
@@ -385,13 +387,14 @@
     $('verdict').replaceChildren(el('b', {}, head), body);
     stats($('scope-stats'), [
       ['Pixel size on the part', length(c.pixel)],
-      ['Shortest period the camera can sample', length(2 * c.pixel)],
-      ['Shortest period the optics pass', length(s.resolution)],
+      ['Shortest period, camera', length(2 * c.pixel)],
+      ['Shortest period, optics', length(s.resolution)],
+    ], [
       ['Measured PV', measuredPv],
       ['Actual PV', height(s.pv)],
     ]);
     note($('scope-note'), [
-      s.pv > 70 && 'This toolmark is tall enough that a real microscope may no longer respond linearly, so treat the measured heights as approximate.',
+      s.pv > state.scopeWl / 8 && 'This toolmark is tall enough that a real microscope may no longer respond linearly, so treat the measured heights as approximate.',
       s.fov < 2 * s.pitch && 'The field of view covers fewer than two grooves.',
     ]);
   }
@@ -444,6 +447,7 @@
       ['±1 orders, from specular', pair('x', ' mm')],
       ['±1 orders, angle', pair('deviation', '°')],
       ['Orders besides specular', String(total)],
+    ], [
       ['Light in the ±1 orders', share(list.filter((o) => Math.abs(o.m) === 1).reduce((a, o) => a + o.power, 0))],
       ['Specular spot diameter', num(2 * w0.along) + ' mm'],
     ]);

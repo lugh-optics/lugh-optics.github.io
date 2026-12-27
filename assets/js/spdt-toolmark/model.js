@@ -50,6 +50,9 @@
 
   const sinc = (x) => (Math.abs(x) < 1e-9 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x));
 
+  /** Optical resolution (um) by the Sparrow criterion. */
+  const sparrow = (wavelengthNm, na) => (0.5 * wavelengthNm) / 1000 / na;
+
   /**
    * Optical transfer of small surface heights: the diffraction-limited incoherent MTF.
    * `resolution` is the Sparrow limit 0.5 lambda/NA, so the cutoff 2NA/lambda is 1/resolution.
@@ -221,7 +224,7 @@
   }
 
   return {
-    pitchFromFeed, cusp, cuspStats, cuspHeight, cuspHarmonic, sinc, opticalTransfer,
+    pitchFromFeed, cusp, cuspStats, cuspHeight, cuspHarmonic, sinc, sparrow, opticalTransfer,
     systemTransfer, foldFrequency, classify, spiral, microscope, pixelCenter, frame,
     orderPower, orders, spotRadius,
   };
