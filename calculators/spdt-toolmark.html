@@ -34,10 +34,6 @@ toc: true
 
   <h2 id="microscope">2. Seen by an interference microscope</h2>
   <div class="spdt-panel">
-    <div class="spdt-fields" data-fields="scope"></div>
-    <p class="spdt-verdict" id="spdt-verdict" role="status"></p>
-    <dl class="spdt-stats" id="spdt-scope-stats"></dl>
-    <p class="spdt-note" id="spdt-scope-note" hidden></p>
     <figure>
       <figcaption><b>Simulated measurement, full field of view</b><span id="spdt-full-cap"></span></figcaption>
       <button type="button" class="spdt-btn" id="spdt-zoom" aria-pressed="false">Enlarge map</button>
@@ -57,6 +53,10 @@ toc: true
         <div class="spdt-iso" id="spdt-iso"></div>
       </div>
     </figure>
+    <div class="spdt-fields" data-fields="scope"></div>
+    <p class="spdt-verdict" id="spdt-verdict" role="status"></p>
+    <dl class="spdt-stats" id="spdt-scope-stats"></dl>
+    <p class="spdt-note" id="spdt-scope-note" hidden></p>
     <p class="spdt-formula"><b>Why simulate the measurement.</b> Toolmarks can be finer than the spacing an instrument can sample. They then alias, and the map shows stripes with a period that is not on the surface. This simulation checks whether that happens for a given toolmark and microscope. <span id="spdt-purpose"></span></p>
   </div>
 
