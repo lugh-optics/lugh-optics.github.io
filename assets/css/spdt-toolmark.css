@@ -30,13 +30,14 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
 .spdt-panel > * + * { margin-top: 1.25rem; }
 .spdt-panel [hidden] { display: none; }
 
-.spdt-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem 1.5rem; align-items: start; }
+.spdt-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem 1.5rem; align-items: start; }
 .spdt-field label { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; color: var(--heading-color); }
 .spdt-input { display: flex; align-items: center; gap: 0.5rem; }
 .spdt-field input[type='number'],
 .spdt-field select {
   min-width: 0;
   width: 100%;
+  height: 2.4rem;
   padding: 0.3rem 0.5rem;
   border: 1px solid var(--line);
   border-radius: 0.4rem;
@@ -44,6 +45,9 @@ html[data-mode='dark'] .spdt { --s1: #338ced; --s2: #e76624; }
   color: var(--text-color);
   font-size: 1rem;
 }
+/* Two inputs in one box: no room for the arrows */
+.spdt-field input:has(+ input), .spdt-field input + input { appearance: textfield; }
+.spdt-field input:has(+ input)::-webkit-inner-spin-button, .spdt-field input + input::-webkit-inner-spin-button { display: none; }
 .spdt-field input[aria-invalid='true'] { border-color: #ec4647; }
 .spdt-input > span { flex: none; font-size: 0.85rem; color: var(--text-muted-color); }
 .spdt-input > select { flex: 0 0 6.2rem; width: 6.2rem; }

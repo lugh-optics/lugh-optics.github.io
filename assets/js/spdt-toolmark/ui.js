@@ -27,8 +27,8 @@
     { group: 'scope', key: 'pixels', label: 'Camera pixels across', unit: 'px', min: 64, max: 2048, def: 1024, integer: true },
     { group: 'scope', key: 'angle', label: 'Groove tilt from camera columns', unit: '°', min: 0, max: 90, def: 0, linear: true },
     { group: 'scope', key: 'offset', label: 'Distance from part center', unit: 'mm', min: 0, max: 500, def: 5, linear: true, sliderMax: 100 },
-    { group: 'scope', key: 'barMin', label: 'Color bar minimum (optional)', unit: 'nm', min: -100000, max: 100000, optional: true, placeholder: 'auto' },
-    { group: 'scope', key: 'barMax', label: 'Color bar maximum (optional)', unit: 'nm', min: -100000, max: 100000, optional: true, placeholder: 'auto' },
+    { group: 'scope', key: 'barMin', label: 'Color bar min / max (optional)', unit: 'nm', min: -100000, max: 100000, optional: true, placeholder: 'auto' },
+    { group: 'scope', key: 'barMax', joins: 'barMin', label: 'Color bar maximum', unit: 'nm', min: -100000, max: 100000, optional: true, placeholder: 'auto' },
     { group: 'light', key: 'wl', label: 'Wavelength', unit: 'nm', min: 10, max: 20000, def: 633 },
     { group: 'light', key: 'dist', label: 'Surface to detector', unit: 'mm', min: 0.1, max: 100000, def: 100 },
     { group: 'light', key: 'detW', label: 'Detector width', unit: 'mm', min: 0.1, max: 2000, def: 36 },
@@ -88,7 +88,11 @@
     const input = el('input', { id, type: 'number', step: 'any', min: f.min, max: f.max, inputmode: 'decimal' });
     if (f.optional) input.placeholder = f.placeholder;
     const row = el('div', { class: 'spdt-input' }, input);
-    box.append(row);
+    if (f.joins) { // second input of a pair, in the first one's box
+      controls[f.joins].input.after(input);
+      controls[f.joins].input.setAttribute('aria-label', 'Color bar minimum');
+      input.setAttribute('aria-label', f.label);
+    } else box.append(row);
     const c = (controls[f.key] = { f, input });
 
     const set = (v, from) => {
@@ -126,7 +130,7 @@
       box.append(slider);
       c.slider = slider;
     }
-    return box;
+    return f.joins ? '' : box;
   }
 
   /** Write the state into the controls, except the one being used, then redraw. */
