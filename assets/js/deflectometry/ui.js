@@ -5,7 +5,7 @@
   const M = window.DeflectometryModel;
   const $ = (id) => document.getElementById('dfl-' + id);
 
-  // Named after the year of the paper they simulate. These follow Fig. 2 of Jeong et al. (2023). The camera position and lens thicknesses are read off the figure.
+  // Presets with a year simulate a paper of that year. These two follow Fig. 2 of Jeong et al. (2023). The camera position and lens thicknesses are read off the figure.
   const COMMON = {
     camX: 110, camZ: 360, uutX: 0, uutZ: 0, uutTilt: 0, diameter: 50.8, scrTilt: 0, scrW: 376,
     fov: 10, rearShape: 'convex', rearRadius: 257.5, rearFlat: 'yes',
@@ -14,6 +14,9 @@
   const PRESETS = {
     '2023_PlanoConvex': { ...COMMON, setup: 'lens', shape: 'convex', flat: 'no', radius: 257.5, thickness: 4.6, index: 1.5151, scrX: -155, scrZ: 480 },
     '2023_PlanoConcave': { ...COMMON, setup: 'lens', shape: 'concave', flat: 'no', radius: 200, thickness: 9, index: 1.457, scrX: -190, scrZ: 100 },
+    // Not from a paper: the same flat front, without and with a rear surface behind it
+    FlatMirror: { ...COMMON, setup: 'mirror', flat: 'yes', scrX: -120, scrZ: 300 },
+    ParallelPlate: { ...COMMON, setup: 'lens', flat: 'yes', thickness: 10, index: 1.5151, scrX: -120, scrZ: 300 },
   };
 
   const pos = (key, joins, name, axis) => ({
