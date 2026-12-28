@@ -20,7 +20,6 @@ test('flat mirror agrees with the mirror image of the camera', () => {
   });
   const a = M.analyze(s);
   near(a.footprint.size, 50.8 * (1 + 300 / 360), 1e-9);
-  near(a.crossing, -a.cameraDistance, 1e-9);
 });
 
 test('five rays land where Fig. 2(a) of Jeong et al. (2023) shows them', () => {
@@ -33,7 +32,6 @@ test('five rays land where Fig. 2(a) of Jeong et al. (2023) shows them', () => {
 test('camera at the center of curvature gets its own rays back', () => {
   const s = setup({ camera: { x: 0, z: 200 }, uut: { shape: 'concave' }, screen: { x: 0, z: 200.001 } });
   M.fan(s, 11).forEach((r) => near(r.aoi, 0, 1e-5));
-  near(M.crossing(s), 200, 1e-9);
 });
 
 test('ellipse sends rays from one focus to the other', () => {
@@ -75,14 +73,6 @@ test('moving or turning the whole setup changes nothing', () => {
   const move = (p) => ({ ...p, x: 40 + p.x * Math.cos(t) - p.z * Math.sin(t), z: -7 + p.x * Math.sin(t) + p.z * Math.cos(t), tilt: (p.tilt || 0) + (t * 180) / Math.PI });
   const m = { camera: move(s.camera), uut: move(s.uut), screen: move(s.screen) };
   M.fan(s, 7).forEach((r, i) => near(M.fan(m, 7)[i].u, r.u, 1e-9));
-});
-
-test('crossing distance matches two neighboring rays', () => {
-  const s = setup({ uut: { shape: 'concave' } });
-  const [p, q] = [M.trace(s, -1e-3), M.trace(s, 1e-3)];
-  const d = { x: q.point.x - p.point.x, z: q.point.z - p.point.z };
-  const t = (d.x * q.dir.z - d.z * q.dir.x) / (p.dir.x * q.dir.z - p.dir.z * q.dir.x);
-  near(M.crossing(s), t, 0.01);
 });
 
 test('what happens to each ray', () => {

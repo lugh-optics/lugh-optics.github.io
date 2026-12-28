@@ -32,7 +32,7 @@
 .dfl .spdt-field :disabled { opacity: 0.5; }
 .dfl .spdt-btn:disabled { opacity: 0.5; }
 .dfl .spdt-stats dt { white-space: normal; }
-@media (min-width: 992px) { .dfl .spdt-stats { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 992px) { .dfl .spdt-stats { grid-template-columns: repeat(3, 1fr); } }
 .dfl .table-wrapper, .dfl .spdt-table { margin-bottom: 0; }
 .dfl .spdt-table caption { caption-side: top; padding: 0 0 0.4rem; text-align: left; font-weight: 600; color: var(--heading-color); }
 .dfl .spdt-table :is(th, td) { white-space: nowrap; }

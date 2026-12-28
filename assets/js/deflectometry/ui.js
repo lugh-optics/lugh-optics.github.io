@@ -404,7 +404,7 @@
     if (i !== null) document.querySelectorAll(`.dfl [data-ray="${i}"]`).forEach((e) => e.classList.add('hot'));
   }
 
-  function describe([n, ux, uz, sx, sz, , , result]) {
+  function describe([n, ux, uz, sx, sz, , result]) {
     const at = (name, x, z) => (x === null ? '' : `\n${name}  X ${minus(fixed(x))}  Z ${minus(fixed(z))}`);
     return `Ray ${n}${result === SAYS.ok ? '' : ` (${result.toLowerCase()})`}${at('UUT', ux, uz)}${at('Screen', sx, sz)}`;
   }
@@ -500,12 +500,9 @@
 
   function stats(s, r) {
     const f = r.footprint;
-    const across = r.crossing === null ? '–' : !Number.isFinite(r.crossing) || r.crossing > 1e6 ? 'Parallel' : r.crossing < 0 ? 'Never (spreading)' : `${mm(r.crossing)} mm from UUT`;
     const items = [
       ['Footprint on screen', f ? `${mm(f.size)} mm` : '–'],
       ['Footprint / UUT diameter', f ? `${num(f.size / s.uut.diameter)}×` : '–'],
-      ['Screen width used', f ? percent(Math.max(0, Math.min(f.hi, s.screen.width / 2) - Math.max(f.lo, -s.screen.width / 2)) / s.screen.width) : '–'],
-      ['Reflected rays cross', across],
       ['Camera to UUT', `${mm(r.cameraDistance)} mm`],
       ['UUT to screen, central ray', r.screenDistance === null ? '–' : `${mm(r.screenDistance)} mm`],
       ['Angle of incidence, central ray', r.center.cos > 0 ? `${mm(r.center.aoi)}°` : '–'],
@@ -516,45 +513,27 @@
 
   const cells = (list) => list.map((t, i) => el(i ? 'td' : 'th', i ? {} : { scope: 'row' }, t));
 
-  function tables(s, r, rays) {
-    const point = (p) => (p ? [mm(p.x), mm(p.z)] : ['–', '–']);
-    const ends = (a, b) => (a.x <= b.x ? [a, b] : [b, a]);
-    const h = s.uut.diameter / 2;
-    const [ul, ur] = ends(M.surfacePoint(s.uut, -h).point, M.surfacePoint(s.uut, h).point);
-    const [sl, sr] = ends(...M.screenEnds(s.screen));
-    const f = r.footprint;
-    const on = (u) => M.add(s.screen, M.along(s.screen.tilt), u);
-    const [fl, fr] = f ? ends(on(f.lo), on(f.hi)) : [null, null];
-    const rows = [
-      ['Camera', null, s.camera, null],
-      ['UUT', ul, s.uut, ur],
-      ['Screen', sl, s.screen, sr],
-      ['Footprint', fl, f && on(f.mid), fr],
-    ];
-    $('points').replaceChildren(...rows.map(([name, a, b, c]) => el('tr', {}, ...cells([name, ...point(a), ...point(b), ...point(c)]))));
-
+  function table(rays) {
     rayTable = rays.map((q, i) => [
       i + 1,
       ...(hits(q) ? [q.point.x, q.point.z] : [null, null]),
       ...(lands(q) ? [q.land.x, q.land.z, q.u] : [null, null, null]),
-      hits(q) ? q.aoi : null,
       SAYS[q.status],
     ]);
     const show = (v, i) => {
       if (v === null) return '–';
-      if (i === 0 || i === 7) return String(v);
-      return minus(i === 6 ? v.toFixed(2) : fixed(v));
+      return i === 0 || i === 6 ? String(v) : minus(fixed(v));
     };
     $('rays').replaceChildren(...rayTable.map((row) => el('tr', { 'data-ray': row[0] - 1 }, ...cells(row.map(show)))));
   }
 
   const SAYS = { ok: 'On screen', miss: 'Past the edge', away: 'Never arrives', blocked: 'Blocked by screen', hidden: 'Not visible', unseen: 'Outside FoV' };
-  const HEAD = ['Ray', 'UUT X (mm)', 'UUT Z (mm)', 'Screen X (mm)', 'Screen Z (mm)', 'From screen center (mm)', 'Incidence (deg)', 'Result'];
+  const HEAD = ['Ray', 'UUT X (mm)', 'UUT Z (mm)', 'Screen X (mm)', 'Screen Z (mm)', 'From screen center (mm)', 'Result'];
   let rayTable = []; // the numbers behind the table, for copying and saving
 
   /** Three decimals, without a negative zero. */
   const fixed = (v) => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3);
-  const asText = (sep) => [HEAD, ...rayTable.map((row) => row.map((v, i) => (v === null ? '' : i === 0 || i === 7 ? v : fixed(v))))].map((r) => r.join(sep)).join('\r\n');
+  const asText = (sep) => [HEAD, ...rayTable.map((row) => row.map((v, i) => (v === null ? '' : i === 0 || i === 6 ? v : fixed(v))))].map((r) => r.join(sep)).join('\r\n');
 
   async function copyRays() {
     try {
@@ -617,7 +596,7 @@
     drawStrip(s, r, rays);
     verdict(s, r);
     stats(s, r);
-    tables(s, r, rays);
+    table(rays);
     const p = r.unblocked && M.add(s.screen, M.along(s.screen.tilt), r.unblocked.mid);
     target = p && Math.max(Math.abs(p.x), Math.abs(p.z)) <= 10000 ? p : null;
     $('center').disabled = !target;

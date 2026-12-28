@@ -164,18 +164,6 @@
     return { lo, hi, size: hi - lo, mid: (lo + hi) / 2 };
   };
 
-  /**
-   * Distance from the UUT to where neighboring rays cross after reflection, along the
-   * central ray (Coddington's tangential equation). Negative: they spread as if from
-   * a point behind the UUT. Infinity: they leave parallel.
-   */
-  function crossing(s) {
-    const r = trace(s, 0);
-    const from = Math.hypot(r.point.x - s.camera.x, r.point.z - s.camera.z);
-    const power = (2 * curvature(s.uut)) / r.cos - 1 / from;
-    return Math.abs(power) < 1e-12 ? Infinity : 1 / power;
-  }
-
   function analyze(s) {
     const rays = spread(s, SAMPLES, -s.uut.diameter / 2, s.uut.diameter / 2);
     const share = (status) => rays.filter((r) => r.status === status).length / SAMPLES;
@@ -191,9 +179,8 @@
       fovNeeded: 2 * Math.max(offAxis(s, rays[0].point), offAxis(s, rays[SAMPLES - 1].point)),
       cameraDistance: Math.hypot(center.point.x - s.camera.x, center.point.z - s.camera.z),
       screenDistance: center.land ? center.path : null,
-      crossing: center.cos > 1e-9 ? crossing(s) : null,
     };
   }
 
-  return { along, add, sag, surfaceExists, edgeThickness, surfacePoint, screenEnds, trace, fan, crossing, analyze };
+  return { along, add, sag, surfaceExists, edgeThickness, surfacePoint, screenEnds, trace, fan, analyze };
 });
