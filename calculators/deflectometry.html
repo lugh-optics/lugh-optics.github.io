@@ -27,23 +27,20 @@ toc: true
   <div class="spdt-panel">
     <div class="dfl-views">
       <figure>
-        <figcaption><b>Setup in the XZ plane</b><span>Drag the camera, UUT, or screen. Point at a ray to see its coordinates. Dashed orange rays miss the screen.</span></figcaption>
+        <figcaption><b>Setup in the XZ plane</b><span>Drag the camera, UUT, or screen. Point at a ray to see its coordinates. Dashed rays miss the screen.</span></figcaption>
         <div class="dfl-plot"><svg id="dfl-layout" role="group" aria-label="Side view of the camera, UUT, screen and rays"><g id="dfl-scene"></g></svg></div>
       </figure>
       <div class="dfl-side">
         <figure>
-          <figcaption><b>Close-up of the UUT</b><span id="dfl-lens-note">Only the front surface reflects here.</span></figcaption>
+          <figcaption><b>Close-up of the UUT</b><span data-lens>Blue: front surface. Red: ghost from the rear surface.</span></figcaption>
           <div class="dfl-plot"><svg id="dfl-close" role="img" aria-label="Rays reflecting at the UUT, enlarged"></svg></div>
         </figure>
-        <figure>
-          <figcaption><b>Footprint on the screen</b><span>Gray: screen. Blue: where the rays land.</span></figcaption>
-          <div class="dfl-plot"><svg id="dfl-strip" role="img" aria-label="Landing positions along the screen"></svg></div>
-        </figure>
-        <div id="dfl-side-field"></div>
       </div>
     </div>
     <p class="spdt-note" id="dfl-note" role="status" hidden></p>
     <div class="spdt-fields" id="dfl-fields"></div>
+    <div class="spdt-fields" id="dfl-lens-fields" data-lens></div>
+    <div class="spdt-fields" id="dfl-more-fields"></div>
     <p class="spdt-verdict" id="dfl-verdict" role="status"></p>
     <dl class="spdt-stats" id="dfl-stats"></dl>
   </div>
@@ -51,9 +48,14 @@ toc: true
   <h2 id="coordinates">2. Coordinates</h2>
   <div class="spdt-panel">
     <div class="table-wrapper"><table class="spdt-table">
-      <caption>Where each ray meets the UUT and the screen (mm)</caption>
+      <caption>Where each ray meets the UUT's front surface and the screen (mm)</caption>
       <thead><tr><th>Ray</th><th>UUT X</th><th>UUT Z</th><th>Screen X</th><th>Screen Z</th><th>From screen center</th><th>Result</th></tr></thead>
       <tbody id="dfl-rays"></tbody>
+    </table></div>
+    <div class="table-wrapper" data-lens><table class="spdt-table">
+      <caption>Ghost of each ray: rear surface, exit through the front, and screen (mm)</caption>
+      <thead><tr><th>Ray</th><th>Rear X</th><th>Rear Z</th><th>Exit X</th><th>Exit Z</th><th>Screen X</th><th>Screen Z</th><th>From center</th><th>Result</th></tr></thead>
+      <tbody id="dfl-ghosts"></tbody>
     </table></div>
     <div class="spdt-actions">
       <button type="button" class="spdt-btn" id="dfl-rays-copy">Copy rays</button>
@@ -74,9 +76,16 @@ toc: true
   \[ \mathbf{r} = \mathbf{d} - 2(\mathbf{d}\cdot\mathbf{n})\,\mathbf{n} \]
   until it crosses the line of the screen. The footprint is the distance between the outermost crossings, including those past the screen's edges.
   The coverage and footprint come from 801 rays, however many are drawn.</p>
+  <h3 id="method-ghost">Ghost reflection</h3>
+  <p>Part of the light enters a lens, reflects at the rear surface, and comes back out through the front. For the same ray from the camera, this
+  ghost comes from another place on the screen and adds a second fringe pattern to the image. At the front surface the ray bends by Snell's law,
+  \[ \sin\theta_1 = n\,\sin\theta_2, \]
+  where \(n\) is the refractive index of the glass. The ray then reflects once at the rear surface and bends again on its way out. The default
+  \(n = 1.5151\) is N-BK7 at 633 nm. For another glass or wavelength, enter its own index. Convex and concave describe each surface as seen from outside the lens.</p>
   <h3 id="method-limits">What is left out</h3>
   <ul>
-    <li>The rear surface of a lens. Its center thickness is drawn to scale, with a flat back, but no ray goes through it. A mirror's thickness is only a picture.</li>
+    <li>Ghosts that reflect more than once inside the lens, and how bright the ghost is.</li>
+    <li>A mirror's thickness, which is only a picture.</li>
     <li>Aspheric surfaces.</li>
     <li>Everything outside the XZ plane. A tilted or curved part has a different footprint in Y.</li>
     <li>The camera's body, focus, aperture, and lens distortion.</li>

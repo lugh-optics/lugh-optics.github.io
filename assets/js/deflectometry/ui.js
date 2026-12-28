@@ -8,32 +8,39 @@
   // The first two follow Fig. 2 of Jeong et al. (2023). The camera position and lens thicknesses are read off the figure.
   const COMMON = {
     camX: 110, camZ: 360, uutX: 0, uutZ: 0, uutTilt: 0, diameter: 50.8, scrTilt: 0, scrW: 376,
-    fov: 10,
+    fov: 10, rearShape: 'convex', rearRadius: 257.5, rearFlat: 'yes',
   };
+  // Indices at 633 nm from the glasses' Sellmeier equations: N-BK7, and fused silica for the concave lens
   const EXAMPLES = {
-    convex: { name: 'Plano-convex lens', ...COMMON, setup: 'lens', shape: 'convex', flat: 'no', radius: 257.5, thickness: 4, scrX: -155, scrZ: 480 },
-    concave: { name: 'Plano-concave lens', ...COMMON, setup: 'lens', shape: 'concave', flat: 'no', radius: 200, thickness: 9, scrX: -190, scrZ: 100 },
+    convex: { name: 'Plano-convex lens', ...COMMON, setup: 'lens', shape: 'convex', flat: 'no', radius: 257.5, thickness: 4.6, index: 1.5151, scrX: -155, scrZ: 480 },
+    concave: { name: 'Plano-concave lens', ...COMMON, setup: 'lens', shape: 'concave', flat: 'no', radius: 200, thickness: 9, index: 1.457, scrX: -190, scrZ: 100 },
     flat: { name: 'Flat mirror', ...COMMON, setup: 'mirror', flat: 'yes', scrX: -120, scrZ: 300 },
   };
 
   const pos = (key, joins, name, axis) => ({
     key, unit: 'mm', min: -10000, max: 10000, label: `${name} ${axis}`, ...(joins ? { joins } : { pair: `${name} X / Z` }),
   });
+  const LENS = () => state.setup === 'lens';
+  // `home` is the group of inputs that a field goes in, and `flat` the state key of its Flat button
   const FIELDS = [
     { key: 'setup', label: 'Setup', list: { lens: 'Lens', mirror: 'Mirror' } },
     pos('camX', null, 'Camera', 'X'), pos('camZ', 'camX', 'Camera', 'Z'),
     pos('uutX', null, 'UUT', 'X'), pos('uutZ', 'uutX', 'UUT', 'Z'),
     pos('scrX', null, 'Screen', 'X'), pos('scrZ', 'scrX', 'Screen', 'Z'),
-    { key: 'shape', label: 'UUT surface', list: { convex: 'Convex', concave: 'Concave' }, off: () => state.flat === 'yes' },
-    { key: 'flat', list: { no: 0, yes: 0 }, hidden: true }, // the button beside the radius
-    { key: 'radius', label: 'Radius of curvature', unit: 'mm', min: 1, max: 1e6, off: () => state.flat === 'yes' },
+    { key: 'shape', label: 'Front surface', list: { convex: 'Convex', concave: 'Concave' }, off: () => state.flat === 'yes' },
+    { key: 'radius', label: 'Front radius', unit: 'mm', min: 1, max: 1e6, flat: 'flat', off: () => state.flat === 'yes' },
+    { key: 'flat', list: { no: 0, yes: 0 }, hidden: true },
     { key: 'diameter', label: 'UUT diameter', unit: 'mm', min: 0.1, max: 10000, slider: [5, 1000], log: true },
-    { key: 'thickness', label: 'Center thickness', unit: 'mm', min: 0.01, max: 10000, slider: [0.5, 200], log: true, off: () => state.setup !== 'lens' },
     { key: 'uutTilt', label: 'UUT tilt', unit: '°', min: -90, max: 90, slider: [-45, 45], step: 0.1 },
-    { key: 'scrTilt', label: 'Screen tilt', unit: '°', min: -180, max: 180, slider: [-90, 90], step: 0.5 },
-    { key: 'scrW', label: 'Screen width', unit: 'mm', min: 1, max: 10000, slider: [10, 2000], log: true },
-    { key: 'fov', label: 'Camera FoV (full angle)', unit: '°', min: 0.1, max: 170, slider: [1, 90], step: 0.1 },
-    { key: 'rays', label: 'Rays drawn', unit: '', min: 3, max: 101, slider: [3, 51], step: 2, integer: true, home: 'side-field' },
+    { key: 'rearShape', label: 'Rear surface', list: { convex: 'Convex', concave: 'Concave' }, home: 'lens-fields', off: () => state.rearFlat === 'yes' },
+    { key: 'rearRadius', label: 'Rear radius', unit: 'mm', min: 1, max: 1e6, home: 'lens-fields', flat: 'rearFlat', off: () => state.rearFlat === 'yes' },
+    { key: 'rearFlat', list: { no: 0, yes: 0 }, hidden: true },
+    { key: 'thickness', label: 'Center thickness', unit: 'mm', min: 0.01, max: 10000, slider: [0.5, 200], log: true, home: 'lens-fields' },
+    { key: 'index', label: 'Refractive index (633 nm)', unit: '', min: 1.0001, max: 5, home: 'lens-fields' },
+    { key: 'scrTilt', label: 'Screen tilt', unit: '°', min: -180, max: 180, slider: [-90, 90], step: 0.5, home: 'more-fields' },
+    { key: 'scrW', label: 'Screen width', unit: 'mm', min: 1, max: 10000, slider: [10, 2000], log: true, home: 'more-fields' },
+    { key: 'fov', label: 'Camera FoV (full angle)', unit: '°', min: 0.1, max: 170, slider: [1, 90], step: 0.1, home: 'more-fields' },
+    { key: 'rays', label: 'Rays drawn', unit: '', min: 3, max: 101, slider: [3, 51], step: 2, integer: true, home: 'more-fields' },
   ];
   const DEFAULTS = { rays: 7, ...EXAMPLES.convex };
   delete DEFAULTS.name;
@@ -116,11 +123,11 @@
     }
     const box = el('div', { class: 'spdt-field' }, el('label', { for: id }, f.pair || f.label),
       el('div', { class: 'spdt-input' }, input, el('span', {}, f.unit)));
-    if (f.key === 'radius') {
-      c.flat = el('button', { type: 'button', class: 'spdt-btn' }, 'Flat');
+    if (f.flat) {
+      c.flat = el('button', { type: 'button', class: 'spdt-btn', 'aria-label': `${f.label}: flat` }, 'Flat');
       c.flat.addEventListener('click', () => {
         hint.hidden = true;
-        change({ flat: state.flat === 'yes' ? 'no' : 'yes' });
+        change({ [f.flat]: state[f.flat] === 'yes' ? 'no' : 'yes' });
       });
       input.parentElement.append(c.flat);
     }
@@ -150,9 +157,9 @@
       }
       if (c.f.off) [c.input, c.slider].filter(Boolean).forEach((i) => { i.disabled = c.f.off(); });
       if (c.flat) {
-        c.flat.setAttribute('aria-pressed', String(state.flat === 'yes'));
+        c.flat.setAttribute('aria-pressed', String(state[c.f.flat] === 'yes'));
         c.input.placeholder = '∞';
-        if (state.flat === 'yes') c.input.value = '';
+        if (state[c.f.flat] === 'yes') c.input.value = '';
       }
     });
     schedule();
@@ -213,8 +220,7 @@
     // Show where rays pass the screen, unless that is so far that the setup would shrink to a dot
     const reach = 0.6 * Math.max(box.x1 - box.x0, box.z1 - box.z0);
     const u = M.along(s.screen.tilt);
-    const f = r.footprint;
-    const ends = !f ? [] : [f.lo, f.hi].map((v) => M.add(s.screen, u, Math.max(-s.screen.width / 2 - reach, Math.min(s.screen.width / 2 + reach, v))));
+    const ends = [r.footprint, r.ghostFootprint].flatMap((f) => (f ? [f.lo, f.hi] : [])).map((v) => M.add(s.screen, u, Math.max(-s.screen.width / 2 - reach, Math.min(s.screen.width / 2 + reach, v))));
     return boxOf([...objects, ...ends], 0.08);
   }
 
@@ -237,17 +243,24 @@
     return g;
   }
 
-  /** The UUT's front surface and body. A lens has its real thickness; a mirror's is made up. */
+  /** How far the UUT's body goes down from its vertex. A mirror's thickness is made up. */
+  function bodyDepth(uut) {
+    if (!uut.lens) return 0.12 * uut.diameter - Math.min(0, M.sag(uut, uut.diameter / 2).z);
+    return uut.thickness - Math.min(0, M.sag(M.rearOf(uut), uut.diameter / 2).z);
+  }
+
+  /** The UUT's front surface and body, and a lens's rear surface. */
   function part(v, uut) {
     const h = uut.diameter / 2;
     const top = Array.from({ length: 81 }, (_, i) => M.surfacePoint(uut, -h + (i * h) / 40).point);
     const u = M.along(uut.tilt);
     const down = { x: u.z, z: -u.x };
-    const depth = uut.lens ? uut.thickness : 0.12 * uut.diameter - Math.min(0, M.sag(uut, h).z);
-    const base = [h, -h].map((x) => M.add(M.add(uut, u, x), down, depth));
+    const rear = (x) => (uut.lens ? uut.thickness - M.sag(M.rearOf(uut), x).z : bodyDepth(uut));
+    const base = Array.from({ length: 81 }, (_, i) => h - (i * h) / 40).map((x) => M.add(M.add(uut, u, x), down, rear(x)));
     const path = (pts) => 'M' + pts.map((p) => `${v.X(p.x).toFixed(2)} ${v.Y(p.z).toFixed(2)}`).join('L');
     const g = svg('g');
     g.append(svg('path', { class: 'dfl-body', d: path([...top, ...base]) + 'Z' }), svg('path', { class: 'dfl-surface', d: path(top) }));
+    if (uut.lens) g.append(svg('path', { class: 'dfl-surface rear', d: path(base) }));
     return g;
   }
 
@@ -262,15 +275,27 @@
     return svg('path', { class: 'dfl-view', d: 'M' + [s.camera, ...ends].map((p) => `${v.X(p.x)} ${v.Y(p.z)}`).join('L') + 'Z' });
   }
 
-  function rayLines(v, s, rays) {
+  /** Front rays on top of the ghosts that split off from them. Ghosts are named g0, g1, ... */
+  function rayLines(v, s, rays, ghosts) {
     const g = svg('g');
     const far = 3 * Math.max(v.x[1] - v.x[0], v.z[1] - v.z[0]);
+    ghosts.forEach((q, i) => {
+      if (!q.rear) return;
+      const put = (e) => { e.dataset.ray = `g${i}`; g.append(e); };
+      const cls = 'dfl-ray ghost' + (q.status === 'ok' ? '' : ' lost') + (Math.abs(q.x) < 1e-9 ? ' center' : '');
+      const points = [q.entry, q.rear];
+      if (q.exit) points.push(q.exit);
+      if (q.dir) points.push(q.land && q.path < far ? q.land : M.add(q.exit, q.dir, far));
+      points.slice(1).forEach((p, k) => put(line(v, points[k], p, cls)));
+      points.slice(1).forEach((p) => { if (p === q.rear || p === q.exit || p === q.land) put(svg('circle', { class: 'dfl-end ghost', cx: v.X(p.x), cy: v.Y(p.z), r: 4.5 })); });
+    });
     // The central ray goes last, on top of the others
     rays.map((r, i) => [r, i]).sort(([a], [b]) => Math.abs(b.x) - Math.abs(a.x)).forEach(([r, i]) => {
       const put = (e) => { e.dataset.ray = i; g.append(e); };
       const cls = 'dfl-ray' + (r.status === 'ok' ? '' : ' lost') + (Math.abs(r.x) < 1e-9 ? ' center' : '');
       if (r.status === 'hidden' || r.status === 'unseen') return;
       put(line(v, s.camera, r.stop || r.point, cls));
+      g.lastChild.dataset.also = `g${i}`; // the ghost's light comes in along the same line
       if (r.stop) return;
       const end = r.land && r.path < far ? r.land : M.add(r.point, r.dir, far);
       put(line(v, r.point, end, cls));
@@ -304,7 +329,7 @@
   let drag = null;
   const handles = {};
 
-  function drawLayout(s, r, rays) {
+  function drawLayout(s, r, rays, ghosts) {
     const root = $('layout');
     const W = Math.max(260, root.parentElement.clientWidth);
     const H = Math.round(Math.min(560, Math.max(380, W * 0.95)));
@@ -326,9 +351,9 @@
     const camera = svg('g', { class: 'dfl-camera', transform: `translate(${v.X(s.camera.x)} ${v.Y(s.camera.z)}) rotate(${d})` });
     camera.append(svg('rect', { x: -24, y: -8, width: 16, height: 16, rx: 2 }), svg('path', { d: 'M-8 -4L0 -7V7L-8 4Z' }));
 
-    $('scene').replaceChildren(axes(v), ...clipTo(v, 'dfl-clip', viewCone(v, s, r), rayLines(v, s, rays), part(v, s.uut), screen, camera));
+    $('scene').replaceChildren(axes(v), ...clipTo(v, 'dfl-clip', viewCone(v, s, r), rayLines(v, s, rays, ghosts), part(v, s.uut), screen, camera));
 
-    const place = { cam: [s.camera, 0, -34], uut: [s.uut, 0, 30], scr: [s.screen, 0, -14] };
+    const place = { cam: [s.camera, 0, -34], uut: [s.uut, 0, 24 + bodyDepth(s.uut) * v.k], scr: [s.screen, 0, -14] };
     Object.entries(handles).forEach(([key, h]) => {
       const [p, dx, dy] = place[key];
       const [x, y] = [v.X(p.x), v.Y(p.z)];
@@ -342,51 +367,25 @@
   }
 
   /** Large enough to see the rays bounce, like the dashed box in Fig. 2 of the paper. */
-  function drawCloseUp(s, r, rays) {
+  function drawCloseUp(s, r, rays, ghosts) {
     const root = $('close');
     const W = Math.max(220, root.parentElement.clientWidth);
-    const H = 210;
-    const c = { x: s.uut.x, z: s.uut.z };
-    const h = 0.6 * s.uut.diameter;
-    const n = { x: -Math.sin((s.uut.tilt * Math.PI) / 180), z: Math.cos((s.uut.tilt * Math.PI) / 180) };
-    const mid = M.add(c, n, 0.22 * s.uut.diameter);
-    const v = makeView({ x0: mid.x - h, x1: mid.x + h, z0: mid.z - 0.7 * h, z1: mid.z + 0.7 * h }, W, H, { l: 1, r: 1, t: 1, b: 1 });
+    const H = 300;
+    const D = s.uut.diameter;
+    const u = M.along(s.uut.tilt);
+    const n = { x: -u.z, z: u.x };
+    const [top, bottom] = [0.6 * D, -bodyDepth(s.uut) - 0.15 * D];
+    const mid = M.add(s.uut, n, (top + bottom) / 2);
+    const half = (top - bottom) / 2;
+    const v = makeView({ x0: mid.x - 0.6 * D, x1: mid.x + 0.6 * D, z0: mid.z - half, z1: mid.z + half }, W, H, { l: 1, r: 1, t: 1, b: 1 });
     root.setAttribute('viewBox', `0 0 ${W} ${H}`);
     root.setAttribute('height', H);
-    root.replaceChildren(...clipTo(v, 'dfl-clip-close', viewCone(v, s, r), rayLines(v, s, rays), part(v, s.uut),
-        ...numbers(rays, (q) => (hits(q) ? { x: v.X(q.point.x) - 14 * n.x, y: v.Y(q.point.z) + 14 * n.z + 4 } : null), 16)),
+    root.replaceChildren(...clipTo(v, 'dfl-clip-close', viewCone(v, s, r), rayLines(v, s, rays, ghosts), part(v, s.uut),
+        ...numbers(rays, (q) => { // below the body
+          const p = M.add(M.add(s.uut, u, q.x), n, -bodyDepth(s.uut) - 12 / v.k);
+          return hits(q) ? { x: v.X(p.x), y: v.Y(p.z) + 4 } : null;
+        }, 16)),
       svg('rect', { class: 'dfl-frame', x: 0.5, y: 0.5, width: W - 1, height: H - 1 }));
-  }
-
-  /** The screen's line laid out flat, with the footprint and the rays on it. */
-  function drawStrip(s, r, rays) {
-    const root = $('strip');
-    const W = Math.max(220, root.parentElement.clientWidth);
-    const H = 98;
-    root.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    root.setAttribute('height', H);
-    const half = s.screen.width / 2;
-    const f = r.footprint;
-    const reach = 3 * half;
-    const lo = Math.min(-half, f ? Math.max(-reach, f.lo) : 0);
-    const hi = Math.max(half, f ? Math.min(reach, f.hi) : 0);
-    const X = (u) => 14 + ((u - lo) / (hi - lo)) * (W - 28);
-    const at = (u) => X(Math.max(lo, Math.min(hi, u)));
-    const out = [svg('rect', { class: 'dfl-strip-screen', x: X(-half), y: 20, width: X(half) - X(-half), height: 36 })];
-    if (f) {
-      out.push(svg('rect', { class: 'dfl-strip-foot', x: at(f.lo), y: 20, width: Math.max(1, at(f.hi) - at(f.lo)), height: 36 }));
-      rays.forEach((q, i) => {
-        if (!lands(q) || q.u < lo - 1e-9 || q.u > hi + 1e-9) return;
-        out.push(svg('line', { 'data-ray': i, class: 'dfl-ray' + (q.status === 'ok' ? '' : ' lost') + (Math.abs(q.x) < 1e-9 ? ' center' : ''), x1: X(q.u), x2: X(q.u), y1: 14, y2: 62 }));
-      });
-    }
-    ticks(lo, hi, 4).forEach((u) => {
-      out.push(svg('line', { class: 'dfl-strip-tick', x1: X(u), x2: X(u), y1: 64, y2: 68 }));
-      out.push(svg('text', { x: Math.max(16, Math.min(W - 16, X(u))), y: 81, 'text-anchor': 'middle' }, minus(u)));
-    });
-    out.push(svg('text', { x: W / 2, y: 96, 'text-anchor': 'middle' }, 'Distance from screen center (mm)'));
-    out.push(...numbers(rays.filter(() => f), (q) => (lands(q) && q.u >= lo - 1e-9 && q.u <= hi + 1e-9 ? { x: X(q.u), y: 11 } : null), 14));
-    root.replaceChildren(...out);
   }
 
   /* ---------- Coordinates under the pointer ---------- */
@@ -401,12 +400,18 @@
   /** Point out one ray in every drawing and in the table; null for none. */
   function highlight(i) {
     document.querySelectorAll('.dfl .hot').forEach((e) => e.classList.remove('hot'));
-    if (i !== null) document.querySelectorAll(`.dfl [data-ray="${i}"]`).forEach((e) => e.classList.add('hot'));
+    if (i !== null) document.querySelectorAll(`.dfl [data-ray="${i}"], .dfl [data-also="${i}"]`).forEach((e) => e.classList.add('hot'));
   }
 
-  function describe([n, ux, uz, sx, sz, , result]) {
-    const at = (name, x, z) => (x === null ? '' : `\n${name}  X ${minus(fixed(x))}  Z ${minus(fixed(z))}`);
-    return `Ray ${n}${result === SAYS.ok ? '' : ` (${result.toLowerCase()})`}${at('UUT', ux, uz)}${at('Screen', sx, sz)}`;
+  /** What the label beside the pointer says about ray `id`, such as '3' or 'g3'. */
+  function describe(id) {
+    const ghost = id[0] === 'g';
+    const row = (ghost ? ghostTable : rayTable)[Number(id.replace('g', ''))];
+    const result = row[row.length - 1];
+    const places = ghost ? ['Rear', 'Exit', 'Screen'] : ['UUT', 'Screen'];
+    const lines = places.map((name, k) => [name, row[1 + 2 * k], row[2 + 2 * k]]).filter(([, x]) => x !== null)
+      .map(([name, x, z]) => `${name}  X ${minus(fixed(x))}  Z ${minus(fixed(z))}`);
+    return [`${ghost ? 'Ghost of ray' : 'Ray'} ${row[0]}${result === SAYS.ok ? '' : ` (${result.toLowerCase()})`}`, ...lines].join('\n');
   }
 
   function watch(root) {
@@ -423,11 +428,11 @@
       let best = { d: e.pointerType === 'touch' ? 24 : 12 };
       root.querySelectorAll('line[data-ray]').forEach((l) => {
         const d = segmentDistance(px, py, l);
-        if (d < best.d) best = { d, i: Number(l.dataset.ray) };
+        if (d < best.d) best = { d, i: l.dataset.ray };
       });
       if (best.i === undefined) return clear();
       highlight(best.i);
-      tip.textContent = describe(rayTable[best.i]);
+      tip.textContent = describe(best.i);
       tip.hidden = false;
       const left = px + 14 + tip.offsetWidth > box.width ? px - tip.offsetWidth - 14 : px + 14;
       tip.style.left = `${Math.max(0, Math.min(box.width - tip.offsetWidth, left))}px`;
@@ -493,8 +498,14 @@
     if (away > 0) lines.push(`${howMuch(away)} of the UUT reflects away from the front of the screen.`);
     if (blocked > 0) lines.push(`The screen stands between the camera and ${blocked === 1 ? 'all' : percent(blocked)} of the UUT.`);
     if (hidden > 0) lines.push(`${howMuch(hidden)} of the UUT is out of the camera's sight, or its own rim stops the light.`);
-    const title = ok === 1 ? 'The whole UUT can be measured.' : ok === 0 ? 'No ray reaches the screen.' : `${percent(ok)} of the UUT can be measured.`;
-    if (ok === 1) lines.push('The camera sees all of it, and every ray lands on the screen.');
+    const title = ok === 1 ? 'The camera and screen cover the whole UUT.' : ok === 0 ? 'No ray reaches the screen.' : `The camera and screen cover ${percent(ok)} of the UUT.`;
+    if (ok === 1) lines.push('The camera sees all of it, and every front reflection lands on the screen.');
+    if (s.uut.lens) {
+      lines.push(!r.ghostFootprint ? 'No ghost from the rear surface reaches the screen.'
+        : !r.ghostOnScreen ? 'The ghost from the rear surface lands past the screen.'
+          : r.overlap === 0 ? 'The ghost from the rear surface lands apart from the front footprint.'
+            : `The ghost from the rear surface lands on ${percent(r.overlap)} of the front footprint.`);
+    }
     $('verdict').replaceChildren(el('b', {}, title), lines.join(' '));
   }
 
@@ -503,37 +514,51 @@
     const items = [
       ['Footprint on screen', f ? `${mm(f.size)} mm` : '–'],
       ['Footprint / UUT diameter', f ? `${num(f.size / s.uut.diameter)}×` : '–'],
+      ...(s.uut.lens ? [
+        ['Ghost footprint on screen', r.ghostFootprint ? `${mm(r.ghostFootprint.size)} mm` : '–'],
+        ['Front footprint hit by ghost', f && r.ghostFootprint ? percent(r.overlap) : '–'],
+      ] : []),
       ['Camera to UUT', `${mm(r.cameraDistance)} mm`],
       ['UUT to screen, central ray', r.screenDistance === null ? '–' : `${mm(r.screenDistance)} mm`],
       ['Angle of incidence, central ray', r.center.cos > 0 ? `${mm(r.center.aoi)}°` : '–'],
       ['FoV needed for whole UUT', `${mm(r.fovNeeded)}°`],
     ];
+    $('stats').classList.toggle('four', s.uut.lens);
     $('stats').replaceChildren(...items.map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v))));
   }
 
   const cells = (list) => list.map((t, i) => el(i ? 'td' : 'th', i ? {} : { scope: 'row' }, t));
 
-  function table(rays) {
-    rayTable = rays.map((q, i) => [
-      i + 1,
-      ...(hits(q) ? [q.point.x, q.point.z] : [null, null]),
-      ...(lands(q) ? [q.land.x, q.land.z, q.u] : [null, null, null]),
-      SAYS[q.status],
-    ]);
-    const show = (v, i) => {
-      if (v === null) return '–';
-      return i === 0 || i === 6 ? String(v) : minus(fixed(v));
-    };
-    $('rays').replaceChildren(...rayTable.map((row) => el('tr', { 'data-ray': row[0] - 1 }, ...cells(row.map(show)))));
-  }
-
-  const SAYS = { ok: 'On screen', miss: 'Past the edge', away: 'Never arrives', blocked: 'Blocked by screen', hidden: 'Not visible', unseen: 'Outside FoV' };
+  const SAYS = {
+    ok: 'On screen', miss: 'Past the edge', away: 'Never arrives', blocked: 'Blocked by screen', hidden: 'Not visible', unseen: 'Outside FoV',
+    edge: 'Hits lens side', trapped: 'Trapped in lens',
+  };
   const HEAD = ['Ray', 'UUT X (mm)', 'UUT Z (mm)', 'Screen X (mm)', 'Screen Z (mm)', 'From screen center (mm)', 'Result'];
-  let rayTable = []; // the numbers behind the table, for copying and saving
+  const GHOST_HEAD = ['Rear X (mm)', 'Rear Z (mm)', 'Exit X (mm)', 'Exit Z (mm)', 'Screen X (mm)', 'Screen Z (mm)', 'From screen center (mm)', 'Result'].map((t) => 'Ghost ' + t);
+  // The numbers behind the tables, for the labels, copying and saving
+  let rayTable = [];
+  let ghostTable = [];
 
   /** Three decimals, without a negative zero. */
   const fixed = (v) => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3);
-  const asText = (sep) => [HEAD, ...rayTable.map((row) => row.map((v, i) => (v === null ? '' : i === 0 || i === 6 ? v : fixed(v))))].map((r) => r.join(sep)).join('\r\n');
+  const xz = (p) => (p ? [p.x, p.z] : [null, null]);
+
+  function table(rays, ghosts) {
+    const landing = (q) => (lands(q) ? [...xz(q.land), q.u] : [null, null, null]);
+    rayTable = rays.map((q, i) => [i + 1, ...xz(hits(q) ? q.point : null), ...landing(q), SAYS[q.status]]);
+    ghostTable = ghosts.map((q, i) => [i + 1, ...xz(q.rear), ...xz(q.exit), ...landing(q), SAYS[q.status]]);
+    const fill = (id, rows, name) => $(id).replaceChildren(...rows.map((row, k) => el('tr', { 'data-ray': name + k },
+      ...cells(row.map((v, i) => (v === null ? '–' : i === 0 || i === row.length - 1 ? String(v) : minus(fixed(v))))))));
+    fill('rays', rayTable, '');
+    fill('ghosts', ghostTable, 'g');
+  }
+
+  /** Every ray on one line, with its ghost after it. */
+  function asText(sep) {
+    const text = (row) => row.map((v, i) => (v === null ? '' : i === 0 || i === row.length - 1 ? v : fixed(v)));
+    const rows = rayTable.map((row, k) => [...text(row), ...(ghostTable[k] ? text(ghostTable[k]).slice(1) : [])]);
+    return [[...HEAD, ...(ghostTable.length ? GHOST_HEAD : [])], ...rows].map((r) => r.join(sep)).join('\r\n');
+  }
 
   async function copyRays() {
     try {
@@ -553,7 +578,7 @@
 
   const setupOf = () => ({
     camera: { x: state.camX, z: state.camZ, fov: state.fov },
-    uut: { x: state.uutX, z: state.uutZ, tilt: state.uutTilt, diameter: state.diameter, shape: state.flat === 'yes' ? 'flat' : state.shape, radius: state.radius, conic: 0, lens: state.setup === 'lens', thickness: state.thickness },
+    uut: { x: state.uutX, z: state.uutZ, tilt: state.uutTilt, diameter: state.diameter, shape: state.flat === 'yes' ? 'flat' : state.shape, radius: state.radius, conic: 0, lens: LENS(), thickness: state.thickness, index: state.index, rear: { shape: state.rearFlat === 'yes' ? 'flat' : state.rearShape, radius: state.rearRadius } },
     screen: { x: state.scrX, z: state.scrZ, tilt: state.scrTilt, width: state.scrW },
   });
 
@@ -573,7 +598,8 @@
   /** Why these settings cannot be drawn, or nothing. */
   function problemWith({ camera, uut }) {
     if (!M.surfaceExists(uut)) return `A surface with a ${num(uut.radius)} mm radius ends before it reaches a ${num(uut.diameter)} mm diameter. Use a larger radius or a smaller diameter.`;
-    if (uut.lens && M.edgeThickness(uut) < 0) return `This lens is too thin: the curve alone is ${num(uut.thickness - M.edgeThickness(uut))} mm deep at the edge. Use a larger center thickness.`;
+    if (uut.lens && !M.surfaceExists(M.rearOf(uut))) return `The rear surface, with a ${num(uut.rear.radius)} mm radius, ends before it reaches a ${num(uut.diameter)} mm diameter. Use a larger radius or a smaller diameter.`;
+    if (uut.lens && M.edgeThickness(uut) < 0) return `This lens is too thin: its two surfaces cross before the edge. Use a center thickness above ${mm(uut.thickness - M.edgeThickness(uut) + 0.05)} mm.`;
     if (camera.x === uut.x && camera.z === uut.z) return 'The camera is on the UUT. Move one of them.';
     return '';
   }
@@ -583,20 +609,20 @@
     clears.forEach((clear) => clear());
     $('status').textContent = '';
     $('rays-status').textContent = '';
+    document.querySelectorAll('.dfl [data-lens]').forEach((e) => { e.hidden = !s.uut.lens; });
     const problem = problemWith(s);
     $('note').hidden = !problem;
     $('note').textContent = problem && `${problem} The drawing and results are still for the last valid settings.`;
     if (problem) return;
 
-    $('lens-note').hidden = !s.uut.lens;
     const r = M.analyze(s);
     const rays = M.fan(s, state.rays);
-    drawLayout(s, r, rays);
-    drawCloseUp(s, r, rays);
-    drawStrip(s, r, rays);
+    const ghosts = s.uut.lens ? rays.map((q) => M.ghost(s, q)) : [];
+    drawLayout(s, r, rays, ghosts);
+    drawCloseUp(s, r, rays, ghosts);
     verdict(s, r);
     stats(s, r);
-    table(rays);
+    table(rays, ghosts);
     const p = r.unblocked && M.add(s.screen, M.along(s.screen.tilt), r.unblocked.mid);
     target = p && Math.max(Math.abs(p.x), Math.abs(p.z)) <= 10000 ? p : null;
     $('center').disabled = !target;
@@ -610,9 +636,11 @@
   function start() {
     FIELDS.forEach((f) => $(f.home || 'fields').append(buildField(f)));
     buildHandles();
-    ['layout', 'close', 'strip'].forEach((id) => watch($(id)));
-    $('rays').addEventListener('pointerover', (e) => highlight(e.target.closest('tr')?.dataset.ray ?? null));
-    $('rays').addEventListener('pointerleave', () => highlight(null));
+    ['layout', 'close'].forEach((id) => watch($(id)));
+    ['rays', 'ghosts'].forEach((id) => {
+      $(id).addEventListener('pointerover', (e) => highlight(e.target.closest('tr')?.dataset.ray ?? null));
+      $(id).addEventListener('pointerleave', () => highlight(null));
+    });
     readHash();
     sync();
 

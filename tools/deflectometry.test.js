@@ -132,9 +132,74 @@ test('the needed field of view just takes in the whole UUT', () => {
   }
 });
 
+const lens = (o = {}) => ({ lens: true, thickness: 9, index: 1.5151, rear: { shape: 'flat', radius: 1 }, ...o });
+
+test('ghost of a flat plate matches the closed form', () => {
+  const s = setup({ uut: lens(), screen: { x: -200 } });
+  [-12, 0, 25].map((x) => M.trace(s, x)).forEach((r) => {
+    const g = M.ghost(s, r);
+    const inside = Math.asin(Math.sin((r.aoi * Math.PI) / 180) / 1.5151);
+    // It leaves parallel to the front reflection, shifted along the surface by 2 t tan
+    near(g.exit.x, r.x - 2 * 9 * Math.tan(inside), 1e-9);
+    near(g.dir.x, r.dir.x, 1e-12);
+  });
+});
+
+test('ghost path is stationary in optical length at all three surfaces', () => {
+  // Fermat's principle: a check that uses neither Snell's law nor the intersections
+  for (const shape of ['flat', 'convex', 'concave']) {
+    for (const rear of ['flat', 'convex', 'concave']) {
+      const s = setup({ uut: { shape, tilt: 5, x: 3, z: -4, ...lens({ rear: { shape: rear, radius: 300 } }) }, screen: { z: 480, tilt: 7, width: 2000 } });
+      const u = M.along(5);
+      const n = { x: -u.z, z: u.x };
+      const back = (x) => M.surfacePoint({ ...M.rearOf(s.uut), ...M.add(s.uut, n, -9), tilt: 5 }, x).point;
+      const front = (x) => M.surfacePoint(s.uut, x).point;
+      const local = (p) => (p.x - s.uut.x) * u.x + (p.z - s.uut.z) * u.z;
+      for (const x0 of [-15, 0, 12]) {
+        const g = M.ghost(s, M.trace(s, x0));
+        const x = [x0, local(g.rear), local(g.exit)];
+        const d = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+        near(d(back(x[1]), g.rear), 0, 1e-9);
+        near(d(front(x[2]), g.exit), 0, 1e-9);
+        const path = ([a, b, c]) => d(s.camera, front(a)) + 1.5151 * (d(front(a), back(b)) + d(back(b), front(c))) + d(front(c), g.land);
+        [0, 1, 2].forEach((k) => {
+          const move = (e) => path(x.map((v, i) => (i === k ? v + e : v)));
+          near((move(1e-4) - move(-1e-4)) / 2e-4, 0, 1e-6, `${shape}/${rear} ${k}`);
+        });
+      }
+    }
+  }
+});
+
+test('ghost rays land where Fig. 2(b) of Jeong et al. (2023) shows them', () => {
+  // Read off the figure at 0.65 mm per pixel; its screen is drawn 130 mm above the lens
+  const s = setup({ uut: { shape: 'concave', ...lens({ index: 1.457 }) }, screen: { x: -190, z: 130 } });
+  const x = M.fan(s, 5).slice(1, 4).map((r) => M.ghost(s, r).land.x);
+  [-75.5, -44, -17].forEach((v, i) => near(x[i], v, 5));
+});
+
+test('a mirror has no ghost, and a lens reports how far the two footprints overlap', () => {
+  const s = setup({ uut: { shape: 'convex', radius: 257.5 }, screen: { x: -155, z: 480 } });
+  assert.equal(M.analyze(s).ghostFootprint, null);
+  const a = M.analyze({ ...s, uut: { ...s.uut, ...lens({ thickness: 4.6 }) } });
+  // Fig. 2(a): it meets near X = -140 mm
+  near(-155 + a.ghostFootprint.mid, -140, 8);
+  assert.ok(a.ghostFootprint.size < a.footprint.size / 5); // Fig. 2(a): the ghost converges on the screen
+  near(a.overlap, a.ghostFootprint.size / a.footprint.size, 1e-12);
+});
+
+test('ghosts that never leave the lens are named', () => {
+  const thick = setup({ uut: lens({ thickness: 200 }), screen: { x: -200 } });
+  assert.equal(M.ghost(thick, M.trace(thick, -25)).status, 'edge');
+  const bent = setup({ uut: lens({ index: 3, thickness: 20, rear: { shape: 'concave', radius: 30 } }), camera: { x: 0 }, screen: { x: 0, z: 500 } });
+  assert.ok(M.fan(bent, 41).some((r) => M.ghost(bent, r).status === 'trapped'));
+});
+
 test('edge thickness of a lens', () => {
-  const uut = { ...setup().uut, shape: 'convex', radius: 257.5, thickness: 4 };
+  const uut = { ...setup().uut, shape: 'convex', radius: 257.5, thickness: 4, rear: { shape: 'flat', radius: 1 } };
   near(M.edgeThickness(uut), 4 - (257.5 - Math.sqrt(257.5 ** 2 - 25.4 ** 2)), 1e-9);
+  // A convex rear thins the edge by the same amount again
+  near(M.edgeThickness({ ...uut, rear: { shape: 'convex', radius: 257.5 } }), 4 - 2 * (257.5 - Math.sqrt(257.5 ** 2 - 25.4 ** 2)), 1e-9);
 });
 
 test('surface must reach the edge', () => {

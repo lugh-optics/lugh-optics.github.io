@@ -40,8 +40,17 @@
     return (1 + uut.conic) * h * h < 1;
   }
 
-  /** Thickness of a lens with a flat back at its edge. It must stay above zero. */
-  const edgeThickness = (uut) => uut.thickness + sag(uut, uut.diameter / 2).z;
+  /**
+   * A lens's rear surface as a surface of its own, seen in the same direction as the front.
+   * `uut.rear` names its shape from outside the lens, so a convex rear bulges down.
+   */
+  const rearOf = (uut) => ({
+    conic: 0, diameter: uut.diameter, radius: uut.rear.radius,
+    shape: { flat: 'flat', convex: 'concave', concave: 'convex' }[uut.rear.shape],
+  });
+
+  /** Thickness of a lens at its edge. It must not be negative. */
+  const edgeThickness = (uut) => uut.thickness + sag(uut, uut.diameter / 2).z - sag(rearOf(uut), uut.diameter / 2).z;
 
   /** Angle at the camera between the UUT's vertex, which it looks at, and point p. */
   function offAxis(s, p) {
@@ -82,6 +91,18 @@
 
   const screenEnds = (screen) => [-1, 1].map((s) => add(screen, along(screen.tilt), (s * screen.width) / 2));
 
+  /** Where a ray from `point` along `dir` meets the screen's line from the front, if it does. */
+  function landing(screen, point, dir) {
+    const axis = along(screen.tilt);
+    const face = { x: axis.z, z: -axis.x };
+    const closing = -dot(dir, face);
+    const path = dot(sub(point, screen), face) / closing;
+    if (!(closing > 1e-9 && path > 0)) return {};
+    const land = add(point, dir, path);
+    return { land, path, u: dot(sub(land, screen), axis) };
+  }
+  const arrival = (screen, ray) => (!ray.land ? 'away' : Math.abs(ray.u) <= screen.width / 2 + 1e-9 ? 'ok' : 'miss');
+
   /**
    * Trace the ray that the camera sends to the UUT at distance x from the vertex.
    * status: ok       lands on the screen
@@ -96,22 +117,13 @@
     const { point, normal } = surfacePoint(uut, x);
     const d = unit(sub(point, camera));
     const cos = -dot(d, normal);
-    const ray = { x, point, cos, aoi: Math.acos(Math.min(1, Math.max(-1, cos))) / DEG, dir: null, land: null, u: null };
+    const ray = { x, point, normal, cos, aoi: Math.acos(Math.min(1, Math.max(-1, cos))) / DEG, dir: null, land: null, u: null };
     if (s.camera.fov && offAxis(s, point) > s.camera.fov / 2 + 1e-9) return { ...ray, status: 'unseen' };
     if (cos <= 1e-9 || rimBlocks(uut, x, camera)) return { ...ray, status: 'hidden' };
 
     ray.dir = add(d, normal, 2 * cos);
+    Object.assign(ray, landing(screen, point, ray.dir));
     const axis = along(screen.tilt);
-    const face = { x: axis.z, z: -axis.x };
-
-    // Where the reflected ray meets the screen's line
-    const closing = -dot(ray.dir, face);
-    const t = dot(sub(point, screen), face) / closing;
-    if (closing > 1e-9 && t > 0) {
-      ray.land = add(point, ray.dir, t);
-      ray.u = dot(sub(ray.land, screen), axis);
-      ray.path = t;
-    }
 
     // Where the screen cuts the camera's ray, if it does
     const toUut = sub(point, camera);
@@ -125,8 +137,68 @@
       }
     }
     if (rimBlocks(uut, x, add(point, ray.dir, uut.diameter * 1e3))) return { ...ray, status: 'hidden' };
-    if (!ray.land) return { ...ray, status: 'away' };
-    return { ...ray, status: Math.abs(ray.u) <= screen.width / 2 + 1e-9 ? 'ok' : 'miss' };
+    return { ...ray, status: arrival(screen, ray) };
+  }
+
+  /* The ghost is worked out in the lens's own frame: origin at the front vertex, z up. */
+
+  /** Where a ray from p along d meets a surface with its vertex at height z0, within its diameter. */
+  function meet(surface, z0, p, d) {
+    const c = curvature(surface);
+    const k = 1 + surface.conic;
+    const z = p.z - z0;
+    // The conic is c (x^2 + k z^2) = 2 z
+    const A = c * (d.x * d.x + k * d.z * d.z);
+    const B = c * (p.x * d.x + k * z * d.z) - d.z;
+    const C = c * (p.x * p.x + k * z * z) - 2 * z;
+    const root = Math.sqrt(B * B - A * C); // NaN if the ray passes the surface by
+    const t = [-C / (B + root), -C / (B - root)]
+      .filter((v) => v > 1e-9 && 1 - k * c * (z + v * d.z) > 0 && Math.abs(p.x + v * d.x) <= surface.diameter / 2 + 1e-9)
+      .sort((a, b) => a - b)[0];
+    if (t === undefined) return null;
+    const point = add(p, d, t);
+    return { point, normal: unit({ x: -c * point.x, z: 1 - k * c * (point.z - z0) }) };
+  }
+
+  /** Snell's law for a ray along d, with the normal facing it. Null past the critical angle. */
+  function refract(d, normal, from, to) {
+    const r = from / to;
+    const cos = -dot(d, normal);
+    const k = 1 - r * r * (1 - cos * cos);
+    return k < 0 ? null : unit(add({ x: r * d.x, z: r * d.z }, normal, r * cos - Math.sqrt(k)));
+  }
+
+  /**
+   * Follow the light of a traced front ray that enters the lens, reflects once at the rear
+   * surface, and leaves through the front. `rear` and `exit` are the points on the way.
+   * status: as for trace(), and
+   *         edge     runs into the side of the lens
+   *         trapped  is totally reflected inside the front surface
+   */
+  function ghost(s, front) {
+    const { uut, camera, screen } = s;
+    const out = { x: front.x, entry: front.point, rear: null, exit: null, dir: null, land: null, u: null };
+    if (!front.dir || front.status === 'blocked') return { ...out, status: front.status };
+    const u = along(uut.tilt);
+    const n = { x: -u.z, z: u.x };
+    const inward = (v) => ({ x: dot(v, u), z: dot(v, n) });
+    const outward = (v) => ({ x: v.x * u.x + v.z * n.x, z: v.x * u.z + v.z * n.z });
+    const place = (p) => add(outward(p), uut, 1);
+
+    const d1 = refract(inward(unit(sub(front.point, camera))), inward(front.normal), 1, uut.index);
+    const rear = meet(rearOf(uut), -uut.thickness, inward(sub(front.point, uut)), d1);
+    if (!rear) return { ...out, status: 'edge' };
+    out.rear = place(rear.point);
+    const d2 = add(d1, rear.normal, -2 * dot(d1, rear.normal));
+    const exit = meet(uut, 0, rear.point, d2);
+    if (!exit) return { ...out, status: 'edge' };
+    out.exit = place(exit.point);
+    const d3 = refract(d2, { x: -exit.normal.x, z: -exit.normal.z }, uut.index, 1);
+    if (!d3) return { ...out, status: 'trapped' };
+    out.dir = outward(d3);
+    Object.assign(out, landing(screen, out.exit, out.dir));
+    if (rimBlocks(uut, exit.point.x, add(out.exit, out.dir, uut.diameter * 1e3))) return { ...out, status: 'hidden' };
+    return { ...out, status: arrival(screen, out) };
   }
 
   /** `count` rays, evenly spaced from x = lo to hi. */
@@ -166,12 +238,22 @@
 
   function analyze(s) {
     const rays = spread(s, SAMPLES, -s.uut.diameter / 2, s.uut.diameter / 2);
+    const lands = (r) => r.status === 'ok' || r.status === 'miss';
+    const footprint = span(rays.filter(lands));
+    const ghosts = s.uut.lens ? rays.map((r) => ghost(s, r)) : [];
+    const ghostFootprint = span(ghosts.filter(lands));
+    const shared = footprint && ghostFootprint ? Math.min(footprint.hi, ghostFootprint.hi) - Math.max(footprint.lo, ghostFootprint.lo) : 0;
     const share = (status) => rays.filter((r) => r.status === status).length / SAMPLES;
     const center = trace(s, 0);
     return {
       center,
       /** Where the rays land on the screen's line, on the screen or past its edges */
-      footprint: span(rays.filter((r) => r.status === 'ok' || r.status === 'miss')),
+      footprint,
+      /** The same for the light that reflected at a lens's rear surface */
+      ghostFootprint,
+      ghostOnScreen: ghosts.some((r) => r.status === 'ok'),
+      /** Part of the front footprint that the ghost's footprint covers */
+      overlap: footprint ? Math.max(0, shared) / footprint.size : 0,
       /** The same, as if the screen were not in the camera's way */
       unblocked: span(rays.filter((r) => r.land && r.status !== 'hidden' && r.status !== 'unseen')),
       shares: Object.fromEntries(['ok', 'miss', 'away', 'blocked', 'hidden', 'unseen'].map((k) => [k, share(k)])),
@@ -182,5 +264,5 @@
     };
   }
 
-  return { along, add, sag, surfaceExists, edgeThickness, surfacePoint, screenEnds, trace, fan, analyze };
+  return { along, add, sag, rearOf, surfaceExists, edgeThickness, surfacePoint, screenEnds, trace, fan, ghost, analyze };
 });

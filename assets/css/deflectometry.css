@@ -1,4 +1,7 @@
 /* Drawings of the deflectometry raytracer. Panels, inputs and tables come from spdt-toolmark.css. */
+.dfl { --ghost: #d3303b; }
+html[data-bs-theme='dark'] .dfl { --ghost: #ff6f6f; }
+.dfl [data-lens][hidden] { display: none; }
 .dfl-views { display: grid; gap: 1.25rem; }
 @media (min-width: 768px) { .dfl-views { grid-template-columns: minmax(0, 1fr) 260px; } }
 .dfl-side { display: grid; gap: 1.25rem; align-content: start; min-width: 0; }
@@ -7,18 +10,17 @@
 
 .dfl-axes line { stroke: var(--grid); stroke-width: 1; }
 .dfl-ray { stroke: var(--s1); stroke-width: 1; }
-.dfl-ray.lost { stroke: var(--s2); stroke-dasharray: 5 3; }
+.dfl-ray.ghost { stroke: var(--ghost); }
+.dfl-ray.lost { stroke-dasharray: 5 3; }
 .dfl-ray.center { stroke-width: 2.25; }
-.dfl-lost-dot { fill: var(--s2); }
+.dfl-lost-dot { fill: var(--s1); }
 .dfl-body { fill: rgb(128 128 128 / 22%); stroke: var(--line); stroke-width: 1; }
 .dfl-surface { fill: none; stroke: var(--heading-color); stroke-width: 2.25; }
+.dfl-surface.rear { stroke-width: 1.5; }
 .dfl-screen { stroke: var(--heading-color); stroke-width: 2.5; }
 .dfl-housing { fill: var(--line); }
 .dfl-camera { fill: var(--heading-color); }
 .dfl-frame { fill: none; stroke: var(--line); stroke-dasharray: 5 4; }
-.dfl-strip-screen { fill: rgb(128 128 128 / 18%); stroke: var(--heading-color); stroke-width: 1.5; }
-.dfl-strip-foot { fill: var(--s1); opacity: 0.18; }
-.dfl-strip-tick { stroke: var(--line); }
 
 .dfl-handle { cursor: grab; touch-action: none; }
 .dfl-handle:active { cursor: grabbing; }
@@ -33,6 +35,7 @@
 .dfl .spdt-btn:disabled { opacity: 0.5; }
 .dfl .spdt-stats dt { white-space: normal; }
 @media (min-width: 992px) { .dfl .spdt-stats { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 992px) { .dfl .spdt-stats.four { grid-template-columns: repeat(4, 1fr); } }
 .dfl .table-wrapper, .dfl .spdt-table { margin-bottom: 0; }
 .dfl .spdt-table caption { caption-side: top; padding: 0 0 0.4rem; text-align: left; font-weight: 600; color: var(--heading-color); }
 .dfl .spdt-table :is(th, td) { white-space: nowrap; }
@@ -44,6 +47,7 @@
 .dfl-plot { position: relative; }
 .dfl-plot .spdt-tip { font-variant-numeric: tabular-nums; white-space: pre; box-shadow: var(--card-shadow); }
 .dfl-end { display: none; fill: var(--s1); stroke: var(--card-bg); stroke-width: 1.5; }
+.dfl-end.ghost { fill: var(--ghost); }
 .dfl-end.hot { display: block; }
 .dfl-ray.hot { stroke-width: 3.5; }
 .dfl .spdt-table tr.hot > * { background: rgb(37 125 224 / 14%); }
