@@ -112,33 +112,34 @@ test('the rim of a deep bowl hides what a straight line would cross', () => {
   assert.notEqual(M.trace(s, -22).status, 'hidden');
 });
 
-test('field of view and aperture', () => {
-  const camera = { x: 0, z: 1e9, focal: 35, fnumber: 8, sensor: 6.784 };
-  const uut = { x: 0, z: 0 };
-  // Far away: 2 atan(w / 2F)
-  near(M.optics(camera, uut).fov, (2 * Math.atan(6.784 / 70) * 180) / Math.PI, 1e-6);
-  near(M.optics(camera, uut).pupil, 4.375, 1e-12);
-  // At twice the focal length the image is life size
-  near(M.optics({ ...camera, z: 70 }, uut).width, 6.784, 1e-12);
-  assert.equal(M.optics({ ...camera, z: 30 }, uut).width, null);
-});
-
 test('only the part of the UUT inside the field of view counts', () => {
-  const s = setup({ camera: { x: 0, z: 400, focal: 50, fnumber: 4, sensor: 5 }, screen: { x: 0, z: 500 } });
-  const w = M.optics(s.camera, s.uut).width; // 35 mm of 50.8
-  near(w, 35, 1e-12);
+  const fov = (2 * Math.atan(17.5 / 400) * 180) / Math.PI; // 35 mm wide at the UUT
+  const s = setup({ camera: { x: 0, z: 400, fov }, screen: { x: 0, z: 500 } });
   const a = M.analyze(s);
   near(a.shares.unseen, 1 - 35 / 50.8, 2 / 801);
-  near(a.shares.ok, 35 / 50.8, 2 / 801);
   near(a.footprint.size, 35 * (1 + 500 / 400), 0.4);
+  near(a.fovNeeded, (2 * Math.atan(25.4 / 400) * 180) / Math.PI, 1e-9);
+  // The drawn rays fill the visible part, edge to edge
+  const x = M.fan(s, 5).map((r) => r.x);
+  [-17.5, -8.75, 0, 8.75, 17.5].forEach((v, i) => near(x[i], v, 1e-6));
 });
 
-test('aperture blur on a mirror is the pupil scaled by the two distances', () => {
-  // The pupil's edges reflect through one point, so similar triangles give the patch
-  const s = setup({ camera: { x: 0, z: 400, focal: 50, fnumber: 4, sensor: 5 }, screen: { x: 0, z: 500 } });
-  near(M.analyze(s).blur, (12.5 * 500) / 400, 1e-9);
-  // The curve of the surface makes no difference at a single point
-  near(M.analyze({ ...s, uut: { ...s.uut, shape: 'convex' } }).blur, (12.5 * 500) / 400, 1e-9);
+test('an odd number of rays keeps the central ray when the view is lopsided', () => {
+  const s = setup({ camera: { fov: 5 } });
+  const x = M.fan(s, 7).map((r) => r.x);
+  assert.equal(x[3], 0);
+  assert.notEqual(-x[0], x[6]);
+  M.fan(s, 7).forEach((r) => assert.notEqual(r.status, 'unseen'));
+});
+
+test('the needed field of view just takes in the whole UUT', () => {
+  for (const shape of ['convex', 'concave']) {
+    const s = setup({ uut: { shape, tilt: 8 } });
+    const { fovNeeded } = M.analyze(s);
+    const seen = (fov) => M.analyze({ ...s, camera: { ...s.camera, fov } }).shares.unseen;
+    assert.equal(seen(fovNeeded + 1e-6), 0);
+    assert.ok(seen(fovNeeded - 0.05) > 0);
+  }
 });
 
 test('edge thickness of a lens', () => {

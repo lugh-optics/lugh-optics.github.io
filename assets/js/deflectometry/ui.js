@@ -8,7 +8,7 @@
   // The first two follow Fig. 2 of Jeong et al. (2023). The camera position and lens thicknesses are read off the figure.
   const COMMON = {
     camX: 110, camZ: 360, uutX: 0, uutZ: 0, uutTilt: 0, diameter: 50.8, conic: 0, scrTilt: 0, scrW: 376,
-    focal: 35, fnumber: 8, sensor: 6.78,
+    fov: 10,
   };
   const EXAMPLES = {
     convex: { name: 'Plano-convex lens', ...COMMON, setup: 'lens', shape: 'convex', radius: 257.5, thickness: 4, scrX: -155, scrZ: 480 },
@@ -32,9 +32,7 @@
     { key: 'uutTilt', label: 'UUT tilt', unit: '°', min: -90, max: 90, slider: [-45, 45], step: 0.1 },
     { key: 'scrTilt', label: 'Screen tilt', unit: '°', min: -180, max: 180, slider: [-90, 90], step: 0.5 },
     { key: 'scrW', label: 'Screen width', unit: 'mm', min: 1, max: 10000, slider: [10, 2000], log: true },
-    { key: 'focal', label: 'Camera focal length', unit: 'mm', min: 0.5, max: 5000, slider: [4, 300], log: true },
-    { key: 'fnumber', label: 'Camera F-number', unit: '', min: 0.5, max: 128, slider: [1, 32], log: true },
-    { key: 'sensor', label: 'Sensor size in XZ', unit: 'mm', min: 0.1, max: 200, slider: [2, 50], log: true },
+    { key: 'fov', label: 'Camera FoV (full angle)', unit: '°', min: 0.1, max: 170, slider: [1, 90], step: 0.1 },
     { key: 'rays', label: 'Rays drawn', unit: '', min: 3, max: 101, slider: [3, 51], step: 2, integer: true },
   ];
   const DEFAULTS = { rays: 7, ...EXAMPLES.convex };
@@ -163,6 +161,10 @@
     history.replaceState(history.state, '', '#' + q);
   }
 
+  /** Does the ray reach the UUT, and does its reflection reach the screen's line? */
+  const hits = (r) => !['blocked', 'hidden', 'unseen'].includes(r.status);
+  const lands = (r) => r.status === 'ok' || r.status === 'miss';
+
   /* ---------- Layout drawing ---------- */
 
   /** Same scale on both axes. `box` is {x0, x1, z0, z1} in mm, `m` the margins in pixels. */
@@ -237,11 +239,12 @@
 
   /** The camera's field of view, from the camera to just past the UUT. */
   function viewCone(v, s, r) {
-    const { distance, width } = r.optics;
+    const distance = r.cameraDistance;
+    const half = Math.tan((s.camera.fov * Math.PI) / 360);
     const d = { x: (s.uut.x - s.camera.x) / distance, z: (s.uut.z - s.camera.z) / distance };
     const far = distance + 0.3 * s.uut.diameter;
     const middle = M.add(s.camera, d, far);
-    const ends = [-1, 1].map((k) => M.add(middle, { x: -d.z, z: d.x }, (k * width * far) / distance / 2));
+    const ends = [-1, 1].map((k) => M.add(middle, { x: -d.z, z: d.x }, k * half * far));
     return svg('path', { class: 'dfl-view', d: 'M' + [s.camera, ...ends].map((p) => `${v.X(p.x)} ${v.Y(p.z)}`).join('L') + 'Z' });
   }
 
@@ -259,6 +262,17 @@
       if (r.status === 'miss') g.append(svg('circle', { class: 'dfl-lost-dot', cx: v.X(end.x), cy: v.Y(end.z), r: 2.5 }));
     });
     return g;
+  }
+
+  /** Ray numbers, as in the table. Left out where they would run into each other. */
+  function numbers(rays, place, gap) {
+    let last = null;
+    return rays.map((r, i) => {
+      const p = place(r);
+      if (!p || (last && Math.hypot(p.x - last.x, p.y - last.y) < gap)) return '';
+      last = p;
+      return svg('text', { class: 'dfl-number', x: p.x, y: p.y, 'text-anchor': 'middle' }, String(i + 1));
+    }).filter(Boolean);
   }
 
   function clipTo(v, id, ...children) {
@@ -322,7 +336,8 @@
     const v = makeView({ x0: mid.x - h, x1: mid.x + h, z0: mid.z - 0.7 * h, z1: mid.z + 0.7 * h }, W, H, { l: 1, r: 1, t: 1, b: 1 });
     root.setAttribute('viewBox', `0 0 ${W} ${H}`);
     root.setAttribute('height', H);
-    root.replaceChildren(...clipTo(v, 'dfl-clip-close', viewCone(v, s, r), rayLines(v, s, rays), part(v, s.uut)),
+    root.replaceChildren(...clipTo(v, 'dfl-clip-close', viewCone(v, s, r), rayLines(v, s, rays), part(v, s.uut),
+        ...numbers(rays, (q) => (hits(q) ? { x: v.X(q.point.x) - 14 * n.x, y: v.Y(q.point.z) + 14 * n.z + 4 } : null), 16)),
       svg('rect', { class: 'dfl-frame', x: 0.5, y: 0.5, width: W - 1, height: H - 1 }));
   }
 
@@ -330,7 +345,7 @@
   function drawStrip(s, r, rays) {
     const root = $('strip');
     const W = Math.max(220, root.parentElement.clientWidth);
-    const H = 92;
+    const H = 98;
     root.setAttribute('viewBox', `0 0 ${W} ${H}`);
     root.setAttribute('height', H);
     const half = s.screen.width / 2;
@@ -340,18 +355,19 @@
     const hi = Math.max(half, f ? Math.min(reach, f.hi) : 0);
     const X = (u) => 14 + ((u - lo) / (hi - lo)) * (W - 28);
     const at = (u) => X(Math.max(lo, Math.min(hi, u)));
-    const out = [svg('rect', { class: 'dfl-strip-screen', x: X(-half), y: 14, width: X(half) - X(-half), height: 36 })];
+    const out = [svg('rect', { class: 'dfl-strip-screen', x: X(-half), y: 20, width: X(half) - X(-half), height: 36 })];
     if (f) {
-      out.push(svg('rect', { class: 'dfl-strip-foot', x: at(f.lo), y: 14, width: Math.max(1, at(f.hi) - at(f.lo)), height: 36 }));
-      rays.filter((q) => (q.status === 'ok' || q.status === 'miss') && q.u >= lo - 1e-9 && q.u <= hi + 1e-9).forEach((q) => {
-        out.push(svg('line', { class: 'dfl-ray' + (q.status === 'ok' ? '' : ' lost') + (Math.abs(q.x) < 1e-9 ? ' center' : ''), x1: X(q.u), x2: X(q.u), y1: 8, y2: 56 }));
+      out.push(svg('rect', { class: 'dfl-strip-foot', x: at(f.lo), y: 20, width: Math.max(1, at(f.hi) - at(f.lo)), height: 36 }));
+      rays.filter((q) => lands(q) && q.u >= lo - 1e-9 && q.u <= hi + 1e-9).forEach((q) => {
+        out.push(svg('line', { class: 'dfl-ray' + (q.status === 'ok' ? '' : ' lost') + (Math.abs(q.x) < 1e-9 ? ' center' : ''), x1: X(q.u), x2: X(q.u), y1: 14, y2: 62 }));
       });
     }
     ticks(lo, hi, 4).forEach((u) => {
-      out.push(svg('line', { class: 'dfl-strip-tick', x1: X(u), x2: X(u), y1: 58, y2: 62 }));
-      out.push(svg('text', { x: Math.max(16, Math.min(W - 16, X(u))), y: 75, 'text-anchor': 'middle' }, minus(u)));
+      out.push(svg('line', { class: 'dfl-strip-tick', x1: X(u), x2: X(u), y1: 64, y2: 68 }));
+      out.push(svg('text', { x: Math.max(16, Math.min(W - 16, X(u))), y: 81, 'text-anchor': 'middle' }, minus(u)));
     });
-    out.push(svg('text', { x: W / 2, y: 90, 'text-anchor': 'middle' }, 'Distance from screen center (mm)'));
+    out.push(svg('text', { x: W / 2, y: 96, 'text-anchor': 'middle' }, 'Distance from screen center (mm)'));
+    out.push(...numbers(rays.filter(() => f), (q) => (lands(q) && q.u >= lo - 1e-9 && q.u <= hi + 1e-9 ? { x: X(q.u), y: 11 } : null), 14));
     root.replaceChildren(...out);
   }
 
@@ -423,11 +439,7 @@
       ['Camera to UUT', `${mm(r.cameraDistance)} mm`],
       ['UUT to screen, central ray', r.screenDistance === null ? '–' : `${mm(r.screenDistance)} mm`],
       ['Angle of incidence, central ray', r.center.cos > 0 ? `${mm(r.center.aoi)}°` : '–'],
-      ['Camera field of view (FoV)', `${mm(r.optics.fov)}°`],
-      ['FoV width at UUT', `${mm(r.optics.width)} mm`],
-      ['Angle the UUT fills at camera', `${mm(r.cameraAngle)}°`],
-      ['Lens aperture diameter', `${num(r.optics.pupil)} mm`],
-      ['Blur on screen from aperture', r.blur === null ? '–' : `${num(r.blur)} mm`],
+      ['FoV needed for whole UUT', `${mm(r.fovNeeded)}°`],
     ];
     $('stats').replaceChildren(...items.map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v))));
   }
@@ -451,17 +463,47 @@
     ];
     $('points').replaceChildren(...rows.map(([name, a, b, c]) => el('tr', {}, ...cells([name, ...point(a), ...point(b), ...point(c)]))));
 
-    const says = { ok: 'On screen', miss: 'Past the edge', away: 'Never arrives', blocked: 'Blocked by screen', hidden: 'Not visible', unseen: 'Outside FoV' };
-    $('rays').replaceChildren(...rays.map((q, i) => {
-      const lands = q.status === 'ok' || q.status === 'miss';
-      return el('tr', {}, ...cells([i + 1, ...point(q.point), ...point(lands ? q.land : null), lands ? mm(q.u) : '–', q.cos > 0 ? mm(q.aoi) + '°' : '–', says[q.status]]));
-    }));
+    rayTable = rays.map((q, i) => [
+      i + 1,
+      ...(hits(q) ? [q.point.x, q.point.z] : [null, null]),
+      ...(lands(q) ? [q.land.x, q.land.z, q.u] : [null, null, null]),
+      hits(q) ? q.aoi : null,
+      SAYS[q.status],
+    ]);
+    const show = (v, i) => {
+      if (v === null) return '–';
+      if (i === 0 || i === 7) return String(v);
+      return minus(i === 6 ? v.toFixed(2) : fixed(v));
+    };
+    $('rays').replaceChildren(...rayTable.map((row) => el('tr', {}, ...cells(row.map(show)))));
+  }
+
+  const SAYS = { ok: 'On screen', miss: 'Past the edge', away: 'Never arrives', blocked: 'Blocked by screen', hidden: 'Not visible', unseen: 'Outside FoV' };
+  const HEAD = ['Ray', 'UUT X (mm)', 'UUT Z (mm)', 'Screen X (mm)', 'Screen Z (mm)', 'From screen center (mm)', 'Incidence (deg)', 'Result'];
+  let rayTable = []; // the numbers behind the table, for copying and saving
+
+  /** Three decimals, without a negative zero. */
+  const fixed = (v) => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3);
+  const asText = (sep) => [HEAD, ...rayTable.map((row) => row.map((v, i) => (v === null ? '' : i === 0 || i === 7 ? v : fixed(v))))].map((r) => r.join(sep)).join('\r\n');
+
+  async function copyRays() {
+    try {
+      await navigator.clipboard.writeText(asText('\t'));
+      $('rays-status').textContent = 'Copied. Paste into a spreadsheet.';
+    } catch (e) {
+      $('rays-status').textContent = 'Could not copy. Use the CSV file instead.';
+    }
+  }
+  function saveRays() {
+    const a = el('a', { href: URL.createObjectURL(new Blob([asText(',')], { type: 'text/csv' })), download: 'deflectometry-rays.csv' });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   /* ---------- Drawing loop ---------- */
 
   const setupOf = () => ({
-    camera: { x: state.camX, z: state.camZ, focal: state.focal, fnumber: state.fnumber, sensor: state.sensor },
+    camera: { x: state.camX, z: state.camZ, fov: state.fov },
     uut: { x: state.uutX, z: state.uutZ, tilt: state.uutTilt, diameter: state.diameter, shape: state.shape, radius: state.radius, conic: state.conic, lens: state.setup === 'lens', thickness: state.thickness },
     screen: { x: state.scrX, z: state.scrZ, tilt: state.scrTilt, width: state.scrW },
   });
@@ -483,13 +525,14 @@
   function problemWith({ camera, uut }) {
     if (!M.surfaceExists(uut)) return `A surface with a ${num(uut.radius)} mm radius ends before it reaches a ${num(uut.diameter)} mm diameter. Use a larger radius or a smaller diameter.`;
     if (uut.lens && M.edgeThickness(uut) < 0) return `This lens is too thin: the curve alone is ${num(uut.thickness - M.edgeThickness(uut))} mm deep at the edge. Use a larger center thickness.`;
-    if (M.optics(camera, uut).width === null) return `The camera is within one focal length (${num(camera.focal)} mm) of the UUT, so it cannot focus on it. Move it away or use a shorter focal length.`;
+    if (camera.x === uut.x && camera.z === uut.z) return 'The camera is on the UUT. Move one of them.';
     return '';
   }
 
   function draw() {
     const s = setupOf();
     $('status').textContent = '';
+    $('rays-status').textContent = '';
     const problem = problemWith(s);
     $('note').hidden = !problem;
     $('note').textContent = problem && `${problem} The drawing and results are still for the last valid settings.`;
@@ -543,6 +586,8 @@
         $('status').textContent = 'Could not copy. The address bar has the same link.';
       }
     });
+    $('rays-copy').addEventListener('click', copyRays);
+    $('rays-save').addEventListener('click', saveRays);
     window.addEventListener('hashchange', () => {
       if (!location.hash.includes('camX=')) return; // a jump to a heading
       readHash();
