@@ -35,7 +35,6 @@ html[data-bs-theme='dark'] .dfl { --ghost: #ff6f6f; }
 .dfl .spdt-btn:disabled { opacity: 0.5; }
 .dfl .spdt-stats dt { white-space: normal; }
 @media (min-width: 992px) { .dfl .spdt-stats { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 992px) { .dfl .spdt-stats.four { grid-template-columns: repeat(4, 1fr); } }
 .dfl .table-wrapper, .dfl .spdt-table { margin-bottom: 0; }
 .dfl .spdt-table caption { caption-side: top; padding: 0 0 0.4rem; text-align: left; font-weight: 600; color: var(--heading-color); }
 .dfl .spdt-table :is(th, td) { white-space: nowrap; }
@@ -53,3 +52,16 @@ html[data-bs-theme='dark'] .dfl { --ghost: #ff6f6f; }
 .dfl .spdt-table tr.hot > * { background: rgb(37 125 224 / 14%); }
 .dfl .spdt-input > .spdt-btn { flex: none; padding: 0.35rem 0.5rem; }
 .dfl .spdt-btn[aria-pressed='true'] { border-color: var(--s1); background: var(--s1); color: #fff; }
+/* No room for arrows beside a number that shares its box */
+.dfl .wide input { appearance: textfield; padding-inline: 0.45rem; }
+.dfl .wide input::-webkit-inner-spin-button { display: none; }
+.dfl #dfl-center { width: 100%; margin-top: 0.5rem; padding: 0.2rem 0.4rem; font-size: 0.8125rem; }
+/* Each input only as wide as it needs; the name above may be wider */
+@media (min-width: 768px) {
+  .dfl .spdt-fields { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 1rem; }
+  .dfl .spdt-field { flex: none; }
+  .dfl .spdt-field label { white-space: nowrap; }
+  .dfl .spdt-field > :is(select, .spdt-input, input) { width: 96px; }
+  .dfl .spdt-field.wide > :is(.spdt-input, .spdt-btn) { width: 170px; }
+  .dfl .spdt-hint { width: 0; min-width: 100%; }
+}

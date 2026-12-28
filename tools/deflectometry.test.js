@@ -178,14 +178,13 @@ test('ghost rays land where Fig. 2(b) of Jeong et al. (2023) shows them', () => 
   [-75.5, -44, -17].forEach((v, i) => near(x[i], v, 5));
 });
 
-test('a mirror has no ghost, and a lens reports how far the two footprints overlap', () => {
+test('a mirror has no ghost, and a plano-convex lens has a small one', () => {
   const s = setup({ uut: { shape: 'convex', radius: 257.5 }, screen: { x: -155, z: 480 } });
   assert.equal(M.analyze(s).ghostFootprint, null);
   const a = M.analyze({ ...s, uut: { ...s.uut, ...lens({ thickness: 4.6 }) } });
   // Fig. 2(a): it meets near X = -140 mm
   near(-155 + a.ghostFootprint.mid, -140, 8);
   assert.ok(a.ghostFootprint.size < a.footprint.size / 5); // Fig. 2(a): the ghost converges on the screen
-  near(a.overlap, a.ghostFootprint.size / a.footprint.size, 1e-12);
 });
 
 test('ghosts that never leave the lens are named', () => {

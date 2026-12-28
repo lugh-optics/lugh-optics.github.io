@@ -20,29 +20,29 @@
   };
 
   const pos = (key, joins, name, axis) => ({
-    key, unit: 'mm', min: -10000, max: 10000, label: `${name} ${axis}`, ...(joins ? { joins } : { pair: `${name} X / Z` }),
+    key, unit: 'mm', min: -10000, max: 10000, label: `${name} ${axis}`, home: name === 'UUT' ? 'uut-fields' : 'fields', ...(joins ? { joins } : { pair: `${name} X / Z` }),
   });
   const LENS = () => state.setup === 'lens';
   // `home` is the group of inputs that a field goes in, and `flat` the state key of its Flat button
   const FIELDS = [
     { key: 'setup', label: 'Setup', list: { lens: 'Lens', mirror: 'Mirror' } },
     pos('camX', null, 'Camera', 'X'), pos('camZ', 'camX', 'Camera', 'Z'),
-    pos('uutX', null, 'UUT', 'X'), pos('uutZ', 'uutX', 'UUT', 'Z'),
+    { key: 'fov', label: 'Camera FoV (full angle)', unit: '°', min: 0.1, max: 170, slider: [1, 90], step: 0.1 },
     pos('scrX', null, 'Screen', 'X'), pos('scrZ', 'scrX', 'Screen', 'Z'),
-    { key: 'shape', label: 'Front surface', list: { convex: 'Convex', concave: 'Concave' }, off: () => state.flat === 'yes' },
-    { key: 'radius', label: 'Front radius', unit: 'mm', min: 1, max: 1e6, flat: 'flat', off: () => state.flat === 'yes' },
+    { key: 'scrTilt', label: 'Screen tilt', unit: '°', min: -180, max: 180, slider: [-90, 90], step: 0.5 },
+    { key: 'scrW', label: 'Screen width', unit: 'mm', min: 1, max: 10000, slider: [10, 2000], log: true },
+    pos('uutX', null, 'UUT', 'X'), pos('uutZ', 'uutX', 'UUT', 'Z'),
+    { key: 'shape', label: 'Front surface', list: { convex: 'Convex', concave: 'Concave' }, home: 'uut-fields', off: () => state.flat === 'yes' },
+    { key: 'radius', label: 'Front radius', unit: 'mm', min: 1, max: 1e6, home: 'uut-fields', flat: 'flat', off: () => state.flat === 'yes' },
     { key: 'flat', list: { no: 0, yes: 0 }, hidden: true },
-    { key: 'diameter', label: 'UUT diameter', unit: 'mm', min: 0.1, max: 10000, slider: [5, 1000], log: true },
-    { key: 'uutTilt', label: 'UUT tilt', unit: '°', min: -90, max: 90, slider: [-45, 45], step: 0.1 },
+    { key: 'diameter', label: 'UUT diameter', unit: 'mm', min: 0.1, max: 10000, slider: [5, 1000], log: true, home: 'uut-fields' },
+    { key: 'uutTilt', label: 'UUT tilt', unit: '°', min: -90, max: 90, slider: [-45, 45], step: 0.1, home: 'uut-fields' },
+    { key: 'rays', label: 'Rays drawn', unit: '', min: 3, max: 101, slider: [3, 51], step: 2, integer: true, home: 'uut-fields' },
     { key: 'rearShape', label: 'Rear surface', list: { convex: 'Convex', concave: 'Concave' }, home: 'lens-fields', off: () => state.rearFlat === 'yes' },
     { key: 'rearRadius', label: 'Rear radius', unit: 'mm', min: 1, max: 1e6, home: 'lens-fields', flat: 'rearFlat', off: () => state.rearFlat === 'yes' },
     { key: 'rearFlat', list: { no: 0, yes: 0 }, hidden: true },
     { key: 'thickness', label: 'Center thickness', unit: 'mm', min: 0.01, max: 10000, slider: [0.5, 200], log: true, home: 'lens-fields' },
     { key: 'index', label: 'Refractive index (633 nm)', unit: '', min: 1.0001, max: 5, home: 'lens-fields' },
-    { key: 'scrTilt', label: 'Screen tilt', unit: '°', min: -180, max: 180, slider: [-90, 90], step: 0.5, home: 'more-fields' },
-    { key: 'scrW', label: 'Screen width', unit: 'mm', min: 1, max: 10000, slider: [10, 2000], log: true, home: 'more-fields' },
-    { key: 'fov', label: 'Camera FoV (full angle)', unit: '°', min: 0.1, max: 170, slider: [1, 90], step: 0.1, home: 'more-fields' },
-    { key: 'rays', label: 'Rays drawn', unit: '', min: 3, max: 101, slider: [3, 51], step: 2, integer: true, home: 'more-fields' },
   ];
   const DEFAULTS = { rays: 7, ...PRESETS['2023_PlanoConvex'] };
 
@@ -122,7 +122,7 @@
       controls[f.joins].input.after(input);
       return '';
     }
-    const box = el('div', { class: 'spdt-field' }, el('label', { for: id }, f.pair || f.label),
+    const box = el('div', { class: 'spdt-field' + (f.pair || f.flat ? ' wide' : '') }, el('label', { for: id }, f.pair || f.label),
       el('div', { class: 'spdt-input' }, input, el('span', {}, f.unit)));
     if (f.flat) {
       c.flat = el('button', { type: 'button', class: 'spdt-btn', 'aria-label': `${f.label}: flat` }, 'Flat');
@@ -132,6 +132,7 @@
       });
       input.parentElement.append(c.flat);
     }
+    if (f.key === 'scrX') box.append(el('button', { type: 'button', class: 'spdt-btn', id: 'dfl-center', 'aria-label': 'Center screen on the rays' }, 'Center on the rays'));
     if (f.slider) {
       const [lo, hi] = f.slider.map((v) => toSlider(f, v));
       c.slider = el('input', { type: 'range', min: lo, max: hi, step: f.step || (hi - lo) / 1000, 'aria-label': f.label + ' slider' });
@@ -505,12 +506,6 @@
     if (hidden > 0) lines.push(`${howMuch(hidden)} of the UUT is out of the camera's sight, or its own rim stops the light.`);
     const title = ok === 1 ? 'The camera and screen cover the whole UUT.' : ok === 0 ? 'No ray reaches the screen.' : `The camera and screen cover ${percent(ok)} of the UUT.`;
     if (ok === 1) lines.push('The camera sees all of it, and every front reflection lands on the screen.');
-    if (s.uut.lens) {
-      lines.push(!r.ghostFootprint ? 'No ghost from the rear surface reaches the screen.'
-        : !r.ghostOnScreen ? 'The ghost from the rear surface lands past the screen.'
-          : r.overlap === 0 ? 'The ghost from the rear surface lands apart from the front footprint.'
-            : `The ghost from the rear surface lands on ${percent(r.overlap)} of the front footprint.`);
-    }
     $('verdict').replaceChildren(el('b', {}, title), lines.join(' '));
   }
 
@@ -519,16 +514,11 @@
     const items = [
       ['Footprint on screen', f ? `${mm(f.size)} mm` : '–'],
       ['Footprint / UUT diameter', f ? `${num(f.size / s.uut.diameter)}×` : '–'],
-      ...(s.uut.lens ? [
-        ['Ghost footprint on screen', r.ghostFootprint ? `${mm(r.ghostFootprint.size)} mm` : '–'],
-        ['Front footprint hit by ghost', f && r.ghostFootprint ? percent(r.overlap) : '–'],
-      ] : []),
       ['Camera to UUT', `${mm(r.cameraDistance)} mm`],
       ['UUT to screen, central ray', r.screenDistance === null ? '–' : `${mm(r.screenDistance)} mm`],
       ['Angle of incidence, central ray', r.center.cos > 0 ? `${mm(r.center.aoi)}°` : '–'],
       ['FoV needed for whole UUT', `${mm(r.fovNeeded)}°`],
     ];
-    $('stats').classList.toggle('four', s.uut.lens);
     $('stats').replaceChildren(...items.map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v))));
   }
 
@@ -650,12 +640,16 @@
     readHash();
     sync();
 
-    $('preset').addEventListener('change', (e) => change(PRESETS[e.target.value]));
+    const clearHints = () => document.querySelectorAll('.dfl .spdt-hint').forEach((h) => { h.hidden = true; });
+    $('preset').addEventListener('change', (e) => {
+      clearHints();
+      change(PRESETS[e.target.value]);
+    });
     $('center').addEventListener('click', () => {
       if (target) change({ scrX: Number(target.x.toFixed(1)), scrZ: Number(target.z.toFixed(1)) });
     });
     $('reset').addEventListener('click', () => {
-      document.querySelectorAll('.spdt-hint').forEach((h) => { h.hidden = true; });
+      clearHints();
       Object.assign(state, DEFAULTS);
       sync();
     });

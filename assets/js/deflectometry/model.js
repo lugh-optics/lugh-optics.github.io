@@ -242,7 +242,6 @@
     const footprint = span(rays.filter(lands));
     const ghosts = s.uut.lens ? rays.map((r) => ghost(s, r)) : [];
     const ghostFootprint = span(ghosts.filter(lands));
-    const shared = footprint && ghostFootprint ? Math.min(footprint.hi, ghostFootprint.hi) - Math.max(footprint.lo, ghostFootprint.lo) : 0;
     const share = (status) => rays.filter((r) => r.status === status).length / SAMPLES;
     const center = trace(s, 0);
     return {
@@ -251,10 +250,7 @@
       footprint,
       /** The same for the light that reflected at a lens's rear surface */
       ghostFootprint,
-      ghostOnScreen: ghosts.some((r) => r.status === 'ok'),
-      /** Part of the front footprint that the ghost's footprint covers */
-      overlap: footprint ? Math.max(0, shared) / footprint.size : 0,
-      /** The same, as if the screen were not in the camera's way */
+      /** The front footprint, as if the screen were not in the camera's way */
       unblocked: span(rays.filter((r) => r.land && r.status !== 'hidden' && r.status !== 'unseen')),
       shares: Object.fromEntries(['ok', 'miss', 'away', 'blocked', 'hidden', 'unseen'].map((k) => [k, share(k)])),
       /** Field of view that would just take in both edges of the UUT */
