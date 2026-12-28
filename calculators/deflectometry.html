@@ -1,0 +1,105 @@
+---
+layout: page
+title: Deflectometry Raytracer
+description: Lay out the camera, the part, and the screen of a deflectometer, and trace the reflection and its ghost.
+permalink: /tools/deflectometry/
+math: true
+toc: true
+---
+<link rel="stylesheet" href="{{ '/assets/css/spdt-toolmark.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<link rel="stylesheet" href="{{ '/assets/css/deflectometry.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+
+<div class="spdt dfl">
+  <p>Deflectometry is a metrology method that measures the local slope of a unit under test (UUT) from the angles
+  between the camera, the UUT, and the screen. This page traces rays backwards, from the camera to the UUT and on to
+  the screen, to check a layout and read off its coordinates before building it.</p>
+  <p>On this page, two presets simulate the layouts in Fig. 2 of our 2023 <i>Optics Letters</i> paper,
+  <a href="https://doi.org/10.1364/OL.485459">Digital filtering of ghost signal in phase measuring deflectometry</a>.
+  In 2023_PlanoConvex, the front surface spreads the rays while the ghost reflection from the rear surface converges to a small
+  area of the screen. In 2023_PlanoConcave, it is the other way around. The paper uses this difference to filter out the ghost
+  with a digital mask, which turns off part of the screen.</p>
+  <p>Two more presets show the simplest cases. Flat Mirror has one surface and no ghost. Parallel Plate is a 10 mm thick
+  window in the same place, flat on both sides. Its ghost leaves parallel to the front reflection and lands almost on top of it.
+  The two footprints overlap too much for a digital mask to separate them.</p>
+
+  <div class="spdt-actions">
+    <label for="dfl-preset">Preset</label>
+    <select class="spdt-btn" id="dfl-preset"><option value="" hidden>Custom</option></select>
+    <button type="button" class="spdt-btn" id="dfl-copy">Copy link to these settings</button>
+    <button type="button" class="spdt-btn" id="dfl-reset">Reset</button>
+    <span id="dfl-status" role="status"></span>
+  </div>
+  <noscript><p>This calculator needs JavaScript.</p></noscript>
+
+  <h2 id="layout">1. Layout</h2>
+  <div class="spdt-panel">
+    <div class="dfl-views">
+      <figure>
+        <figcaption><b>Setup in the XZ plane</b><span>Drag the camera, UUT, or screen. Point at a ray to see its coordinates. Dashed rays miss the screen.</span></figcaption>
+        <div class="dfl-plot"><svg id="dfl-layout" role="group" aria-label="Side view of the camera, UUT, screen and rays"><g id="dfl-scene"></g></svg></div>
+      </figure>
+      <div class="dfl-side">
+        <figure>
+          <figcaption><b>Close-up of the UUT</b><span data-lens>Blue: front surface. Red: ghost from the rear surface.</span></figcaption>
+          <div class="dfl-plot"><svg id="dfl-close" role="img" aria-label="Rays reflecting at the UUT, enlarged"></svg></div>
+        </figure>
+      </div>
+    </div>
+    <p class="spdt-note" id="dfl-note" role="status" hidden></p>
+    <div class="dfl-fields" id="dfl-fields"></div>
+    <p class="spdt-verdict" id="dfl-verdict" role="status"></p>
+    <dl class="spdt-stats" id="dfl-stats"></dl>
+  </div>
+
+  <h2 id="coordinates">2. Coordinates</h2>
+  <div class="spdt-panel">
+    <div class="table-wrapper"><table class="spdt-table">
+      <caption>Where each ray meets the UUT's front surface and the screen (mm)</caption>
+      <thead><tr><th>Ray</th><th>UUT X</th><th>UUT Z</th><th>Screen X</th><th>Screen Z</th><th>From screen center</th><th>Result</th></tr></thead>
+      <tbody id="dfl-rays"></tbody>
+    </table></div>
+    <div class="table-wrapper" data-lens><table class="spdt-table">
+      <caption>Ghost of each ray: rear surface, exit through the front, and screen (mm)</caption>
+      <thead><tr><th>Ray</th><th>Rear X</th><th>Rear Z</th><th>Exit X</th><th>Exit Z</th><th>Screen X</th><th>Screen Z</th><th>From center</th><th>Result</th></tr></thead>
+      <tbody id="dfl-ghosts"></tbody>
+    </table></div>
+    <div class="spdt-actions">
+      <button type="button" class="spdt-btn" id="dfl-rays-copy">Copy rays</button>
+      <button type="button" class="spdt-btn" id="dfl-rays-save">Save rays as CSV</button>
+      <span id="dfl-rays-status" role="status"></span>
+    </div>
+  </div>
+
+  <h2 id="method">How it works</h2>
+  <h3 id="method-coordinates">Coordinates</h3>
+  <ul>
+    <li><b>UUT:</b> its center point is the vertex of its front surface. The UUT's X and Z give the position of this vertex, and the UUT tilts around it.</li>
+    <li><b>Camera:</b> its coordinate is a single point, and every ray starts there. Aberrations and distortion of the camera lens are not considered.</li>
+    <li><b>Screen:</b> its X and Z give the position of its center.</li>
+  </ul>
+  <h3 id="method-surface">Surface</h3>
+  <p>The UUT's front surface is flat or a sphere with radius of curvature \(R\). At a distance \(x\) from its vertex, the height of the sphere is
+  \[ z(x) = \pm\frac{x^2/R}{1 + \sqrt{1 - x^2/R^2}}, \]
+  with a plus sign for concave and a minus sign for convex.</p>
+  <h3 id="method-rays">Rays</h3>
+  <p>The camera looks at the UUT's vertex, and its field of view (FoV) is the full angle
+  that it takes in around that direction. The rays drawn fill the part of the UUT inside the field of view, evenly spaced on each side of the vertex.
+  At each point, a ray with direction \(\mathbf{d}\) meets the surface normal \(\mathbf{n}\) and leaves along
+  \[ \mathbf{r} = \mathbf{d} - 2(\mathbf{d}\cdot\mathbf{n})\,\mathbf{n} \]
+  until it crosses the line of the screen. The footprint is the distance between the outermost crossings, including those past the screen's edges.
+  The coverage and footprint come from 801 rays, however many are drawn.</p>
+  <h3 id="method-ghost">Ghost reflection</h3>
+  <p>Part of the light enters a lens, reflects at the rear surface, and comes back out through the front. For the same ray from the camera, this
+  ghost comes from another place on the screen and adds a second fringe pattern to the image. At the front surface the ray bends by Snell's law,
+  \[ \sin\theta_1 = n\,\sin\theta_2, \]
+  where \(n\) is the refractive index of the glass. The ray then reflects once at the rear surface and bends again on its way out. The default
+  \(n = 1.5151\) is N-BK7 at 633 nm. For another glass or wavelength, enter its own index. Convex and concave describe each surface as seen from outside the lens.</p>
+  <h3 id="references">References</h3>
+  <ul>
+    <li>B. Jeong, S. Ordones, H. Quach, D. Kim, and H. Choi, "Digital filtering of ghost signal in phase measuring deflectometry," <i>Opt. Lett.</i> 48, 1642 (2023). <a href="https://doi.org/10.1364/OL.485459">https://doi.org/10.1364/OL.485459</a>. The 2023 presets take the lenses, the monitor, and the screen distances from its text, and the camera position and lens thicknesses from its Fig. 2.
+    The refractive indices are for 633 nm. The sideways position of the screen and the camera's field of view are chosen here.</li>
+  </ul>
+</div>
+
+<script defer src="{{ '/assets/js/deflectometry/model.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/js/deflectometry/ui.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

@@ -1,0 +1,71 @@
+/* Drawings of the deflectometry raytracer. Panels, inputs and tables come from spdt-toolmark.css. */
+.dfl { --ghost: #d3303b; }
+html[data-bs-theme='dark'] .dfl { --ghost: #ff6f6f; }
+.dfl [data-lens][hidden] { display: none; }
+.dfl-views { display: grid; gap: 1.25rem; }
+@media (min-width: 768px) { .dfl-views { grid-template-columns: minmax(0, 1fr) 260px; } }
+.dfl-side { display: grid; gap: 1.25rem; align-content: start; min-width: 0; }
+.dfl-views svg { display: block; width: 100%; }
+.dfl-views svg text { fill: var(--text-muted-color); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.dfl-axes line { stroke: var(--grid); stroke-width: 1; }
+.dfl-ray { stroke: var(--s1); stroke-width: 1; }
+.dfl-ray.ghost { stroke: var(--ghost); }
+.dfl-ray.lost { stroke-dasharray: 5 3; }
+.dfl-ray.center { stroke-width: 2.25; }
+.dfl-lost-dot { fill: var(--s1); }
+.dfl-body { fill: rgb(128 128 128 / 22%); stroke: var(--line); stroke-width: 1; }
+.dfl-surface { fill: none; stroke: var(--heading-color); stroke-width: 2.25; }
+.dfl-surface.rear { stroke-width: 1.5; }
+.dfl-screen { stroke: var(--heading-color); stroke-width: 2.5; }
+.dfl-housing { fill: var(--line); }
+.dfl-camera { fill: var(--heading-color); }
+.dfl-frame { fill: none; stroke: var(--line); stroke-dasharray: 5 4; }
+
+.dfl-handle { cursor: grab; touch-action: none; }
+.dfl-handle:active { cursor: grabbing; }
+.dfl-handle .hit { fill: transparent; }
+.dfl-handle .dot { fill: var(--card-bg); stroke: var(--heading-color); stroke-width: 2; }
+.dfl-views svg .dfl-handle text { fill: var(--heading-color); font-size: 13px; font-weight: 600; paint-order: stroke; stroke: var(--card-bg); stroke-width: 4px; stroke-linejoin: round; user-select: none; }
+.dfl-handle:hover .dot, .dfl-handle:focus-visible .dot { fill: var(--s1); }
+.dfl-handle:focus { outline: none; }
+.dfl-handle:focus-visible .hit { stroke: var(--s1); stroke-width: 2; }
+
+.dfl .spdt-field :disabled { opacity: 0.5; }
+.dfl .spdt-btn:disabled { opacity: 0.5; }
+.dfl .spdt-stats dt { white-space: normal; }
+@media (min-width: 992px) { .dfl .spdt-stats { grid-template-columns: repeat(3, 1fr); } }
+.dfl .table-wrapper, .dfl .spdt-table { margin-bottom: 0; }
+.dfl .spdt-table caption { caption-side: top; padding: 0 0 0.4rem; text-align: left; font-weight: 600; color: var(--heading-color); }
+.dfl .spdt-table :is(th, td) { white-space: nowrap; }
+.dfl .spdt-table :is(th, td):not(:first-child) { text-align: right; }
+.dfl .spdt-table tbody th { font-weight: 400; }
+.dfl .spdt-table :is(th, td):first-child { padding-left: 0.5rem; }
+.dfl-view { fill: var(--s1); fill-opacity: 0.1; stroke: var(--s1); stroke-opacity: 0.35; stroke-width: 1; }
+.dfl-views svg .dfl-number { fill: var(--heading-color); font-size: 11px; }
+.dfl-plot { position: relative; }
+.dfl-plot .spdt-tip { font-variant-numeric: tabular-nums; white-space: pre; box-shadow: var(--card-shadow); }
+.dfl-end { display: none; fill: var(--s1); stroke: var(--card-bg); stroke-width: 1.5; }
+.dfl-end.ghost { fill: var(--ghost); }
+.dfl-end.hot { display: block; }
+.dfl-ray.hot { stroke-width: 3.5; }
+.dfl .spdt-table tr.hot > * { background: rgb(37 125 224 / 14%); }
+.dfl .spdt-input > .spdt-btn { flex: none; padding: 0.35rem 0.5rem; }
+.dfl .spdt-btn[aria-pressed='true'] { border-color: var(--s1); background: var(--s1); color: #fff; }
+/* No room for arrows beside a number that shares its box */
+.dfl .wide input { appearance: textfield; padding-inline: 0.45rem; }
+.dfl .wide input::-webkit-inner-spin-button { display: none; }
+/* Inputs: one row for each part of the setup, with its name on the left. Columns line up between rows. */
+.dfl-row { display: grid; gap: 0.5rem 1rem; padding: 0.9rem 0; border-top: 1px solid var(--grid); }
+.dfl-fields { border-bottom: 1px solid var(--grid); }
+.dfl-row > b { font-size: 0.95rem; font-weight: 600; color: var(--heading-color); }
+.dfl-row > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1rem; align-items: start; }
+.dfl-row #dfl-center { align-self: end; min-height: 2.4rem; }
+@media (min-width: 768px) {
+  .dfl-row { grid-template-columns: 105px minmax(0, 1fr); align-items: center; }
+  .dfl-row > div { display: flex; flex-wrap: wrap; }
+  .dfl-row .spdt-field { flex: none; width: 105px; }
+  .dfl-row .spdt-field:first-child, .dfl-row .spdt-field.wide { width: 170px; }
+  .dfl-row .spdt-field label { white-space: nowrap; }
+  .dfl-row #dfl-center { align-self: start; margin-top: 1.55rem; }
+}
