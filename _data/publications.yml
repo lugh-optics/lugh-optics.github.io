@@ -11,6 +11,7 @@
   group: first-journal
   doi: 10.1117/1.JATIS.11.2.027002
   featured: true
+  summary: "A metrology system that corrects the pose of the telescope in real time."
 
 - id: through-focus-scanning-re-radiance-simulation-fo
   title: "Through-focus scanning re-radiance simulation for semiconductor inspection system development"
@@ -20,6 +21,7 @@
   group: first-journal
   doi: 10.1007/s10043-025-00959-y
   featured: true
+  summary: "A method for detecting nanometer-scale defects in semiconductors."
 
 - id: digital-filtering-of-ghost-signal-in-phase-measu
   title: "Digital filtering of ghost signal in phase measuring deflectometry"
@@ -29,6 +31,7 @@
   group: first-journal
   doi: 10.1364/OL.485459
   featured: true
+  summary: "A geometric solution in deflectometry that removes ghost reflections so that lenses can be measured."
 
 - id: simulation-based-optimization-of-look-up-tables
   title: "Simulation-based optimization of look up tables for TMS ASM operation at the Large Binocular Telescope"
