@@ -7,13 +7,13 @@
 
   // The first two follow Fig. 2 of Jeong et al. (2023). The camera position and lens thicknesses are read off the figure.
   const COMMON = {
-    camX: 110, camZ: 360, uutX: 0, uutZ: 0, uutTilt: 0, diameter: 50.8, conic: 0, scrTilt: 0, scrW: 376,
+    camX: 110, camZ: 360, uutX: 0, uutZ: 0, uutTilt: 0, diameter: 50.8, scrTilt: 0, scrW: 376,
     fov: 10,
   };
   const EXAMPLES = {
-    convex: { name: 'Plano-convex lens', ...COMMON, setup: 'lens', shape: 'convex', radius: 257.5, thickness: 4, scrX: -155, scrZ: 480 },
-    concave: { name: 'Plano-concave lens', ...COMMON, setup: 'lens', shape: 'concave', radius: 200, thickness: 9, scrX: -190, scrZ: 100 },
-    flat: { name: 'Flat mirror', ...COMMON, setup: 'mirror', shape: 'flat', scrX: -120, scrZ: 300 },
+    convex: { name: 'Plano-convex lens', ...COMMON, setup: 'lens', shape: 'convex', flat: 'no', radius: 257.5, thickness: 4, scrX: -155, scrZ: 480 },
+    concave: { name: 'Plano-concave lens', ...COMMON, setup: 'lens', shape: 'concave', flat: 'no', radius: 200, thickness: 9, scrX: -190, scrZ: 100 },
+    flat: { name: 'Flat mirror', ...COMMON, setup: 'mirror', flat: 'yes', scrX: -120, scrZ: 300 },
   };
 
   const pos = (key, joins, name, axis) => ({
@@ -24,16 +24,16 @@
     pos('camX', null, 'Camera', 'X'), pos('camZ', 'camX', 'Camera', 'Z'),
     pos('uutX', null, 'UUT', 'X'), pos('uutZ', 'uutX', 'UUT', 'Z'),
     pos('scrX', null, 'Screen', 'X'), pos('scrZ', 'scrX', 'Screen', 'Z'),
-    { key: 'shape', label: 'UUT surface', list: { convex: 'Convex', concave: 'Concave', flat: 'Flat' } },
-    { key: 'radius', label: 'Radius of curvature', unit: 'mm', min: 1, max: 1e6, slider: [20, 5000], log: true, off: () => state.shape === 'flat' },
-    { key: 'conic', label: 'Conic constant', unit: '', min: -100, max: 100, slider: [-3, 3], step: 0.01, off: () => state.shape === 'flat' },
+    { key: 'shape', label: 'UUT surface', list: { convex: 'Convex', concave: 'Concave' }, off: () => state.flat === 'yes' },
+    { key: 'flat', list: { no: 0, yes: 0 }, hidden: true }, // the button beside the radius
+    { key: 'radius', label: 'Radius of curvature', unit: 'mm', min: 1, max: 1e6, off: () => state.flat === 'yes' },
     { key: 'diameter', label: 'UUT diameter', unit: 'mm', min: 0.1, max: 10000, slider: [5, 1000], log: true },
     { key: 'thickness', label: 'Center thickness', unit: 'mm', min: 0.01, max: 10000, slider: [0.5, 200], log: true, off: () => state.setup !== 'lens' },
     { key: 'uutTilt', label: 'UUT tilt', unit: '°', min: -90, max: 90, slider: [-45, 45], step: 0.1 },
     { key: 'scrTilt', label: 'Screen tilt', unit: '°', min: -180, max: 180, slider: [-90, 90], step: 0.5 },
     { key: 'scrW', label: 'Screen width', unit: 'mm', min: 1, max: 10000, slider: [10, 2000], log: true },
     { key: 'fov', label: 'Camera FoV (full angle)', unit: '°', min: 0.1, max: 170, slider: [1, 90], step: 0.1 },
-    { key: 'rays', label: 'Rays drawn', unit: '', min: 3, max: 101, slider: [3, 51], step: 2, integer: true },
+    { key: 'rays', label: 'Rays drawn', unit: '', min: 3, max: 101, slider: [3, 51], step: 2, integer: true, home: 'side-field' },
   ];
   const DEFAULTS = { rays: 7, ...EXAMPLES.convex };
   delete DEFAULTS.name;
@@ -84,6 +84,7 @@
   }
 
   function buildField(f) {
+    if (f.hidden) return '';
     const id = 'dfl-in-' + f.key;
     if (f.list) {
       const s = el('select', { id }, ...Object.entries(f.list).map(([v, t]) => el('option', { value: v }, t)));
@@ -115,6 +116,14 @@
     }
     const box = el('div', { class: 'spdt-field' }, el('label', { for: id }, f.pair || f.label),
       el('div', { class: 'spdt-input' }, input, el('span', {}, f.unit)));
+    if (f.key === 'radius') {
+      c.flat = el('button', { type: 'button', class: 'spdt-btn' }, 'Flat');
+      c.flat.addEventListener('click', () => {
+        hint.hidden = true;
+        change({ flat: state.flat === 'yes' ? 'no' : 'yes' });
+      });
+      input.parentElement.append(c.flat);
+    }
     if (f.slider) {
       const [lo, hi] = f.slider.map((v) => toSlider(f, v));
       c.slider = el('input', { type: 'range', min: lo, max: hi, step: f.step || (hi - lo) / 1000, 'aria-label': f.label + ' slider' });
@@ -139,7 +148,12 @@
         if (c.slider !== source) c.slider.value = toSlider(c.f, state[key]);
         c.slider.setAttribute('aria-valuetext', `${state[key]} ${c.f.unit}`);
       }
-      if (c.f.off) [c.input, c.slider].forEach((i) => { i.disabled = c.f.off(); });
+      if (c.f.off) [c.input, c.slider].filter(Boolean).forEach((i) => { i.disabled = c.f.off(); });
+      if (c.flat) {
+        c.flat.setAttribute('aria-pressed', String(state.flat === 'yes'));
+        c.input.placeholder = '∞';
+        if (state.flat === 'yes') c.input.value = '';
+      }
     });
     schedule();
   }
@@ -252,13 +266,15 @@
     const g = svg('g');
     const far = 3 * Math.max(v.x[1] - v.x[0], v.z[1] - v.z[0]);
     // The central ray goes last, on top of the others
-    [...rays].sort((a, b) => Math.abs(b.x) - Math.abs(a.x)).forEach((r) => {
+    rays.map((r, i) => [r, i]).sort(([a], [b]) => Math.abs(b.x) - Math.abs(a.x)).forEach(([r, i]) => {
+      const put = (e) => { e.dataset.ray = i; g.append(e); };
       const cls = 'dfl-ray' + (r.status === 'ok' ? '' : ' lost') + (Math.abs(r.x) < 1e-9 ? ' center' : '');
       if (r.status === 'hidden' || r.status === 'unseen') return;
-      g.append(line(v, s.camera, r.stop || r.point, cls));
+      put(line(v, s.camera, r.stop || r.point, cls));
       if (r.stop) return;
       const end = r.land && r.path < far ? r.land : M.add(r.point, r.dir, far);
-      g.append(line(v, r.point, end, cls));
+      put(line(v, r.point, end, cls));
+      [r.point, ...(end === r.land ? [end] : [])].forEach((p) => put(svg('circle', { class: 'dfl-end', cx: v.X(p.x), cy: v.Y(p.z), r: 4.5 })));
       if (r.status === 'miss') g.append(svg('circle', { class: 'dfl-lost-dot', cx: v.X(end.x), cy: v.Y(end.z), r: 2.5 }));
     });
     return g;
@@ -318,6 +334,7 @@
       const [x, y] = [v.X(p.x), v.Y(p.z)];
       h.setAttribute('transform', `translate(${x} ${y})`);
       const label = h.querySelector('text');
+      label.textContent = `${OBJECTS[key][0]} (${[p.x, p.z].map((c) => minus(Number(c.toFixed(1)))).join(', ')})`;
       const half = label.getComputedTextLength() / 2 + 4;
       label.setAttribute('x', Math.max(v.m.l + half - x, Math.min(W - v.m.r - half - x, dx)));
       label.setAttribute('y', Math.max(v.m.t + 12 - y, Math.min(H - v.m.b - 6 - y, dy)));
@@ -358,8 +375,9 @@
     const out = [svg('rect', { class: 'dfl-strip-screen', x: X(-half), y: 20, width: X(half) - X(-half), height: 36 })];
     if (f) {
       out.push(svg('rect', { class: 'dfl-strip-foot', x: at(f.lo), y: 20, width: Math.max(1, at(f.hi) - at(f.lo)), height: 36 }));
-      rays.filter((q) => lands(q) && q.u >= lo - 1e-9 && q.u <= hi + 1e-9).forEach((q) => {
-        out.push(svg('line', { class: 'dfl-ray' + (q.status === 'ok' ? '' : ' lost') + (Math.abs(q.x) < 1e-9 ? ' center' : ''), x1: X(q.u), x2: X(q.u), y1: 14, y2: 62 }));
+      rays.forEach((q, i) => {
+        if (!lands(q) || q.u < lo - 1e-9 || q.u > hi + 1e-9) return;
+        out.push(svg('line', { 'data-ray': i, class: 'dfl-ray' + (q.status === 'ok' ? '' : ' lost') + (Math.abs(q.x) < 1e-9 ? ' center' : ''), x1: X(q.u), x2: X(q.u), y1: 14, y2: 62 }));
       });
     }
     ticks(lo, hi, 4).forEach((u) => {
@@ -370,6 +388,58 @@
     out.push(...numbers(rays.filter(() => f), (q) => (lands(q) && q.u >= lo - 1e-9 && q.u <= hi + 1e-9 ? { x: X(q.u), y: 11 } : null), 14));
     root.replaceChildren(...out);
   }
+
+  /* ---------- Coordinates under the pointer ---------- */
+
+  function segmentDistance(px, py, l) {
+    const [x1, y1, x2, y2] = ['x1', 'y1', 'x2', 'y2'].map((k) => l[k].baseVal.value);
+    const [dx, dy] = [x2 - x1, y2 - y1];
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(px - x1 - t * dx, py - y1 - t * dy);
+  }
+
+  /** Point out one ray in every drawing and in the table; null for none. */
+  function highlight(i) {
+    document.querySelectorAll('.dfl .hot').forEach((e) => e.classList.remove('hot'));
+    if (i !== null) document.querySelectorAll(`.dfl [data-ray="${i}"]`).forEach((e) => e.classList.add('hot'));
+  }
+
+  function describe([n, ux, uz, sx, sz, , , result]) {
+    const at = (name, x, z) => (x === null ? '' : `\n${name}  X ${minus(fixed(x))}  Z ${minus(fixed(z))}`);
+    return `Ray ${n}${result === SAYS.ok ? '' : ` (${result.toLowerCase()})`}${at('UUT', ux, uz)}${at('Screen', sx, sz)}`;
+  }
+
+  function watch(root) {
+    const tip = el('div', { class: 'spdt-tip', hidden: '' });
+    root.after(tip);
+    const clear = () => {
+      if (!tip.hidden) highlight(null);
+      tip.hidden = true;
+    };
+    const look = (e) => {
+      if (drag) return clear();
+      const box = root.getBoundingClientRect();
+      const [px, py] = [e.clientX - box.left, e.clientY - box.top]; // drawn at one unit per pixel
+      let best = { d: e.pointerType === 'touch' ? 24 : 12 };
+      root.querySelectorAll('line[data-ray]').forEach((l) => {
+        const d = segmentDistance(px, py, l);
+        if (d < best.d) best = { d, i: Number(l.dataset.ray) };
+      });
+      if (best.i === undefined) return clear();
+      highlight(best.i);
+      tip.textContent = describe(rayTable[best.i]);
+      tip.hidden = false;
+      const left = px + 14 + tip.offsetWidth > box.width ? px - tip.offsetWidth - 14 : px + 14;
+      tip.style.left = `${Math.max(0, Math.min(box.width - tip.offsetWidth, left))}px`;
+      tip.style.top = `${Math.max(0, Math.min(box.height - tip.offsetHeight, py + 14))}px`;
+      return undefined;
+    };
+    root.addEventListener('pointermove', look);
+    root.addEventListener('pointerdown', look);
+    root.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') clear(); }); // a tap keeps it open
+    clears.push(clear);
+  }
+  const clears = [];
 
   /* ---------- Moving objects by hand ---------- */
 
@@ -475,7 +545,7 @@
       if (i === 0 || i === 7) return String(v);
       return minus(i === 6 ? v.toFixed(2) : fixed(v));
     };
-    $('rays').replaceChildren(...rayTable.map((row) => el('tr', {}, ...cells(row.map(show)))));
+    $('rays').replaceChildren(...rayTable.map((row) => el('tr', { 'data-ray': row[0] - 1 }, ...cells(row.map(show)))));
   }
 
   const SAYS = { ok: 'On screen', miss: 'Past the edge', away: 'Never arrives', blocked: 'Blocked by screen', hidden: 'Not visible', unseen: 'Outside FoV' };
@@ -504,7 +574,7 @@
 
   const setupOf = () => ({
     camera: { x: state.camX, z: state.camZ, fov: state.fov },
-    uut: { x: state.uutX, z: state.uutZ, tilt: state.uutTilt, diameter: state.diameter, shape: state.shape, radius: state.radius, conic: state.conic, lens: state.setup === 'lens', thickness: state.thickness },
+    uut: { x: state.uutX, z: state.uutZ, tilt: state.uutTilt, diameter: state.diameter, shape: state.flat === 'yes' ? 'flat' : state.shape, radius: state.radius, conic: 0, lens: state.setup === 'lens', thickness: state.thickness },
     screen: { x: state.scrX, z: state.scrZ, tilt: state.scrTilt, width: state.scrW },
   });
 
@@ -531,6 +601,7 @@
 
   function draw() {
     const s = setupOf();
+    clears.forEach((clear) => clear());
     $('status').textContent = '';
     $('rays-status').textContent = '';
     const problem = problemWith(s);
@@ -558,8 +629,11 @@
   }
 
   function start() {
-    FIELDS.forEach((f) => $('fields').append(buildField(f)));
+    FIELDS.forEach((f) => $(f.home || 'fields').append(buildField(f)));
     buildHandles();
+    ['layout', 'close', 'strip'].forEach((id) => watch($(id)));
+    $('rays').addEventListener('pointerover', (e) => highlight(e.target.closest('tr')?.dataset.ray ?? null));
+    $('rays').addEventListener('pointerleave', () => highlight(null));
     readHash();
     sync();
 

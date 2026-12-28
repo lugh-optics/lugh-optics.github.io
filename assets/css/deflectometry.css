@@ -41,3 +41,11 @@
 .dfl .spdt-table :is(th, td):first-child { padding-left: 0.5rem; }
 .dfl-view { fill: var(--s1); fill-opacity: 0.1; stroke: var(--s1); stroke-opacity: 0.35; stroke-width: 1; }
 .dfl-views svg .dfl-number { fill: var(--heading-color); font-size: 11px; }
+.dfl-plot { position: relative; }
+.dfl-plot .spdt-tip { font-variant-numeric: tabular-nums; white-space: pre; box-shadow: var(--card-shadow); }
+.dfl-end { display: none; fill: var(--s1); stroke: var(--card-bg); stroke-width: 1.5; }
+.dfl-end.hot { display: block; }
+.dfl-ray.hot { stroke-width: 3.5; }
+.dfl .spdt-table tr.hot > * { background: rgb(37 125 224 / 14%); }
+.dfl .spdt-input > .spdt-btn { flex: none; padding: 0.35rem 0.5rem; }
+.dfl .spdt-btn[aria-pressed='true'] { border-color: var(--s1); background: var(--s1); color: #fff; }

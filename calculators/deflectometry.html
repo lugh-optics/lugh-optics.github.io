@@ -27,18 +27,19 @@ toc: true
   <div class="spdt-panel">
     <div class="dfl-views">
       <figure>
-        <figcaption><b>Setup in the XZ plane</b><span>Drag the camera, UUT, or screen. Shaded: camera's field of view. Dashed orange: rays that miss the screen.</span></figcaption>
-        <div><svg id="dfl-layout" role="group" aria-label="Side view of the camera, UUT, screen and rays"><g id="dfl-scene"></g></svg></div>
+        <figcaption><b>Setup in the XZ plane</b><span>Drag the camera, UUT, or screen. Point at a ray to see its coordinates. Dashed orange rays miss the screen.</span></figcaption>
+        <div class="dfl-plot"><svg id="dfl-layout" role="group" aria-label="Side view of the camera, UUT, screen and rays"><g id="dfl-scene"></g></svg></div>
       </figure>
       <div class="dfl-side">
         <figure>
           <figcaption><b>Close-up of the UUT</b><span id="dfl-lens-note">Only the front surface reflects here.</span></figcaption>
-          <div><svg id="dfl-close" role="img" aria-label="Rays reflecting at the UUT, enlarged"></svg></div>
+          <div class="dfl-plot"><svg id="dfl-close" role="img" aria-label="Rays reflecting at the UUT, enlarged"></svg></div>
         </figure>
         <figure>
           <figcaption><b>Footprint on the screen</b><span>Gray: screen. Blue: where the rays land.</span></figcaption>
-          <div><svg id="dfl-strip" role="img" aria-label="Landing positions along the screen"></svg></div>
+          <div class="dfl-plot"><svg id="dfl-strip" role="img" aria-label="Landing positions along the screen"></svg></div>
         </figure>
+        <div id="dfl-side-field"></div>
       </div>
     </div>
     <p class="spdt-note" id="dfl-note" role="status" hidden></p>
@@ -68,9 +69,9 @@ toc: true
 
   <h2 id="method">How it works</h2>
   <h3 id="method-surface">Surface</h3>
-  <p>The UUT's front surface is a conic with radius of curvature \(R\) and conic constant \(K\). At a distance \(x\) from its vertex, its height is
-  \[ z(x) = \pm\frac{x^2/R}{1 + \sqrt{1 - (1+K)\,x^2/R^2}}, \]
-  with a plus sign for concave and a minus sign for convex. \(K = 0\) is a sphere and \(K = -1\) a parabola. The UUT's X and Z are the position of the vertex.</p>
+  <p>The UUT's front surface is flat or a sphere with radius of curvature \(R\). At a distance \(x\) from its vertex, the height of the sphere is
+  \[ z(x) = \pm\frac{x^2/R}{1 + \sqrt{1 - x^2/R^2}}, \]
+  with a plus sign for concave and a minus sign for convex. The UUT's X and Z are the position of the vertex.</p>
   <h3 id="method-rays">Rays</h3>
   <p>The camera is a point, the center of its entrance pupil. It looks at the UUT's vertex, and its field of view (FoV) is the full angle
   that it takes in around that direction. The rays drawn fill the part of the UUT inside the field of view, evenly spaced on each side of the vertex.
@@ -85,6 +86,7 @@ toc: true
   <h3 id="method-limits">What is left out</h3>
   <ul>
     <li>The rear surface of a lens. Its center thickness is drawn to scale, with a flat back, but no ray goes through it. A mirror's thickness is only a picture.</li>
+    <li>Aspheric surfaces.</li>
     <li>Everything outside the XZ plane. A tilted or curved part has a different footprint in Y.</li>
     <li>The camera's body, focus, aperture, and lens distortion.</li>
   </ul>
