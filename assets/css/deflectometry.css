@@ -55,13 +55,17 @@ html[data-bs-theme='dark'] .dfl { --ghost: #ff6f6f; }
 /* No room for arrows beside a number that shares its box */
 .dfl .wide input { appearance: textfield; padding-inline: 0.45rem; }
 .dfl .wide input::-webkit-inner-spin-button { display: none; }
-.dfl #dfl-center { width: 100%; margin-top: 0.5rem; padding: 0.2rem 0.4rem; font-size: 0.8125rem; }
-/* Each input only as wide as it needs; the name above may be wider */
+/* Inputs: one row for each part of the setup, with its name on the left. Columns line up between rows. */
+.dfl-row { display: grid; gap: 0.5rem 1rem; padding: 0.9rem 0; border-top: 1px solid var(--grid); }
+.dfl-fields { border-bottom: 1px solid var(--grid); }
+.dfl-row > b { font-size: 0.95rem; font-weight: 600; color: var(--heading-color); }
+.dfl-row > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1rem; align-items: start; }
+.dfl-row #dfl-center { align-self: end; min-height: 2.4rem; }
 @media (min-width: 768px) {
-  .dfl .spdt-fields { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 1rem; }
-  .dfl .spdt-field { flex: none; }
-  .dfl .spdt-field label { white-space: nowrap; }
-  .dfl .spdt-field > :is(select, .spdt-input, input) { width: 96px; }
-  .dfl .spdt-field.wide > :is(.spdt-input, .spdt-btn) { width: 170px; }
-  .dfl .spdt-hint { width: 0; min-width: 100%; }
+  .dfl-row { grid-template-columns: 105px minmax(0, 1fr); align-items: center; }
+  .dfl-row > div { display: flex; flex-wrap: wrap; }
+  .dfl-row .spdt-field { flex: none; width: 105px; }
+  .dfl-row .spdt-field:first-child, .dfl-row .spdt-field.wide { width: 170px; }
+  .dfl-row .spdt-field label { white-space: nowrap; }
+  .dfl-row #dfl-center { align-self: start; margin-top: 1.55rem; }
 }

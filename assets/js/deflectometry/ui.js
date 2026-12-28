@@ -19,30 +19,34 @@
     'Parallel Plate': { ...COMMON, setup: 'lens', flat: 'yes', thickness: 10, index: 1.5151, scrX: -120, scrZ: 300 },
   };
 
-  const pos = (key, joins, name, axis) => ({
-    key, unit: 'mm', min: -10000, max: 10000, label: `${name} ${axis}`, home: name === 'UUT' ? 'uut-fields' : 'fields', ...(joins ? { joins } : { pair: `${name} X / Z` }),
-  });
   const LENS = () => state.setup === 'lens';
-  // `home` is the group of inputs that a field goes in, and `flat` the state key of its Flat button
+  // The rows of inputs, in the page's order: one for each part of the setup
+  const ROWS = { setup: 'Setup', camera: 'Camera', screen: 'Screen', uut: 'UUT', front: 'Front surface', rear: 'Rear surface' };
+  const position = (row, x, z) => {
+    const f = { row, unit: 'mm', min: -10000, max: 10000 };
+    return [{ ...f, key: x, label: 'Position X / Z', says: 'X', pair: true }, { ...f, key: z, label: 'Z', joins: x }];
+  };
+  // `flat` is the state key of a Flat button beside the input, and `lens` marks inputs that a mirror does not have
+  const surface = (row, shape, radius, flat) => [
+    { row, key: shape, label: 'Shape', list: { convex: 'Convex', concave: 'Concave' }, off: () => state[flat] === 'yes' },
+    { row, key: radius, label: 'Radius of curvature', unit: 'mm', min: 1, max: 1e6, flat, off: () => state[flat] === 'yes' },
+    { key: flat, list: { no: 0, yes: 0 }, hidden: true },
+  ];
   const FIELDS = [
-    { key: 'setup', label: 'Setup', list: { lens: 'Lens', mirror: 'Mirror' } },
-    pos('camX', null, 'Camera', 'X'), pos('camZ', 'camX', 'Camera', 'Z'),
-    { key: 'fov', label: 'Camera FoV (full angle)', unit: '°', min: 0.1, max: 170, slider: [1, 90], step: 0.1 },
-    pos('scrX', null, 'Screen', 'X'), pos('scrZ', 'scrX', 'Screen', 'Z'),
-    { key: 'scrTilt', label: 'Screen tilt', unit: '°', min: -180, max: 180, slider: [-90, 90], step: 0.5 },
-    { key: 'scrW', label: 'Screen width', unit: 'mm', min: 1, max: 10000, slider: [10, 2000], log: true },
-    pos('uutX', null, 'UUT', 'X'), pos('uutZ', 'uutX', 'UUT', 'Z'),
-    { key: 'shape', label: 'Front surface', list: { convex: 'Convex', concave: 'Concave' }, home: 'uut-fields', off: () => state.flat === 'yes' },
-    { key: 'radius', label: 'Front radius', unit: 'mm', min: 1, max: 1e6, home: 'uut-fields', flat: 'flat', off: () => state.flat === 'yes' },
-    { key: 'flat', list: { no: 0, yes: 0 }, hidden: true },
-    { key: 'diameter', label: 'UUT diameter', unit: 'mm', min: 0.1, max: 10000, slider: [5, 1000], log: true, home: 'uut-fields' },
-    { key: 'uutTilt', label: 'UUT tilt', unit: '°', min: -90, max: 90, slider: [-45, 45], step: 0.1, home: 'uut-fields' },
-    { key: 'rays', label: 'Rays drawn', unit: '', min: 3, max: 101, slider: [3, 51], step: 2, integer: true, home: 'uut-fields' },
-    { key: 'rearShape', label: 'Rear surface', list: { convex: 'Convex', concave: 'Concave' }, home: 'lens-fields', off: () => state.rearFlat === 'yes' },
-    { key: 'rearRadius', label: 'Rear radius', unit: 'mm', min: 1, max: 1e6, home: 'lens-fields', flat: 'rearFlat', off: () => state.rearFlat === 'yes' },
-    { key: 'rearFlat', list: { no: 0, yes: 0 }, hidden: true },
-    { key: 'thickness', label: 'Center thickness', unit: 'mm', min: 0.01, max: 10000, slider: [0.5, 200], log: true, home: 'lens-fields' },
-    { key: 'index', label: 'Refractive index (633 nm)', unit: '', min: 1.0001, max: 5, home: 'lens-fields' },
+    { row: 'setup', key: 'setup', label: 'UUT type', list: { lens: 'Lens', mirror: 'Mirror' } },
+    { row: 'setup', key: 'rays', label: 'Rays drawn', unit: '', min: 3, max: 101, integer: true },
+    ...position('camera', 'camX', 'camZ'),
+    { row: 'camera', key: 'fov', label: 'FoV (full angle)', unit: '°', min: 0.1, max: 170 },
+    ...position('screen', 'scrX', 'scrZ'),
+    { row: 'screen', key: 'scrW', label: 'Width', unit: 'mm', min: 1, max: 10000 },
+    { row: 'screen', key: 'scrTilt', label: 'Tilt', unit: '°', min: -180, max: 180 },
+    ...position('uut', 'uutX', 'uutZ'),
+    { row: 'uut', key: 'diameter', label: 'Diameter', unit: 'mm', min: 0.1, max: 10000 },
+    { row: 'uut', key: 'uutTilt', label: 'Tilt', unit: '°', min: -90, max: 90 },
+    { row: 'uut', key: 'thickness', label: 'Center thickness', unit: 'mm', min: 0.01, max: 10000, lens: true },
+    { row: 'uut', key: 'index', label: 'Refractive index (633 nm)', unit: '', min: 1.0001, max: 5, lens: true },
+    ...surface('front', 'shape', 'radius', 'flat'),
+    ...surface('rear', 'rearShape', 'rearRadius', 'rearFlat'),
   ];
   const DEFAULTS = { rays: 7, ...PRESETS['2023_PlanoConvex'] };
 
@@ -83,16 +87,12 @@
   /* ---------- Inputs ---------- */
 
   const accepts = (f, v) => Number.isFinite(v) && v >= f.min && v <= f.max && (!f.integer || Number.isInteger(v));
-  const toSlider = (f, v) => (f.log ? Math.log(v) : v);
-  const fromSlider = (f, v) => (f.log ? Number(Math.exp(v).toPrecision(3)) : Number(v.toFixed(2)));
-
   function change(values, source) {
     Object.assign(state, values);
     sync(source);
   }
 
   function buildField(f) {
-    if (f.hidden) return '';
     const id = 'dfl-in-' + f.key;
     if (f.list) {
       const s = el('select', { id }, ...Object.entries(f.list).map(([v, t]) => el('option', { value: v }, t)));
@@ -102,7 +102,7 @@
     }
 
     const input = el('input', { id, type: 'number', step: 'any', min: f.min, max: f.max, inputmode: f.min < 0 ? 'text' : 'decimal' });
-    if (f.pair || f.joins) input.setAttribute('aria-label', f.label);
+    if (f.pair || f.joins) input.setAttribute('aria-label', f.says || f.label);
     const hint = f.joins ? controls[f.joins].hint : el('p', { class: 'spdt-hint', role: 'status', hidden: '' });
     const c = (controls[f.key] = { f, input, hint });
     const range = `Allowed: ${f.integer ? 'whole numbers, ' : ''}${minus(f.min)} to ${minus(f.max)}${f.unit === '°' ? '' : ' '}${f.unit}`.trim();
@@ -122,26 +122,17 @@
       controls[f.joins].input.after(input);
       return '';
     }
-    const box = el('div', { class: 'spdt-field' + (f.pair || f.flat ? ' wide' : '') }, el('label', { for: id }, f.pair || f.label),
+    const box = el('div', { class: 'spdt-field' + (f.pair || f.flat ? ' wide' : '') }, el('label', { for: id }, f.label),
       el('div', { class: 'spdt-input' }, input, el('span', {}, f.unit)));
     if (f.flat) {
-      c.flat = el('button', { type: 'button', class: 'spdt-btn', 'aria-label': `${f.label}: flat` }, 'Flat');
+      c.flat = el('button', { type: 'button', class: 'spdt-btn', 'aria-label': `${ROWS[f.row]}: flat` }, 'Flat');
       c.flat.addEventListener('click', () => {
         hint.hidden = true;
         change({ [f.flat]: state[f.flat] === 'yes' ? 'no' : 'yes' });
       });
       input.parentElement.append(c.flat);
     }
-    if (f.key === 'scrX') box.append(el('button', { type: 'button', class: 'spdt-btn', id: 'dfl-center', 'aria-label': 'Center screen on the rays' }, 'Center on the rays'));
-    if (f.slider) {
-      const [lo, hi] = f.slider.map((v) => toSlider(f, v));
-      c.slider = el('input', { type: 'range', min: lo, max: hi, step: f.step || (hi - lo) / 1000, 'aria-label': f.label + ' slider' });
-      c.slider.addEventListener('input', () => {
-        hint.hidden = true;
-        change({ [f.key]: fromSlider(f, Number(c.slider.value)) }, c.slider);
-      });
-      box.append(c.slider);
-    }
+    if (f.lens) box.dataset.lens = '';
     box.append(hint);
     return box;
   }
@@ -157,11 +148,7 @@
         c.input.value = state[key];
         if (!c.f.list) c.input.setAttribute('aria-invalid', 'false');
       }
-      if (c.slider) {
-        if (c.slider !== source) c.slider.value = toSlider(c.f, state[key]);
-        c.slider.setAttribute('aria-valuetext', `${state[key]} ${c.f.unit}`);
-      }
-      if (c.f.off) [c.input, c.slider].filter(Boolean).forEach((i) => { i.disabled = c.f.off(); });
+      if (c.f.off) c.input.disabled = c.f.off();
       if (c.flat) {
         c.flat.setAttribute('aria-pressed', String(state[c.f.flat] === 'yes'));
         c.input.placeholder = '∞';
@@ -629,7 +616,14 @@
   }
 
   function start() {
-    FIELDS.forEach((f) => $(f.home || 'fields').append(buildField(f)));
+    Object.entries(ROWS).forEach(([row, name]) => {
+      const title = el('b', { id: 'dfl-row-' + row }, name);
+      const box = el('div', { class: 'dfl-row', role: 'group', 'aria-labelledby': title.id }, title,
+        el('div', {}, ...FIELDS.filter((f) => f.row === row).map(buildField)));
+      if (row === 'rear') box.dataset.lens = '';
+      if (row === 'screen') box.lastChild.append(el('button', { type: 'button', class: 'spdt-btn', id: 'dfl-center' }, 'Center on the rays'));
+      $('fields').append(box);
+    });
     $('preset').append(...Object.keys(PRESETS).map((name) => el('option', { value: name }, name)));
     buildHandles();
     ['layout', 'close'].forEach((id) => watch($(id)));
