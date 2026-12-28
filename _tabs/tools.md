@@ -17,7 +17,7 @@ Small calculators for optical fabrication and metrology. Everything runs in your
     <div class="grid-thumb lugh-thumb-rays" role="img" aria-label="Rays from a camera reflecting off a curved surface onto a screen">{% include lugh-rays.html %}</div>
     <div class="grid-body">
       <h2 class="grid-title">Deflectometry Raytracer</h2>
-      <p class="grid-summary">Lay out the camera, the part under test, and the screen of a deflectometer, and see where the reflected rays land.</p>
+      <p class="grid-summary">Lay out the camera, the part, and the screen of a deflectometer, and trace the reflection and its ghost.</p>
     </div>
   </a>
 </div>
