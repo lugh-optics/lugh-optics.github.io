@@ -1,0 +1,41 @@
+/* Drawings of the deflectometry raytracer. Panels, inputs and tables come from spdt-toolmark.css. */
+.dfl-views { display: grid; gap: 1.25rem; }
+@media (min-width: 768px) { .dfl-views { grid-template-columns: minmax(0, 1fr) 260px; } }
+.dfl-side { display: grid; gap: 1.25rem; align-content: start; min-width: 0; }
+.dfl-views svg { display: block; width: 100%; }
+.dfl-views svg text { fill: var(--text-muted-color); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.dfl-axes line { stroke: var(--grid); stroke-width: 1; }
+.dfl-ray { stroke: var(--s1); stroke-width: 1; }
+.dfl-ray.lost { stroke: var(--s2); stroke-dasharray: 5 3; }
+.dfl-ray.center { stroke-width: 2.25; }
+.dfl-lost-dot { fill: var(--s2); }
+.dfl-body { fill: rgb(128 128 128 / 22%); stroke: var(--line); stroke-width: 1; }
+.dfl-surface { fill: none; stroke: var(--heading-color); stroke-width: 2.25; }
+.dfl-screen { stroke: var(--heading-color); stroke-width: 2.5; }
+.dfl-housing { fill: var(--line); }
+.dfl-camera { fill: var(--heading-color); }
+.dfl-frame { fill: none; stroke: var(--line); stroke-dasharray: 5 4; }
+.dfl-strip-screen { fill: rgb(128 128 128 / 18%); stroke: var(--heading-color); stroke-width: 1.5; }
+.dfl-strip-foot { fill: var(--s1); opacity: 0.18; }
+.dfl-strip-tick { stroke: var(--line); }
+
+.dfl-handle { cursor: grab; touch-action: none; }
+.dfl-handle:active { cursor: grabbing; }
+.dfl-handle .hit { fill: transparent; }
+.dfl-handle .dot { fill: var(--card-bg); stroke: var(--heading-color); stroke-width: 2; }
+.dfl-views svg .dfl-handle text { fill: var(--heading-color); font-size: 13px; font-weight: 600; paint-order: stroke; stroke: var(--card-bg); stroke-width: 4px; stroke-linejoin: round; user-select: none; }
+.dfl-handle:hover .dot, .dfl-handle:focus-visible .dot { fill: var(--s1); }
+.dfl-handle:focus { outline: none; }
+.dfl-handle:focus-visible .hit { stroke: var(--s1); stroke-width: 2; }
+
+.dfl .spdt-field :disabled { opacity: 0.5; }
+.dfl .spdt-btn:disabled { opacity: 0.5; }
+.dfl .spdt-stats dt { white-space: normal; }
+@media (min-width: 992px) { .dfl .spdt-stats { grid-template-columns: repeat(4, 1fr); } }
+.dfl .table-wrapper, .dfl .spdt-table { margin-bottom: 0; }
+.dfl .spdt-table caption { caption-side: top; padding: 0 0 0.4rem; text-align: left; font-weight: 600; color: var(--heading-color); }
+.dfl .spdt-table :is(th, td) { white-space: nowrap; }
+.dfl .spdt-table :is(th, td):not(:first-child) { text-align: right; }
+.dfl .spdt-table tbody th { font-weight: 400; }
+.dfl .spdt-table :is(th, td):first-child { padding-left: 0.5rem; }

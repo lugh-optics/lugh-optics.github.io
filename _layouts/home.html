@@ -70,11 +70,16 @@ layout: default
     <a class="lugh-more" href="{{ '/publications/' | relative_url }}">All publications <i class="fas fa-angle-right fa-fw"></i></a>
   </section>
   <section aria-labelledby="home-tool">
-    <h2 id="home-tool" class="lugh-section-title">Tool</h2>
+    <h2 id="home-tool" class="lugh-section-title">Tools</h2>
     <a class="lugh-tool" href="{{ '/tools/spdt-toolmark/' | relative_url }}">
       <span class="lugh-thumb-grooves" aria-hidden="true"></span>
       <strong>SPDT Toolmark Analyzer</strong>
       <span>Predict the toolmark of a diamond-turned surface and how a microscope would see it.</span>
+    </a>
+    <a class="lugh-tool" href="{{ '/tools/deflectometry/' | relative_url }}">
+      <span class="lugh-thumb-rays" aria-hidden="true">{% include lugh-rays.html %}</span>
+      <strong>Deflectometry Raytracer</strong>
+      <span>Lay out a camera, a part, and a screen, and see where the reflected rays land.</span>
     </a>
   </section>
 </div>

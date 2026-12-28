@@ -1,0 +1,91 @@
+---
+layout: page
+title: Deflectometry Raytracer
+description: Lay out the camera, the part under test, and the screen of a deflectometer, and see where the reflected rays land.
+permalink: /tools/deflectometry/
+math: true
+toc: true
+---
+<link rel="stylesheet" href="{{ '/assets/css/spdt-toolmark.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<link rel="stylesheet" href="{{ '/assets/css/deflectometry.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+
+<div class="spdt dfl">
+  <p>In deflectometry, a camera watches a screen through its reflection in the unit under test (UUT). This
+  page traces rays backwards, from the camera to the UUT and on to the screen, to check a layout and read
+  off its coordinates before building it.</p>
+
+  <div class="spdt-actions">
+    <button type="button" class="spdt-btn" id="dfl-center">Center screen on the rays</button>
+    <button type="button" class="spdt-btn" id="dfl-copy">Copy link to these settings</button>
+    <button type="button" class="spdt-btn" id="dfl-reset">Reset</button>
+    <span id="dfl-status" role="status"></span>
+  </div>
+  <noscript><p>This calculator needs JavaScript.</p></noscript>
+
+  <h2 id="layout">1. Layout</h2>
+  <div class="spdt-panel">
+    <div class="dfl-views">
+      <figure>
+        <figcaption><b>Setup in the XZ plane</b><span>Drag the camera, UUT, or screen. Dashed orange rays do not reach the screen.</span></figcaption>
+        <div><svg id="dfl-layout" role="group" aria-label="Side view of the camera, UUT, screen and rays"><g id="dfl-scene"></g></svg></div>
+      </figure>
+      <div class="dfl-side">
+        <figure>
+          <figcaption><b>Close-up of the UUT</b></figcaption>
+          <div><svg id="dfl-close" role="img" aria-label="Rays reflecting at the UUT, enlarged"></svg></div>
+        </figure>
+        <figure>
+          <figcaption><b>Footprint on the screen</b><span>Gray: screen. Blue: where the rays land.</span></figcaption>
+          <div><svg id="dfl-strip" role="img" aria-label="Landing positions along the screen"></svg></div>
+        </figure>
+      </div>
+    </div>
+    <p class="spdt-note" id="dfl-note" role="status" hidden></p>
+    <div class="spdt-fields" id="dfl-fields"></div>
+    <p class="spdt-verdict" id="dfl-verdict" role="status"></p>
+    <dl class="spdt-stats" id="dfl-stats"></dl>
+  </div>
+
+  <h2 id="coordinates">2. Coordinates</h2>
+  <div class="spdt-panel">
+    <div class="table-wrapper"><table class="spdt-table">
+      <caption>Objects (mm)</caption>
+      <thead><tr><th>Object</th><th>Left X</th><th>Left Z</th><th>Center X</th><th>Center Z</th><th>Right X</th><th>Right Z</th></tr></thead>
+      <tbody id="dfl-points"></tbody>
+    </table></div>
+    <div class="table-wrapper"><table class="spdt-table">
+      <caption>Rays (mm)</caption>
+      <thead><tr><th>Ray</th><th>UUT X</th><th>UUT Z</th><th>Screen X</th><th>Screen Z</th><th>From screen center</th><th>Incidence</th><th>Result</th></tr></thead>
+      <tbody id="dfl-rays"></tbody>
+    </table></div>
+  </div>
+
+  <h2 id="method">How it works</h2>
+  <h3 id="method-surface">Surface</h3>
+  <p>The UUT's front surface is a conic with radius of curvature \(R\) and conic constant \(K\). At a distance \(x\) from its vertex, its height is
+  \[ z(x) = \pm\frac{x^2/R}{1 + \sqrt{1 - (1+K)\,x^2/R^2}}, \]
+  with a plus sign for concave and a minus sign for convex. \(K = 0\) is a sphere and \(K = -1\) a parabola. The UUT's X and Z are the position of the vertex.</p>
+  <h3 id="method-rays">Rays</h3>
+  <p>The camera is a point, the center of its entrance pupil. Rays go from there to evenly spaced points across the UUT's diameter.
+  At each point, a ray with direction \(\mathbf{d}\) meets the surface normal \(\mathbf{n}\) and leaves along
+  \[ \mathbf{r} = \mathbf{d} - 2(\mathbf{d}\cdot\mathbf{n})\,\mathbf{n} \]
+  until it crosses the line of the screen. The footprint is the distance between the outermost crossings, including those past the screen's edges.
+  The coverage and footprint come from 801 rays, however many are drawn.</p>
+  <h3 id="method-crossing">Where the rays cross</h3>
+  <p>After a concave surface the rays can come together before they spread again. For rays next to the central one, at an angle of incidence \(\theta\) and a camera distance \(s\), this happens at a distance \(s'\) from the UUT:
+  \[ \frac{1}{s} + \frac{1}{s'} = \pm\frac{2}{R\cos\theta}. \]
+  A screen near this point sees a very small footprint. Convex and flat surfaces always spread the rays.</p>
+  <h3 id="method-limits">What is left out</h3>
+  <ul>
+    <li>Reflections from the rear surface of a transparent part. The body drawn below the surface is only a picture.</li>
+    <li>Everything outside the XZ plane. A tilted or curved part has a different footprint in Y.</li>
+    <li>The camera's field of view, focus, and body. Compare the angle the UUT fills at the camera with the field of view of your lens.</li>
+  </ul>
+  <h3 id="references">References</h3>
+  <ul>
+    <li>B. Jeong, S. Ordones, H. Quach, D. Kim, and H. Choi, "Digital filtering of ghost signal in phase measuring deflectometry," <i>Opt. Lett.</i> 48, 1642 (2023). <a href="https://doi.org/10.1364/OL.485459">https://doi.org/10.1364/OL.485459</a>. The two lens setups follow its Fig. 2: the lenses and screen distances are from the text, and the camera position is read off the figure.</li>
+  </ul>
+</div>
+
+<script defer src="{{ '/assets/js/deflectometry/model.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/js/deflectometry/ui.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
