@@ -7,6 +7,7 @@
 {%- if include.brief -%}
 <a class="lugh-paper-title" href="https://doi.org/{{ paper.doi }}">{{ paper.title }}</a>
 <span class="lugh-paper-venue">{{ venue }}, {{ paper.year }}</span>
+{%- if paper.summary -%}<span class="lugh-paper-summary">{{ paper.summary }}</span>{%- endif -%}
 {%- else -%}
 <span class="lugh-paper-title">{{ paper.title }}</span>
 {%- if paper.authors -%}
@@ -16,4 +17,5 @@
 {%- if paper.doi -%}
 <span class="lugh-paper-doi">DOI: <a href="https://doi.org/{{ paper.doi }}">https://doi.org/{{ paper.doi }}</a></span>
 {%- endif -%}
+{%- if paper.summary -%}<span class="lugh-paper-summary">{{ paper.summary }}</span>{%- endif -%}
 {%- endif -%}

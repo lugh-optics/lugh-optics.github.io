@@ -63,7 +63,7 @@ layout: default
 {% assign featured = site.data.publications | where: 'featured', true %}
 <div class="lugh-work">
   <section aria-labelledby="home-papers">
-    <h2 id="home-papers" class="lugh-section-title">Selected papers</h2>
+    <h2 id="home-papers" class="lugh-section-title">Publications</h2>
     <ul class="lugh-papers">
       {% for paper in featured %}<li>{% include lugh-paper.html paper=paper brief=true %}</li>{% endfor %}
     </ul>

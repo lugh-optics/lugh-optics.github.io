@@ -1,6 +1,7 @@
 # Every paper on the Publications page, newest first within each group. Also feeds the home page and search.
 # group: first-journal | first-proceedings | coauthor
-# featured: true shows the paper under "Selected papers" on the home page.
+# featured: true shows the paper under "Publications" on the home page.
+# summary: optional one-line contribution, shown under the paper on both pages.
 
 - id: real-time-collimation-correction-at-the-large-bi
   title: "Real-time collimation correction at the Large Binocular Telescope using a laser truss metrology system"
