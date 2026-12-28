@@ -5,16 +5,15 @@
   const M = window.DeflectometryModel;
   const $ = (id) => document.getElementById('dfl-' + id);
 
-  // The first two follow Fig. 2 of Jeong et al. (2023). The camera position and lens thicknesses are read off the figure.
+  // Named after the year of the paper they simulate. These follow Fig. 2 of Jeong et al. (2023). The camera position and lens thicknesses are read off the figure.
   const COMMON = {
     camX: 110, camZ: 360, uutX: 0, uutZ: 0, uutTilt: 0, diameter: 50.8, scrTilt: 0, scrW: 376,
     fov: 10, rearShape: 'convex', rearRadius: 257.5, rearFlat: 'yes',
   };
   // Indices at 633 nm from the glasses' Sellmeier equations: N-BK7, and fused silica for the concave lens
-  const EXAMPLES = {
-    convex: { name: 'Plano-convex lens', ...COMMON, setup: 'lens', shape: 'convex', flat: 'no', radius: 257.5, thickness: 4.6, index: 1.5151, scrX: -155, scrZ: 480 },
-    concave: { name: 'Plano-concave lens', ...COMMON, setup: 'lens', shape: 'concave', flat: 'no', radius: 200, thickness: 9, index: 1.457, scrX: -190, scrZ: 100 },
-    flat: { name: 'Flat mirror', ...COMMON, setup: 'mirror', flat: 'yes', scrX: -120, scrZ: 300 },
+  const PRESETS = {
+    '2023_PlanoConvex': { ...COMMON, setup: 'lens', shape: 'convex', flat: 'no', radius: 257.5, thickness: 4.6, index: 1.5151, scrX: -155, scrZ: 480 },
+    '2023_PlanoConcave': { ...COMMON, setup: 'lens', shape: 'concave', flat: 'no', radius: 200, thickness: 9, index: 1.457, scrX: -190, scrZ: 100 },
   };
 
   const pos = (key, joins, name, axis) => ({
@@ -42,8 +41,7 @@
     { key: 'fov', label: 'Camera FoV (full angle)', unit: '°', min: 0.1, max: 170, slider: [1, 90], step: 0.1, home: 'more-fields' },
     { key: 'rays', label: 'Rays drawn', unit: '', min: 3, max: 101, slider: [3, 51], step: 2, integer: true, home: 'more-fields' },
   ];
-  const DEFAULTS = { rays: 7, ...EXAMPLES.convex };
-  delete DEFAULTS.name;
+  const DEFAULTS = { rays: 7, ...PRESETS['2023_PlanoConvex'] };
 
   const state = {};
   const controls = {};
@@ -144,8 +142,12 @@
     return box;
   }
 
+  /** The preset that the settings match, or '' once anything but the number of rays has changed. */
+  const presetNow = () => Object.keys(PRESETS).find((name) => Object.entries(PRESETS[name]).every(([k, v]) => state[k] === v)) || '';
+
   /** Write the state into the controls, except the one being used, then redraw. */
   function sync(source) {
+    $('preset').value = presetNow();
     Object.entries(controls).forEach(([key, c]) => {
       if (c.input !== source) {
         c.input.value = state[key];
@@ -635,6 +637,7 @@
 
   function start() {
     FIELDS.forEach((f) => $(f.home || 'fields').append(buildField(f)));
+    $('preset').append(...Object.keys(PRESETS).map((name) => el('option', { value: name }, name)));
     buildHandles();
     ['layout', 'close'].forEach((id) => watch($(id)));
     ['rays', 'ghosts'].forEach((id) => {
@@ -644,12 +647,7 @@
     readHash();
     sync();
 
-    $('example').append(...Object.entries(EXAMPLES).map(([k, v]) => el('option', { value: k }, v.name)));
-    $('example').addEventListener('change', (e) => {
-      const { name, ...values } = EXAMPLES[e.target.value];
-      e.target.value = ''; // back to its title, since the settings can change from here
-      change(values);
-    });
+    $('preset').addEventListener('change', (e) => change(PRESETS[e.target.value]));
     $('center').addEventListener('click', () => {
       if (target) change({ scrX: Number(target.x.toFixed(1)), scrZ: Number(target.z.toFixed(1)) });
     });

@@ -14,8 +14,15 @@ toc: true
   page traces rays backwards, from the camera to the UUT and on to the screen, to check a layout and read
   off its coordinates before building it.</p>
 
+  <p>The two presets simulate the layouts in Fig. 2 of our 2023 <i>Optics Letters</i> paper,
+  <a href="https://doi.org/10.1364/OL.485459">Digital filtering of ghost signal in phase measuring deflectometry</a>.
+  In 2023_PlanoConvex, the front surface spreads the rays while the ghost from the rear surface gathers in a small
+  spot on the screen. In 2023_PlanoConcave, it is the other way around. The paper uses this difference to remove the ghost by
+  turning part of the screen off.</p>
+
   <div class="spdt-actions">
-    <select class="spdt-btn" id="dfl-example" aria-label="Load an example"><option value="" hidden>Load an example</option></select>
+    <label for="dfl-preset">Preset</label>
+    <select class="spdt-btn" id="dfl-preset"><option value="" hidden>Custom</option></select>
     <button type="button" class="spdt-btn" id="dfl-center">Center screen on the rays</button>
     <button type="button" class="spdt-btn" id="dfl-copy">Copy link to these settings</button>
     <button type="button" class="spdt-btn" id="dfl-reset">Reset</button>
@@ -92,7 +99,8 @@ toc: true
   </ul>
   <h3 id="references">References</h3>
   <ul>
-    <li>B. Jeong, S. Ordones, H. Quach, D. Kim, and H. Choi, "Digital filtering of ghost signal in phase measuring deflectometry," <i>Opt. Lett.</i> 48, 1642 (2023). <a href="https://doi.org/10.1364/OL.485459">https://doi.org/10.1364/OL.485459</a>. The two lens setups follow its Fig. 2: the lenses and screen distances are from the text, and the camera position and lens thicknesses are read off the figure. The field of view is chosen to take in the whole lens.</li>
+    <li>B. Jeong, S. Ordones, H. Quach, D. Kim, and H. Choi, "Digital filtering of ghost signal in phase measuring deflectometry," <i>Opt. Lett.</i> 48, 1642 (2023). <a href="https://doi.org/10.1364/OL.485459">https://doi.org/10.1364/OL.485459</a>. The presets take the lenses, the monitor, and the screen distances from its text, and the camera position and lens thicknesses from its Fig. 2.
+    The refractive indices are for 633 nm. The sideways position of the screen and the camera's field of view are chosen here.</li>
   </ul>
 </div>
 
