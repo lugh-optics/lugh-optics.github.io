@@ -15,8 +15,8 @@
     '2023_PlanoConvex': { ...COMMON, setup: 'lens', shape: 'convex', flat: 'no', radius: 257.5, thickness: 4.6, index: 1.5151, scrX: -155, scrZ: 480 },
     '2023_PlanoConcave': { ...COMMON, setup: 'lens', shape: 'concave', flat: 'no', radius: 200, thickness: 9, index: 1.457, scrX: -190, scrZ: 100 },
     // Not from a paper: the same flat front, without and with a rear surface behind it
-    FlatMirror: { ...COMMON, setup: 'mirror', flat: 'yes', scrX: -120, scrZ: 300 },
-    ParallelPlate: { ...COMMON, setup: 'lens', flat: 'yes', thickness: 10, index: 1.5151, scrX: -120, scrZ: 300 },
+    'Flat Mirror': { ...COMMON, setup: 'mirror', flat: 'yes', scrX: -120, scrZ: 300 },
+    'Parallel Plate': { ...COMMON, setup: 'lens', flat: 'yes', thickness: 10, index: 1.5151, scrX: -120, scrZ: 300 },
   };
 
   const pos = (key, joins, name, axis) => ({
