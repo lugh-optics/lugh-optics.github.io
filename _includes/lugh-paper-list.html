@@ -1,0 +1,7 @@
+{%- comment -%} Usage: {% include lugh-paper-list.html group='coauthor' %} {%- endcomment -%}
+{%- assign papers = site.data.publications | where: 'group', include.group -%}
+<ul class="lugh-papers">
+{%- for paper in papers -%}
+<li id="{{ paper.id }}">{% include lugh-paper.html paper=paper %}</li>
+{%- endfor -%}
+</ul>

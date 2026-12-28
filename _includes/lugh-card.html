@@ -22,7 +22,9 @@
   {% endif %}
 
   <div class="grid-body">
-    <span class="lugh-badge">{{ cat_name }}</span>
+    <div class="lugh-badges">
+      {% for name in post.categories %}<span class="lugh-badge cat-{{ name | slugify }}">{{ name }}</span>{% endfor %}
+    </div>
     <h2 class="grid-title">{{ post.title }}</h2>
     <p class="grid-summary">{% include post-summary.html %}</p>
     <div class="grid-meta">

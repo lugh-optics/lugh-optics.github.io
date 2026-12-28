@@ -59,6 +59,8 @@
     return Number.isFinite(v) && v >= f.min && v <= f.max && (!f.integer || Number.isInteger(v));
   }
 
+  const plain = (v) => String(v).replace('-', '−');
+
   function el(tag, attrs, ...children) {
     const e = document.createElement(tag);
     Object.entries(attrs || {}).forEach(([k, v]) => e.setAttribute(k, v));
@@ -93,7 +95,11 @@
       input.setAttribute('aria-label', f.label);
     } else box.append(row);
     if (f.alone) input.setAttribute('aria-label', f.alone);
-    const c = (controls[f.key] = { f, input });
+    // Says what is allowed when a number is out of range; a pair of inputs shares one line
+    const hint = f.joins ? controls[f.joins].hint : el('p', { class: 'spdt-hint', role: 'status', hidden: '' });
+    const c = (controls[f.key] = { f, input, hint });
+    const unit = () => (f.options ? f.options.list[state[f.options.key]] : f.unit);
+    const range = () => `Allowed: ${f.integer ? 'whole numbers, ' : ''}${plain(f.min)} to ${plain(f.max)} ${unit()}`.trim();
 
     const set = (v, from) => {
       state[f.key] = v;
@@ -104,9 +110,16 @@
       const v = input.value === '' && f.optional && !input.validity.badInput ? null : input.valueAsNumber;
       const ok = v === null || accepts(f, v);
       input.setAttribute('aria-invalid', String(!ok));
+      hint.hidden = ok;
+      hint.textContent = ok ? '' : `${range()}.`;
       if (ok) set(v, input);
     });
-    input.addEventListener('change', () => sync()); // drop a value that was out of range
+    input.addEventListener('change', () => { // drop a value that was out of range, and say so
+      if (input.getAttribute('aria-invalid') === 'true') {
+        hint.textContent = `${range()}. ` + (state[f.key] === null ? 'Cleared.' : `Kept ${plain(state[f.key])}.`);
+      }
+      sync();
+    });
 
     if (f.options) {
       const s = select(id + '-unit', f.options.list);
@@ -126,10 +139,14 @@
     }
     if (!f.optional && !f.alone && !f.joins) {
       const slider = el('input', { type: 'range', min: 0, max: STEPS, step: 1, 'aria-label': f.label + ' slider' });
-      slider.addEventListener('input', () => set(fromSlider(f, Number(slider.value)), slider));
+      slider.addEventListener('input', () => {
+        hint.hidden = true;
+        set(fromSlider(f, Number(slider.value)), slider);
+      });
       box.append(slider);
       c.slider = slider;
     }
+    if (!f.joins) box.append(hint);
     return f.joins ? '' : box;
   }
 
@@ -646,6 +663,7 @@
     sync();
 
     $('reset').addEventListener('click', () => {
+      document.querySelectorAll('.spdt-hint').forEach((h) => { h.hidden = true; });
       Object.assign(state, defaults);
       sync();
     });

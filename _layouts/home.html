@@ -48,13 +48,38 @@ layout: default
 
 {% if paginator.page == 1 %}
 <section id="lugh-intro">
-  <p>
-    I am Byeongjoon Jeong, an optical engineer working on deflectometry, telescope alignment
-    and precision optical metrology. This site collects my research, my writing on science,
-    and notes on the books I read.
-  </p>
-  <a href="{{ '/about/' | relative_url }}">About me <i class="fas fa-angle-right fa-fw"></i></a>
+  <div>
+    <h1>Byeongjoon Jeong</h1>
+    <p>
+      I am an optical engineer working on deflectometry, telescope alignment
+      and precision optical metrology. This site collects my research, my writing on science,
+      and notes on the books I read.
+    </p>
+    <a href="{{ '/about/' | relative_url }}">About me <i class="fas fa-angle-right fa-fw"></i></a>
+  </div>
+  {% include lugh-fringes.html %}
 </section>
+
+{% assign featured = site.data.publications | where: 'featured', true %}
+<div class="lugh-work">
+  <section aria-labelledby="home-papers">
+    <h2 id="home-papers" class="lugh-section-title">Selected papers</h2>
+    <ul class="lugh-papers">
+      {% for paper in featured %}<li>{% include lugh-paper.html paper=paper brief=true %}</li>{% endfor %}
+    </ul>
+    <a class="lugh-more" href="{{ '/publications/' | relative_url }}">All publications <i class="fas fa-angle-right fa-fw"></i></a>
+  </section>
+  <section aria-labelledby="home-tool">
+    <h2 id="home-tool" class="lugh-section-title">Tool</h2>
+    <a class="lugh-tool" href="{{ '/tools/spdt-toolmark/' | relative_url }}">
+      <span class="lugh-thumb-grooves" aria-hidden="true"></span>
+      <strong>SPDT Toolmark Analyzer</strong>
+      <span>Predict the toolmark of a diamond-turned surface and how a microscope would see it.</span>
+    </a>
+  </section>
+</div>
+
+<h2 class="lugh-section-title">Notes and essays</h2>
 {% endif %}
 
 {% include lugh-chips.html active='All' %}

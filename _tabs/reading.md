@@ -46,7 +46,7 @@ order: 5
       {% endif %}
       <div class="lugh-book-title">{{ post.book_title | default: post.title }}</div>
       <div class="lugh-book-meta">
-        {% if post.book_author %}{{ post.book_author }} · {% endif %}finished {{ parts[0] | date: '%b %-d' }}
+        {% if post.book_author %}{{ post.book_author }} · {% endif %}<span class="text-nowrap">finished {{ parts[0] | date: '%b %-d' }}</span>
       </div>
     </a>
     {% if forloop.last %}</div>{% endif %}

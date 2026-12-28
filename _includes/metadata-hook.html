@@ -1,10 +1,57 @@
 <!-- Site-wide styles for the home grid, category colours and the Reading bookshelf. -->
 <style>
   :root {
-    --lugh-research: #3b6ea5;
-    --lugh-writing: #2a9d8f;
-    --lugh-reading: #c98a1b;
-    --lugh-other: #6c757d;
+    /* Every category colour is at least 4.5:1 on the page, as text and behind --lugh-on. */
+    --lugh-research: #2b62a0;
+    --lugh-writing: #11756a;
+    --lugh-reading: #8f5a06;
+    --lugh-other: #59616a;
+    --lugh-on: #fff;
+    --lugh-line: #dfe3e8;
+    --lugh-prose: Literata, Georgia, 'Noto Serif KR', serif;
+    --lugh-sans: 'Instrument Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  }
+  :root[data-bs-theme='dark'] {
+    --lugh-research: #82b1ea;
+    --lugh-writing: #4dc2b2;
+    --lugh-reading: #e0a746;
+    --lugh-other: #a4abb3;
+    --lugh-on: #1b1b1e;
+    --lugh-line: #35363a;
+    --text-color: #c3c4c7;
+    --text-muted-color: #9a9b9f;
+    --heading-color: #ececee;
+  }
+
+  /* Type: one sans for the interface and headings, a book face for essays */
+  body, h1, h2, h3, h4, h5, #topbar-title, .post-desc, .post-navigation .btn, kbd { font-family: var(--lugh-sans) !important; }
+  h1, h2, h3, h4, h5 { font-weight: 600; letter-spacing: -0.012em; text-wrap: balance; }
+  article[data-toc] > .content { font-family: var(--lugh-prose); font-size: 1.0625rem; line-height: 1.75; }
+  @media (min-width: 992px) { article[data-toc] > .content { font-size: 1.125rem; } }
+
+  /* Reading width: text only. Photos, tables and the calculator keep the full column. */
+  .content > :is(p, ul, ol, blockquote, h2, h3, h4, .lugh-book-info),
+  article > header > .post-desc { max-width: 62ch; }
+  .content > p:has(img) { max-width: none; }
+
+  /* Links that gain an underline on hover keep its space, so nothing moves */
+  #breadcrumb a, footer a, #access-lastmod a, #search-results a, .post-meta a:not([class]) { border-bottom: 1px solid transparent; }
+
+  /* Sidebar */
+  #sidebar .site-title { color: var(--heading-color); font-weight: 700; margin-bottom: 0.1rem; }
+  #sidebar .site-author { font-size: 0.95rem; font-weight: 500; color: var(--heading-color); }
+  #sidebar .site-subtitle { height: auto; min-height: 2rem; font-size: 0.8125rem; word-spacing: 0; }
+  #sidebar ul li.nav-item.active .nav-link { background: none; position: relative; }
+  /* The current page is marked with one slanted bar of the site icon */
+  #sidebar ul li.nav-item.active .nav-link::before {
+    content: '';
+    position: absolute;
+    left: 0.15rem;
+    top: 0.65rem;
+    bottom: 0.65rem;
+    width: 3px;
+    background: var(--lugh-research);
+    transform: skewX(-15deg);
   }
 
   .cat-research { --cat: var(--lugh-research); }
@@ -13,8 +60,40 @@
   .cat-other { --cat: var(--lugh-other); }
 
   /* Home intro */
-  #lugh-intro { margin: 0.5rem 0 1.5rem; }
-  #lugh-intro p { font-size: 1.05rem; line-height: 1.6; margin-bottom: 0.5rem; }
+  #lugh-intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem 3rem; align-items: center; margin: 1.5rem 0 2.5rem; }
+  #lugh-intro h1 { margin: 0 0 0.75rem; font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.6rem); letter-spacing: -0.025em; }
+  #lugh-intro p { max-width: 56ch; font-size: 1.0625rem; line-height: 1.65; margin-bottom: 0.75rem; }
+  .lugh-fringes { width: 11.5rem; height: auto; color: var(--lugh-research); }
+  @media (max-width: 767px) {
+    #lugh-intro { grid-template-columns: 1fr; margin-top: 1rem; }
+    .lugh-fringes { display: none; }
+  }
+
+  /* Papers */
+  .lugh-papers { list-style: none; padding: 0; margin: 0 0 1rem; }
+  .content > .lugh-papers { max-width: 46rem; }
+  .lugh-papers > li { padding: 0.8rem 0; border-top: 1px solid var(--lugh-line); line-height: 1.5; scroll-margin-top: 4rem; }
+  .lugh-papers > li:target { background: color-mix(in srgb, var(--lugh-research) 10%, transparent); box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--lugh-research) 10%, transparent); }
+  .lugh-papers span, .lugh-papers a.lugh-paper-title { display: block; }
+  .lugh-paper-title { font-weight: 600; color: var(--heading-color); text-wrap: pretty; }
+  a.lugh-paper-title, .content a.lugh-paper-title { border: 0; }
+  a.lugh-paper-title:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .lugh-paper-authors { margin-top: 0.2rem; font-size: 0.925rem; }
+  .lugh-paper-authors strong { color: var(--heading-color); }
+  .lugh-paper-venue, .lugh-paper-doi { font-size: 0.875rem; color: var(--text-muted-color); }
+  .lugh-paper-doi a { overflow-wrap: anywhere; }
+
+  /* Research above the posts on the home page */
+  .lugh-work { display: grid; gap: 2rem; margin-bottom: 2.75rem; }
+  @media (min-width: 768px) { .lugh-work { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 2.5rem; } }
+  .lugh-work .lugh-section-title { margin-top: 0; }
+  .lugh-more { font-size: 0.925rem; }
+  .lugh-tool { display: block; padding-top: 0.8rem; border-top: 1px solid var(--lugh-line); color: inherit; line-height: 1.5; }
+  .lugh-tool > * { display: block; }
+  .lugh-tool .lugh-thumb-grooves { height: 6.5rem; margin-bottom: 0.75rem; border-radius: 0.25rem; }
+  .lugh-tool strong { font-weight: 600; color: var(--heading-color); }
+  .lugh-tool:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+  .lugh-tool strong + span { font-size: 0.875rem; color: var(--text-muted-color); }
 
   /* Category chips (home and section pages) */
   .lugh-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
@@ -28,9 +107,15 @@
     text-decoration: none !important;
   }
   .lugh-chip.active,
-  .lugh-chip:hover { background: var(--cat, var(--lugh-other)); color: #fff !important; }
+  .lugh-chip:hover { background: var(--cat, var(--lugh-other)); color: var(--lugh-on) !important; }
 
-  .lugh-section-title { font-size: 1.1rem; font-weight: 600; margin: 0.5rem 0 1rem; }
+  /* The theme underlines links inside page content; cards and chips are not text links */
+  .content a.lugh-chip { border-bottom: 1px solid var(--cat, var(--lugh-other)); }
+  .content a.lugh-book { border-bottom: 0; }
+  .content a.grid-card { border-bottom: 1px solid var(--lugh-line); }
+  .content a.grid-card:hover { border-bottom-color: var(--cat, var(--lugh-other)); }
+
+  main .lugh-section-title { font-size: 1.2rem; margin: 0.5rem 0 0.9rem; }
 
   /* Post card grid */
   .lugh-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; margin-bottom: 2rem; }
@@ -40,16 +125,15 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    border-radius: 0.75rem;
+    border-radius: 0.375rem;
     overflow: hidden;
     background: var(--card-bg);
-    box-shadow: var(--card-shadow);
-    border: 1px solid var(--card-border-color, transparent);
-    border-top: 3px solid var(--cat, var(--lugh-other));
+    border: 1px solid var(--lugh-line);
     color: inherit;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color 0.15s ease;
   }
-  .lugh-grid .grid-card:hover { transform: translateY(-3px); text-decoration: none; }
+  .lugh-grid .grid-card:hover { border-color: var(--cat, var(--lugh-other)); text-decoration: none; }
+  .lugh-grid .grid-card:hover .grid-title { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
   .lugh-grid .grid-thumb { aspect-ratio: 16 / 9; width: 100%; object-fit: cover; display: block; }
   .lugh-grid .grid-thumb-img,
   .lugh-cover-img { background-size: cover; background-position: center; }
@@ -59,15 +143,8 @@
     opacity: 0.8;
   }
   .lugh-grid .grid-body { display: flex; flex-direction: column; flex-grow: 1; padding: 0.9rem 1rem 1rem; }
-  .lugh-badge {
-    align-self: flex-start;
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--cat, var(--lugh-other));
-    margin-bottom: 0.35rem;
-  }
+  .lugh-badges { display: flex; flex-wrap: wrap; gap: 0 0.75rem; margin-bottom: 0.25rem; }
+  .lugh-badge { font-size: 0.8125rem; font-weight: 600; color: var(--cat, var(--lugh-other)); }
   .lugh-grid .grid-title {
     font-size: 1.05rem;
     font-weight: 600;

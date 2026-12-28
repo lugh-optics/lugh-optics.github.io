@@ -1,0 +1,19 @@
+{%- comment -%}
+  One paper from _data/publications.yml, with the site owner's name in bold.
+  Usage: {% include lugh-paper.html paper=paper %}; brief=true leaves out authors and shows the title as the link.
+{%- endcomment -%}
+{%- assign paper = include.paper -%}
+{%- assign venue = paper.venue | markdownify | remove: '<p>' | remove: '</p>' | strip -%}
+{%- if include.brief -%}
+<a class="lugh-paper-title" href="https://doi.org/{{ paper.doi }}">{{ paper.title }}</a>
+<span class="lugh-paper-venue">{{ venue }}, {{ paper.year }}</span>
+{%- else -%}
+<span class="lugh-paper-title">{{ paper.title }}</span>
+{%- if paper.authors -%}
+<span class="lugh-paper-authors">{{ paper.authors | replace: 'Byeongjoon Jeong', '<strong>Byeongjoon Jeong</strong>' | replace: 'Byeong-Joon Jeong', '<strong>Byeong-Joon Jeong</strong>' }}</span>
+{%- endif -%}
+<span class="lugh-paper-venue">{{ venue }}, {{ paper.year }}</span>
+{%- if paper.doi -%}
+<span class="lugh-paper-doi">DOI: <a href="https://doi.org/{{ paper.doi }}">https://doi.org/{{ paper.doi }}</a></span>
+{%- endif -%}
+{%- endif -%}

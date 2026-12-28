@@ -1,6 +1,6 @@
 ---
 title: "Taking Sorrow Apart"
-date: 2026-12-12 21:00:00 -0700
+date: 2026-12-12 06:00:00 -0700
 last_modified_at: 2026-12-20 21:00:00 -0700
 read_date: 2026-12-12
 categories: [Reading, Writing]

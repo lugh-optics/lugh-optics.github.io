@@ -1,0 +1,12 @@
+# Added to the theme's English text: page titles for this site's tabs, and a search dead end with a way on.
+tabs:
+  research: Research
+  publications: Publications
+  writing: Writing
+  reading: Reading
+  tools: Tools
+search:
+  # Goes inside a single-quoted JavaScript string, so no single quotes here.
+  no_results: >-
+    Nothing matches that. Try a shorter word, or browse
+    <a href="/publications/">Publications</a>, <a href="/tools/">Tools</a> or <a href="/archives/">all posts</a>.
