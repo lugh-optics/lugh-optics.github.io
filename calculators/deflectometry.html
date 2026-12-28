@@ -75,12 +75,18 @@ toc: true
   </div>
 
   <h2 id="method">How it works</h2>
+  <h3 id="method-coordinates">Coordinates</h3>
+  <ul>
+    <li><b>UUT:</b> its center point is the vertex of its front surface. The UUT's X and Z give the position of this vertex, and the UUT tilts around it.</li>
+    <li><b>Camera:</b> its coordinate is a single point, and every ray starts there. Aberrations and distortion of the camera lens are not considered.</li>
+    <li><b>Screen:</b> its X and Z give the position of its center.</li>
+  </ul>
   <h3 id="method-surface">Surface</h3>
   <p>The UUT's front surface is flat or a sphere with radius of curvature \(R\). At a distance \(x\) from its vertex, the height of the sphere is
   \[ z(x) = \pm\frac{x^2/R}{1 + \sqrt{1 - x^2/R^2}}, \]
-  with a plus sign for concave and a minus sign for convex. The UUT's X and Z are the position of the vertex.</p>
+  with a plus sign for concave and a minus sign for convex.</p>
   <h3 id="method-rays">Rays</h3>
-  <p>The camera is a point, the center of its entrance pupil. It looks at the UUT's vertex, and its field of view (FoV) is the full angle
+  <p>The camera looks at the UUT's vertex, and its field of view (FoV) is the full angle
   that it takes in around that direction. The rays drawn fill the part of the UUT inside the field of view, evenly spaced on each side of the vertex.
   At each point, a ray with direction \(\mathbf{d}\) meets the surface normal \(\mathbf{n}\) and leaves along
   \[ \mathbf{r} = \mathbf{d} - 2(\mathbf{d}\cdot\mathbf{n})\,\mathbf{n} \]
@@ -92,14 +98,6 @@ toc: true
   \[ \sin\theta_1 = n\,\sin\theta_2, \]
   where \(n\) is the refractive index of the glass. The ray then reflects once at the rear surface and bends again on its way out. The default
   \(n = 1.5151\) is N-BK7 at 633 nm. For another glass or wavelength, enter its own index. Convex and concave describe each surface as seen from outside the lens.</p>
-  <h3 id="method-limits">What is left out</h3>
-  <ul>
-    <li>Ghosts that reflect more than once inside the lens, and how bright the ghost is.</li>
-    <li>A mirror's thickness, which is only a picture.</li>
-    <li>Aspheric surfaces.</li>
-    <li>Everything outside the XZ plane. A tilted or curved part has a different footprint in Y.</li>
-    <li>The camera's body, focus, aperture, and lens distortion.</li>
-  </ul>
   <h3 id="references">References</h3>
   <ul>
     <li>B. Jeong, S. Ordones, H. Quach, D. Kim, and H. Choi, "Digital filtering of ghost signal in phase measuring deflectometry," <i>Opt. Lett.</i> 48, 1642 (2023). <a href="https://doi.org/10.1364/OL.485459">https://doi.org/10.1364/OL.485459</a>. The 2023 presets take the lenses, the monitor, and the screen distances from its text, and the camera position and lens thicknesses from its Fig. 2.
