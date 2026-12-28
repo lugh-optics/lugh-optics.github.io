@@ -1,0 +1,48 @@
+---
+layout: compress
+swcache: true
+---
+{%- comment -%} The theme's search index, plus the papers, the tools and the About page. {%- endcomment -%}
+[
+  {% for post in site.posts %}
+  {
+    "title": {{ post.title | jsonify }},
+    "url": {{ post.url | relative_url | jsonify }},
+    "categories": {{ post.categories | join: ', ' | jsonify }},
+    "tags": {{ post.tags | join: ', ' | jsonify }},
+    "date": {{ post.date | jsonify }},
+    {% capture content -%}{% include post-summary.html full_text=true %}{%- endcapture -%}
+    "content": {{ content | jsonify }}
+  },
+  {% endfor %}
+  {% for paper in site.data.publications %}
+  {
+    "title": {{ paper.title | jsonify }},
+    "url": {{ '/publications/#' | append: paper.id | relative_url | jsonify }},
+    "categories": "Publications",
+    "tags": "",
+    "date": "{{ paper.year }}",
+    {% capture content -%}{{ paper.authors }}{% if paper.authors %}. {% endif %}{{ paper.venue | remove: '*' }}, {{ paper.year }}{%- endcapture -%}
+    "content": {{ content | jsonify }}
+  },
+  {% endfor %}
+  {% for tool in site.pages %}{% if tool.url contains '/tools/' %}
+  {
+    "title": {{ tool.title | jsonify }},
+    "url": {{ tool.url | relative_url | jsonify }},
+    "categories": "Tools",
+    "tags": "",
+    "date": "",
+    "content": {{ tool.description | jsonify }}
+  },
+  {% endif %}{% endfor %}
+  {% assign about = site.tabs | where: 'url', '/about/' | first %}
+  {
+    "title": {{ about.title | jsonify }},
+    "url": {{ about.url | relative_url | jsonify }},
+    "categories": "",
+    "tags": "",
+    "date": "",
+    "content": {{ about.content | markdownify | strip_html | normalize_whitespace | jsonify }}
+  }
+]

@@ -1,0 +1,168 @@
+# Every paper on the Publications page, newest first within each group. Also feeds the home page and search.
+# group: first-journal | first-proceedings | coauthor
+# featured: true shows the paper under "Publications" on the home page.
+# summary: optional one-line contribution, shown under the paper on both pages.
+
+- id: real-time-collimation-correction-at-the-large-bi
+  title: "Real-time collimation correction at the Large Binocular Telescope using a laser truss metrology system"
+  authors: "Byeongjoon Jeong, Trenton Brendel, John M. Hill, Yang Zhang, Christian Veillet, Olga P. Kuhn, Andrew Rakich, Breann N. Sitarski, Luca Rosignoli, Gabriele Rodeghiero, Jason Chu, Daewook Kim, Heejoo Choi"
+  venue: "*Journal of Astronomical Telescopes, Instruments, and Systems*"
+  year: 2025
+  group: first-journal
+  doi: 10.1117/1.JATIS.11.2.027002
+  featured: true
+  summary: "A metrology system that corrects the pose of the telescope in real time."
+
+- id: through-focus-scanning-re-radiance-simulation-fo
+  title: "Through-focus scanning re-radiance simulation for semiconductor inspection system development"
+  authors: "Byeongjoon Jeong, Heejoo Choi, Daewook Kim, Youngsik Kim"
+  venue: "*Optical Review*"
+  year: 2025
+  group: first-journal
+  doi: 10.1007/s10043-025-00959-y
+  featured: true
+  summary: "A method for detecting nanometer-scale defects in semiconductors."
+
+- id: digital-filtering-of-ghost-signal-in-phase-measu
+  title: "Digital filtering of ghost signal in phase measuring deflectometry"
+  authors: "Byeongjoon Jeong, Sotero Ordones, Henry Quach, Daewook Kim, Heejoo Choi"
+  venue: "*Optics Letters*"
+  year: 2023
+  group: first-journal
+  doi: 10.1364/OL.485459
+  featured: true
+  summary: "A geometric solution in deflectometry that removes ghost reflections so that lenses can be measured."
+
+- id: simulation-based-optimization-of-look-up-tables
+  title: "Simulation-based optimization of look up tables for TMS ASM operation at the Large Binocular Telescope"
+  authors: "Byeongjoon Jeong, Luca Rosignoli, Heejoo Choi, John Hill, Brandon Mechtley, Olga Kuhn, Gabriele Rodeghiero, Christian Veillet, Jason Chu"
+  venue: "*Proc. SPIE* (Optical System Alignment, Tolerancing, and Verification XVII)"
+  year: 2026
+  group: first-proceedings
+  doi: 10.1117/12.3114462
+
+- id: refining-optical-testing-accuracy-through-advanc
+  title: "Refining optical testing accuracy through advanced on-axis deflectometry"
+  authors: "Byeongjoon Jeong, Heejoo Choi"
+  venue: "*Proc. SPIE* (Applied Optical Metrology VI)"
+  year: 2025
+  group: first-proceedings
+  doi: 10.1117/12.3066000
+
+- id: optical-fabrication-properties-of-poly-s2-tic-cl
+  title: "Optical fabrication properties of poly(S2-TIC-Cl2): sulfur copolymers"
+  venue: "*Proc. Optical Design and Fabrication Congress (ODF)*"
+  year: 2024
+  group: first-proceedings
+
+- id: optimizing-deflectometry-to-suppress-ghost-signa
+  title: "Optimizing deflectometry to suppress ghost signal noise"
+  authors: "Byeongjoon Jeong, Heejoo Choi, Sotero Ordones, Daewook Kim"
+  venue: "*Proc. SPIE*"
+  year: 2023
+  group: first-proceedings
+  doi: 10.1117/12.2677686
+
+- id: study-on-a-magneto-rheological-removal-process-o
+  title: "Study on a magneto-rheological removal process of periodic turning marks"
+  authors: "Byeong-Joon Jeong, Sang-Won Hyun, Kye-Sung Lee, Jeong-Yeol Han, Geon-Hee Kim, Min Woo Jeon"
+  venue: "*Proc. SPIE* (Optifab 2017)"
+  year: 2017
+  group: first-proceedings
+  doi: 10.1117/12.2279870
+
+- id: alignment-of-multi-mirror-telescopes-with-comput
+  title: "Alignment of multi-mirror telescopes with computational vector fiducials and reverse optimization"
+  authors: "Changgon Kim, Hyukmo Kang, Heejoo Choi, Byeongjoon Jeong, Yiyang Huang, Soojong Pak, Daewook Kim"
+  venue: "*Applied Optics* 65(13), pp. 4240–4251"
+  year: 2026
+  group: coauthor
+  doi: 10.1364/AO.590727
+
+- id: surface-reconstruction-via-a-rotating-multi-line
+  title: "Surface reconstruction via a rotating multi-line infrared source deflectometry setup"
+  authors: "Luke Mayer, Mina Yoo, Byeongjoon Jeong, Daewook Kim, Heejoo Choi"
+  venue: "*Proc. SPIE* (Optical Manufacturing and Testing 2026)"
+  year: 2026
+  group: coauthor
+  doi: 10.1117/12.3113372
+
+- id: laser-based-metrology-systems-versus-wavefront-s
+  title: "Laser-based metrology systems versus wavefront sensing techniques: a comparative overview between the Large Binocular Telescope and the Vera C. Rubin Observatory for the telescope alignment and collimation tracking"
+  authors: "Luca Rosignoli, Gabriele Rodeghiero, Sandrine Thomas, Guillem Megias Homar, Heejoo Choi, John Hill, Olga Kuhn, Elena Masciadri, Byeongjoon Jeong, Brandon Mechtley, Christian Veillet, Elana Urbach, Brian Stadler, Jason Chu, Alessio Taranto, J. Bryce Kalmbach, Joshua E. Meyers, Andrew J. Connolly, Rebekah Polen, John Franklin Crenshaw, Krzysztof Suberlak, Tiago Ribeiro, Roberto Tighe, Merlin Fisher-Levin, Mario Rivera, Enrico Giro, Rodolfo Canestrari, Holger Drass, Pablo Zorzi, Massimo Brescia"
+  venue: "*Proc. SPIE* (Ground-based and Airborne Telescopes XI)"
+  year: 2026
+  group: coauthor
+  doi: 10.1117/12.3104396
+
+- id: systematic-radio-telescope-alignment-using-porta
+  title: "Systematic radio telescope alignment using portable fringe projection profilometry"
+  authors: "Joel Berkson, Justin Hyatt, Nathan Julicher, Byeongjoon Jeong, Isaac Pimienta, Rachel Ball, Wyatt Ellis, Jason Voris, Diego Torres-Barajas, Daewook Kim"
+  venue: "*Nanomanufacturing and Metrology*"
+  year: 2024
+  group: coauthor
+  doi: 10.1007/s41871-024-00225-w
+
+- id: scattering-properties-of-black-pigments-implicat
+  title: "Scattering properties of black pigments: implications for detecting faint sources near the moon using ground-based telescopes"
+  authors: "Luke Mayer, Byeongjoon Jeong, Trenton Brendel, Roberto Furfaro, Vishnu Reddy, Daewook Kim"
+  venue: "*Proc. SPIE* (Astronomical Optics: Design, Manufacture, and Test of Space and Ground Systems IV)"
+  year: 2023
+  group: coauthor
+  doi: 10.1117/12.2673551
+
+- id: non-planar-illumination-deflectometry-for-axicon
+  title: "Non-planar illumination deflectometry for axicon metrology"
+  authors: "Henry Quach, Hyukmo Kang, Byeongjoon Jeong, Heejoo Choi, Daewook Kim"
+  venue: "*Optics Letters*"
+  year: 2022
+  group: coauthor
+  doi: 10.1364/OL.465046
+
+- id: generation-of-low-order-laguerre-gaussian-beams
+  title: "Generation of low-order Laguerre-Gaussian beams using hybrid-machined reflective spiral phase plates for intense laser-plasma interactions"
+  authors: "Ji Yong Bae, Cheonha Jeon, Ki Hong Pae, Chul Min Kim, Hong Seung Kim, Ilkyu Han, Woo-Jong Yeo, Byeongjoon Jeong, Minwoo Jeon, Dong-Ho Lee, Dong Uk Kim, Sangwon Hyun, Hwan Hur, Kye-Sung Lee, Geon Hee Kim, Ki Soo Chang, Il Woo Choi, Chang Hee Nam, I Jong Kim"
+  venue: "*Results in Physics*"
+  year: 2020
+  group: coauthor
+  doi: 10.1016/j.rinp.2020.103499
+
+- id: transformable-reflective-telescope-for-optical-t
+  title: "Transformable reflective telescope for optical testing and education"
+  authors: "Woojin Park, Soojong Pak, Geon Hee Kim, Sunwoo Lee, Seunghyuk Chang, Sanghyuk Kim, Byeongjoon Jeong, Trenton James Brendel, Dae Wook Kim"
+  venue: "*Applied Optics*"
+  year: 2020
+  group: coauthor
+  doi: 10.1364/AO.392304
+
+- id: effect-of-higher-order-diffraction-on-the-interf
+  title: "Effect of higher-order diffraction on the interference formed by Bragg scattering for large size optical surfaces"
+  authors: "Dong-Ho Lee, June Gyu Park, Hong Seung Kim, Ji Yong Bae, Byeongjoon Jeong, Dong Uk Kim, Kye-Sung Lee, Geon-Hee Kim, Ki Soo Chang, I Jong Kim"
+  venue: "*Results in Physics*"
+  year: 2020
+  group: coauthor
+  doi: 10.1016/j.rinp.2020.102968
+
+- id: bragg-scattering-from-a-millimeter-scale-periodi
+  title: "Bragg scattering from a millimeter-scale periodic structure with extremely small aspect ratios"
+  authors: "I. Jong Kim, Hong Seung Kim, June Gyu Park, Byeongjoon Jeong, Dong-Ho Lee, Ji Yong Bae, Dong Uk Kim, Kye-Sung Lee, Geon-Hee Kim, Ki Soo Chang"
+  venue: "*Optics Express*"
+  year: 2019
+  group: coauthor
+  doi: 10.1364/OE.27.021677
+
+- id: removal-of-diamond-turning-marks-with-magneto-rh
+  title: "Removal of diamond turning marks with magneto-rheological finishing"
+  authors: "Sangwon Hyun, Min-Woo Jeon, Byeong-Joon Jeong, I. Jong Kim, Geon-Hee Kim"
+  venue: "*Proc. SPIE* (Optomechanical Engineering 2017)"
+  year: 2017
+  group: coauthor
+  doi: 10.1117/12.2274028
+
+- id: development-of-an-off-axis-tma-telescope-for-coa
+  title: "Development of an off-axis TMA telescope for coastal water remote sensing"
+  authors: "Min-Woo Jeon, Sang-Won Hyun, Ji-Yong Bae, Byeong-Joon Jeong, Eun-Song Oh, Hyuk-Mo Kang, Young-Je Park, Chan-Pil Park, Geon-Hee Kim"
+  venue: "*International Journal of Precision Engineering and Manufacturing*"
+  year: 2016
+  group: coauthor
+  doi: 10.1007/s12541-016-0084-y

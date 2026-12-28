@@ -1,6 +1,6 @@
 ---
 title: "I Work at an Observatory: July 2024"
-date: 2024-07-31 21:00:00 -0700
+date: 2024-07-31 06:00:00 -0700
 last_modified_at: 2026-12-20 20:30:00 -0700
 tags: [observatory-diary, observatory, astronomy, instrumentation]
 series: "I Work at an Observatory"

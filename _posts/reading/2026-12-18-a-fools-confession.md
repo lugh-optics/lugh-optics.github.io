@@ -1,6 +1,6 @@
 ---
 title: "A Fool's Confession"
-date: 2026-09-03 21:00:00 -0700
+date: 2026-09-03 06:00:00 -0700
 last_modified_at: 2026-12-18 10:00:00 -0800
 read_date: 2026-09-03
 tags: [japanese-literature, natsume-soseki]
