@@ -40,6 +40,31 @@
     return (1 + uut.conic) * h * h < 1;
   }
 
+  /** Thickness of a lens with a flat back at its edge. It must stay above zero. */
+  const edgeThickness = (uut) => uut.thickness + sag(uut, uut.diameter / 2).z;
+
+  /**
+   * What the camera's lens sees, as a thin lens at the camera point that looks at the
+   * UUT's vertex and focuses there. `width` is the width of the view at the UUT, null if
+   * the UUT is too close to focus on.
+   */
+  function optics(camera, uut) {
+    const distance = Math.hypot(uut.x - camera.x, uut.z - camera.z);
+    const pupil = camera.focal / camera.fnumber;
+    if (distance <= camera.focal) return { distance, pupil, width: null, fov: null };
+    const width = (camera.sensor * (distance - camera.focal)) / camera.focal;
+    return { distance, pupil, width, fov: (2 * Math.atan(width / 2 / distance)) / DEG };
+  }
+
+  /** Is point p inside the camera's field of view? */
+  function inView(s, p) {
+    const { distance, width } = optics(s.camera, s.uut);
+    const axis = unit(sub(s.uut, s.camera));
+    const d = sub(p, s.camera);
+    const depth = dot(d, axis);
+    return depth > 0 && Math.abs(cross(axis, d)) / depth <= width / 2 / distance + 1e-12;
+  }
+
   /** Point and unit normal of the UUT at distance x from its vertex. */
   function surfacePoint(uut, x) {
     const s = sag(uut, x);
@@ -78,6 +103,7 @@
    *         miss     crosses the screen's line beyond its edges
    *         away     never reaches the screen's line, or meets it from behind
    *         blocked  the screen is in the way between camera and UUT
+   *         unseen   outside the camera's field of view (only if the camera has a lens)
    *         hidden   the camera cannot see this point, or the UUT stops the reflection
    */
   function trace(s, x) {
@@ -86,6 +112,7 @@
     const d = unit(sub(point, camera));
     const cos = -dot(d, normal);
     const ray = { x, point, cos, aoi: Math.acos(Math.min(1, Math.max(-1, cos))) / DEG, dir: null, land: null, u: null };
+    if (s.camera.focal && !inView(s, point)) return { ...ray, status: 'unseen' };
     if (cos <= 1e-9 || rimBlocks(uut, x, camera)) return { ...ray, status: 'hidden' };
 
     ray.dir = add(d, normal, 2 * cos);
@@ -143,6 +170,17 @@
     return Math.abs(power) < 1e-12 ? Infinity : 1 / power;
   }
 
+  /**
+   * Width of the patch of screen that one point of the UUT blurs together, because the
+   * camera's lens takes in light over its whole pupil. Found at the UUT's vertex.
+   */
+  function blur(s) {
+    const { pupil } = optics(s.camera, s.uut);
+    const axis = unit(sub(s.uut, s.camera));
+    const [a, b] = [-1, 1].map((k) => trace({ ...s, camera: { x: s.camera.x - (k * axis.z * pupil) / 2, z: s.camera.z + (k * axis.x * pupil) / 2 } }, 0));
+    return a.land && b.land && a.status !== 'hidden' && b.status !== 'hidden' ? Math.abs(a.u - b.u) : null;
+  }
+
   function analyze(s) {
     const rays = fan(s, SAMPLES);
     const share = (status) => rays.filter((r) => r.status === status).length / SAMPLES;
@@ -153,14 +191,16 @@
       /** Where the rays land on the screen's line, on the screen or past its edges */
       footprint: span(rays.filter((r) => r.status === 'ok' || r.status === 'miss')),
       /** The same, as if the screen were not in the camera's way */
-      unblocked: span(rays.filter((r) => r.land && r.status !== 'hidden')),
-      shares: Object.fromEntries(['ok', 'miss', 'away', 'blocked', 'hidden'].map((k) => [k, share(k)])),
+      unblocked: span(rays.filter((r) => r.land && r.status !== 'hidden' && r.status !== 'unseen')),
+      shares: Object.fromEntries(['ok', 'miss', 'away', 'blocked', 'hidden', 'unseen'].map((k) => [k, share(k)])),
       cameraAngle: Math.abs(Math.atan2(cross(a, b), dot(a, b))) / DEG,
       cameraDistance: Math.hypot(center.point.x - s.camera.x, center.point.z - s.camera.z),
+      optics: s.camera.focal ? optics(s.camera, s.uut) : null,
+      blur: s.camera.focal ? blur(s) : null,
       screenDistance: center.land ? center.path : null,
       crossing: center.cos > 1e-9 ? crossing(s) : null,
     };
   }
 
-  return { along, add, sag, surfaceExists, surfacePoint, screenEnds, trace, fan, crossing, analyze };
+  return { along, add, sag, surfaceExists, edgeThickness, surfacePoint, optics, screenEnds, trace, fan, crossing, analyze };
 });

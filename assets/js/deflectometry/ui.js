@@ -5,32 +5,39 @@
   const M = window.DeflectometryModel;
   const $ = (id) => document.getElementById('dfl-' + id);
 
-  // The first two follow Fig. 2 of Jeong et al. (2023). The camera position is read off the figure.
-  const PAPER = { camX: 110, camZ: 360, uutX: 0, uutZ: 0, uutTilt: 0, diameter: 50.8, conic: 0, scrTilt: 0, scrW: 376 };
-  const SETUPS = {
-    convex: { name: 'Plano-convex', ...PAPER, shape: 'convex', radius: 257.5, scrX: -155, scrZ: 480 },
-    concave: { name: 'Plano-concave', ...PAPER, shape: 'concave', radius: 200, scrX: -190, scrZ: 100 },
-    flat: { name: 'Flat mirror', ...PAPER, shape: 'flat', scrX: -120, scrZ: 300 },
+  // The first two follow Fig. 2 of Jeong et al. (2023). The camera position and lens thicknesses are read off the figure.
+  const COMMON = {
+    camX: 110, camZ: 360, uutX: 0, uutZ: 0, uutTilt: 0, diameter: 50.8, conic: 0, scrTilt: 0, scrW: 376,
+    focal: 35, fnumber: 8, sensor: 6.78,
+  };
+  const EXAMPLES = {
+    convex: { name: 'Plano-convex lens', ...COMMON, setup: 'lens', shape: 'convex', radius: 257.5, thickness: 4, scrX: -155, scrZ: 480 },
+    concave: { name: 'Plano-concave lens', ...COMMON, setup: 'lens', shape: 'concave', radius: 200, thickness: 9, scrX: -190, scrZ: 100 },
+    flat: { name: 'Flat mirror', ...COMMON, setup: 'mirror', shape: 'flat', scrX: -120, scrZ: 300 },
   };
 
   const pos = (key, joins, name, axis) => ({
     key, unit: 'mm', min: -10000, max: 10000, label: `${name} ${axis}`, ...(joins ? { joins } : { pair: `${name} X / Z` }),
   });
   const FIELDS = [
-    { key: 'setup', label: 'Setup', list: { ...Object.fromEntries(Object.entries(SETUPS).map(([k, v]) => [k, v.name])), custom: 'Custom' } },
+    { key: 'setup', label: 'Setup', list: { lens: 'Lens', mirror: 'Mirror' } },
     pos('camX', null, 'Camera', 'X'), pos('camZ', 'camX', 'Camera', 'Z'),
     pos('uutX', null, 'UUT', 'X'), pos('uutZ', 'uutX', 'UUT', 'Z'),
     pos('scrX', null, 'Screen', 'X'), pos('scrZ', 'scrX', 'Screen', 'Z'),
     { key: 'shape', label: 'UUT surface', list: { convex: 'Convex', concave: 'Concave', flat: 'Flat' } },
-    { key: 'radius', label: 'Radius of curvature', unit: 'mm', min: 1, max: 1e6, slider: [20, 5000], log: true, curved: true },
-    { key: 'conic', label: 'Conic constant', unit: '', min: -100, max: 100, slider: [-3, 3], step: 0.01, curved: true },
+    { key: 'radius', label: 'Radius of curvature', unit: 'mm', min: 1, max: 1e6, slider: [20, 5000], log: true, off: () => state.shape === 'flat' },
+    { key: 'conic', label: 'Conic constant', unit: '', min: -100, max: 100, slider: [-3, 3], step: 0.01, off: () => state.shape === 'flat' },
     { key: 'diameter', label: 'UUT diameter', unit: 'mm', min: 0.1, max: 10000, slider: [5, 1000], log: true },
+    { key: 'thickness', label: 'Center thickness', unit: 'mm', min: 0.01, max: 10000, slider: [0.5, 200], log: true, off: () => state.setup !== 'lens' },
     { key: 'uutTilt', label: 'UUT tilt', unit: '°', min: -90, max: 90, slider: [-45, 45], step: 0.1 },
     { key: 'scrTilt', label: 'Screen tilt', unit: '°', min: -180, max: 180, slider: [-90, 90], step: 0.5 },
     { key: 'scrW', label: 'Screen width', unit: 'mm', min: 1, max: 10000, slider: [10, 2000], log: true },
+    { key: 'focal', label: 'Camera focal length', unit: 'mm', min: 0.5, max: 5000, slider: [4, 300], log: true },
+    { key: 'fnumber', label: 'Camera F-number', unit: '', min: 0.5, max: 128, slider: [1, 32], log: true },
+    { key: 'sensor', label: 'Sensor size in XZ', unit: 'mm', min: 0.1, max: 200, slider: [2, 50], log: true },
     { key: 'rays', label: 'Rays drawn', unit: '', min: 3, max: 101, slider: [3, 51], step: 2, integer: true },
   ];
-  const DEFAULTS = { setup: 'convex', rays: 7, ...SETUPS.convex };
+  const DEFAULTS = { rays: 7, ...EXAMPLES.convex };
   delete DEFAULTS.name;
 
   const state = {};
@@ -73,10 +80,8 @@
   const toSlider = (f, v) => (f.log ? Math.log(v) : v);
   const fromSlider = (f, v) => (f.log ? Number(Math.exp(v).toPrecision(3)) : Number(v.toFixed(2)));
 
-  /** Change some values by hand, which makes the setup a custom one. */
   function change(values, source) {
     Object.assign(state, values);
-    if (Object.keys(values).some((k) => k !== 'rays')) state.setup = 'custom';
     sync(source);
   }
 
@@ -84,12 +89,7 @@
     const id = 'dfl-in-' + f.key;
     if (f.list) {
       const s = el('select', { id }, ...Object.entries(f.list).map(([v, t]) => el('option', { value: v }, t)));
-      s.addEventListener('change', () => {
-        if (f.key !== 'setup') return change({ [f.key]: s.value });
-        const { name, ...values } = SETUPS[s.value] || {};
-        Object.assign(state, values, { setup: s.value });
-        return sync();
-      });
+      s.addEventListener('change', () => change({ [f.key]: s.value }));
       controls[f.key] = { f, input: s };
       return el('div', { class: 'spdt-field' }, el('label', { for: id }, f.label), s);
     }
@@ -141,7 +141,7 @@
         if (c.slider !== source) c.slider.value = toSlider(c.f, state[key]);
         c.slider.setAttribute('aria-valuetext', `${state[key]} ${c.f.unit}`);
       }
-      if (c.f.curved) [c.input, c.slider].forEach((i) => { i.disabled = state.shape === 'flat'; });
+      if (c.f.off) [c.input, c.slider].forEach((i) => { i.disabled = c.f.off(); });
     });
     schedule();
   }
@@ -157,9 +157,6 @@
         if (Object.prototype.hasOwnProperty.call(f.list, raw)) state[f.key] = raw;
       } else if (raw !== '' && accepts(f, Number(raw))) state[f.key] = Number(raw);
     });
-    // A preset name must not claim numbers that differ from it
-    const p = SETUPS[state.setup];
-    if (p && Object.keys(p).some((k) => k !== 'name' && p[k] !== state[k])) state.setup = 'custom';
   }
   function writeHash() {
     const q = new URLSearchParams(FIELDS.map((f) => [f.key, state[f.key]]));
@@ -224,18 +221,28 @@
     return g;
   }
 
-  /** The UUT's front surface, with a body below it that is only there to look like a part. */
+  /** The UUT's front surface and body. A lens has its real thickness; a mirror's is made up. */
   function part(v, uut) {
     const h = uut.diameter / 2;
     const top = Array.from({ length: 81 }, (_, i) => M.surfacePoint(uut, -h + (i * h) / 40).point);
     const u = M.along(uut.tilt);
     const down = { x: u.z, z: -u.x };
-    const depth = 0.12 * uut.diameter - Math.min(0, M.sag(uut, h).z);
+    const depth = uut.lens ? uut.thickness : 0.12 * uut.diameter - Math.min(0, M.sag(uut, h).z);
     const base = [h, -h].map((x) => M.add(M.add(uut, u, x), down, depth));
     const path = (pts) => 'M' + pts.map((p) => `${v.X(p.x).toFixed(2)} ${v.Y(p.z).toFixed(2)}`).join('L');
     const g = svg('g');
     g.append(svg('path', { class: 'dfl-body', d: path([...top, ...base]) + 'Z' }), svg('path', { class: 'dfl-surface', d: path(top) }));
     return g;
+  }
+
+  /** The camera's field of view, from the camera to just past the UUT. */
+  function viewCone(v, s, r) {
+    const { distance, width } = r.optics;
+    const d = { x: (s.uut.x - s.camera.x) / distance, z: (s.uut.z - s.camera.z) / distance };
+    const far = distance + 0.3 * s.uut.diameter;
+    const middle = M.add(s.camera, d, far);
+    const ends = [-1, 1].map((k) => M.add(middle, { x: -d.z, z: d.x }, (k * width * far) / distance / 2));
+    return svg('path', { class: 'dfl-view', d: 'M' + [s.camera, ...ends].map((p) => `${v.X(p.x)} ${v.Y(p.z)}`).join('L') + 'Z' });
   }
 
   function rayLines(v, s, rays) {
@@ -244,7 +251,7 @@
     // The central ray goes last, on top of the others
     [...rays].sort((a, b) => Math.abs(b.x) - Math.abs(a.x)).forEach((r) => {
       const cls = 'dfl-ray' + (r.status === 'ok' ? '' : ' lost') + (Math.abs(r.x) < 1e-9 ? ' center' : '');
-      if (r.status === 'hidden') return;
+      if (r.status === 'hidden' || r.status === 'unseen') return;
       g.append(line(v, s.camera, r.stop || r.point, cls));
       if (r.stop) return;
       const end = r.land && r.path < far ? r.land : M.add(r.point, r.dir, far);
@@ -289,7 +296,7 @@
     const camera = svg('g', { class: 'dfl-camera', transform: `translate(${v.X(s.camera.x)} ${v.Y(s.camera.z)}) rotate(${d})` });
     camera.append(svg('rect', { x: -24, y: -8, width: 16, height: 16, rx: 2 }), svg('path', { d: 'M-8 -4L0 -7V7L-8 4Z' }));
 
-    $('scene').replaceChildren(axes(v), ...clipTo(v, 'dfl-clip', rayLines(v, s, rays), part(v, s.uut), screen, camera));
+    $('scene').replaceChildren(axes(v), ...clipTo(v, 'dfl-clip', viewCone(v, s, r), rayLines(v, s, rays), part(v, s.uut), screen, camera));
 
     const place = { cam: [s.camera, 0, -34], uut: [s.uut, 0, 30], scr: [s.screen, 0, -14] };
     Object.entries(handles).forEach(([key, h]) => {
@@ -304,7 +311,7 @@
   }
 
   /** Large enough to see the rays bounce, like the dashed box in Fig. 2 of the paper. */
-  function drawCloseUp(s, rays) {
+  function drawCloseUp(s, r, rays) {
     const root = $('close');
     const W = Math.max(220, root.parentElement.clientWidth);
     const H = 210;
@@ -315,7 +322,7 @@
     const v = makeView({ x0: mid.x - h, x1: mid.x + h, z0: mid.z - 0.7 * h, z1: mid.z + 0.7 * h }, W, H, { l: 1, r: 1, t: 1, b: 1 });
     root.setAttribute('viewBox', `0 0 ${W} ${H}`);
     root.setAttribute('height', H);
-    root.replaceChildren(...clipTo(v, 'dfl-clip-close', rayLines(v, s, rays), part(v, s.uut)),
+    root.replaceChildren(...clipTo(v, 'dfl-clip-close', viewCone(v, s, r), rayLines(v, s, rays), part(v, s.uut)),
       svg('rect', { class: 'dfl-frame', x: 0.5, y: 0.5, width: W - 1, height: H - 1 }));
   }
 
@@ -387,10 +394,11 @@
   /* ---------- Results ---------- */
 
   function verdict(s, r) {
-    const { ok, miss, away, blocked, hidden } = r.shares;
+    const { ok, miss, away, blocked, hidden, unseen } = r.shares;
     const howMuch = (p) => (p === 1 ? 'All' : percent(p));
     const lines = [];
     const f = r.footprint;
+    if (unseen > 0) lines.push(`${percent(unseen)} of the UUT is outside the camera's field of view.`);
     if (miss > 0 && f) {
       const half = s.screen.width / 2;
       const past = Math.max(0, -half - f.lo, f.hi - half);
@@ -399,8 +407,8 @@
     if (away > 0) lines.push(`${howMuch(away)} of the UUT reflects away from the front of the screen.`);
     if (blocked > 0) lines.push(`The screen stands between the camera and ${blocked === 1 ? 'all' : percent(blocked)} of the UUT.`);
     if (hidden > 0) lines.push(`${howMuch(hidden)} of the UUT is out of the camera's sight, or its own rim stops the light.`);
-    const title = ok === 1 ? 'The screen covers the whole UUT.' : ok === 0 ? 'No ray reaches the screen.' : `The screen covers ${percent(ok)} of the UUT.`;
-    if (ok === 1) lines.push('Every ray from the camera to the UUT lands on the screen.');
+    const title = ok === 1 ? 'The whole UUT can be measured.' : ok === 0 ? 'No ray reaches the screen.' : `${percent(ok)} of the UUT can be measured.`;
+    if (ok === 1) lines.push('The camera sees all of it, and every ray lands on the screen.');
     $('verdict').replaceChildren(el('b', {}, title), lines.join(' '));
   }
 
@@ -415,7 +423,11 @@
       ['Camera to UUT', `${mm(r.cameraDistance)} mm`],
       ['UUT to screen, central ray', r.screenDistance === null ? '–' : `${mm(r.screenDistance)} mm`],
       ['Angle of incidence, central ray', r.center.cos > 0 ? `${mm(r.center.aoi)}°` : '–'],
+      ['Camera field of view (FoV)', `${mm(r.optics.fov)}°`],
+      ['FoV width at UUT', `${mm(r.optics.width)} mm`],
       ['Angle the UUT fills at camera', `${mm(r.cameraAngle)}°`],
+      ['Lens aperture diameter', `${num(r.optics.pupil)} mm`],
+      ['Blur on screen from aperture', r.blur === null ? '–' : `${num(r.blur)} mm`],
     ];
     $('stats').replaceChildren(...items.map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v))));
   }
@@ -439,7 +451,7 @@
     ];
     $('points').replaceChildren(...rows.map(([name, a, b, c]) => el('tr', {}, ...cells([name, ...point(a), ...point(b), ...point(c)]))));
 
-    const says = { ok: 'On screen', miss: 'Past the edge', away: 'Never arrives', blocked: 'Blocked by screen', hidden: 'Not visible' };
+    const says = { ok: 'On screen', miss: 'Past the edge', away: 'Never arrives', blocked: 'Blocked by screen', hidden: 'Not visible', unseen: 'Outside FoV' };
     $('rays').replaceChildren(...rays.map((q, i) => {
       const lands = q.status === 'ok' || q.status === 'miss';
       return el('tr', {}, ...cells([i + 1, ...point(q.point), ...point(lands ? q.land : null), lands ? mm(q.u) : '–', q.cos > 0 ? mm(q.aoi) + '°' : '–', says[q.status]]));
@@ -449,8 +461,8 @@
   /* ---------- Drawing loop ---------- */
 
   const setupOf = () => ({
-    camera: { x: state.camX, z: state.camZ },
-    uut: { x: state.uutX, z: state.uutZ, tilt: state.uutTilt, diameter: state.diameter, shape: state.shape, radius: state.radius, conic: state.conic },
+    camera: { x: state.camX, z: state.camZ, focal: state.focal, fnumber: state.fnumber, sensor: state.sensor },
+    uut: { x: state.uutX, z: state.uutZ, tilt: state.uutTilt, diameter: state.diameter, shape: state.shape, radius: state.radius, conic: state.conic, lens: state.setup === 'lens', thickness: state.thickness },
     screen: { x: state.scrX, z: state.scrZ, tilt: state.scrTilt, width: state.scrW },
   });
 
@@ -467,20 +479,27 @@
     });
   }
 
+  /** Why these settings cannot be drawn, or nothing. */
+  function problemWith({ camera, uut }) {
+    if (!M.surfaceExists(uut)) return `A surface with a ${num(uut.radius)} mm radius ends before it reaches a ${num(uut.diameter)} mm diameter. Use a larger radius or a smaller diameter.`;
+    if (uut.lens && M.edgeThickness(uut) < 0) return `This lens is too thin: the curve alone is ${num(uut.thickness - M.edgeThickness(uut))} mm deep at the edge. Use a larger center thickness.`;
+    if (M.optics(camera, uut).width === null) return `The camera is within one focal length (${num(camera.focal)} mm) of the UUT, so it cannot focus on it. Move it away or use a shorter focal length.`;
+    return '';
+  }
+
   function draw() {
     const s = setupOf();
     $('status').textContent = '';
-    const problem = !M.surfaceExists(s.uut)
-      ? `A surface with a ${num(s.uut.radius)} mm radius ends before it reaches a ${num(s.uut.diameter)} mm diameter. Use a larger radius or a smaller diameter.`
-      : s.camera.x === s.uut.x && s.camera.z === s.uut.z ? 'The camera is on the UUT. Move one of them.' : '';
+    const problem = problemWith(s);
     $('note').hidden = !problem;
     $('note').textContent = problem && `${problem} The drawing and results are still for the last valid settings.`;
     if (problem) return;
 
+    $('lens-note').hidden = !s.uut.lens;
     const r = M.analyze(s);
     const rays = M.fan(s, state.rays);
     drawLayout(s, r, rays);
-    drawCloseUp(s, rays);
+    drawCloseUp(s, r, rays);
     drawStrip(s, r, rays);
     verdict(s, r);
     stats(s, r);
@@ -501,6 +520,12 @@
     readHash();
     sync();
 
+    $('example').append(...Object.entries(EXAMPLES).map(([k, v]) => el('option', { value: k }, v.name)));
+    $('example').addEventListener('change', (e) => {
+      const { name, ...values } = EXAMPLES[e.target.value];
+      e.target.value = ''; // back to its title, since the settings can change from here
+      change(values);
+    });
     $('center').addEventListener('click', () => {
       if (target) change({ scrX: Number(target.x.toFixed(1)), scrZ: Number(target.z.toFixed(1)) });
     });

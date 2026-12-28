@@ -15,6 +15,7 @@ toc: true
   off its coordinates before building it.</p>
 
   <div class="spdt-actions">
+    <select class="spdt-btn" id="dfl-example" aria-label="Load an example"><option value="" hidden>Load an example</option></select>
     <button type="button" class="spdt-btn" id="dfl-center">Center screen on the rays</button>
     <button type="button" class="spdt-btn" id="dfl-copy">Copy link to these settings</button>
     <button type="button" class="spdt-btn" id="dfl-reset">Reset</button>
@@ -26,12 +27,12 @@ toc: true
   <div class="spdt-panel">
     <div class="dfl-views">
       <figure>
-        <figcaption><b>Setup in the XZ plane</b><span>Drag the camera, UUT, or screen. Dashed orange rays do not reach the screen.</span></figcaption>
+        <figcaption><b>Setup in the XZ plane</b><span>Drag the camera, UUT, or screen. Shaded: camera's field of view. Dashed orange: rays that miss the screen.</span></figcaption>
         <div><svg id="dfl-layout" role="group" aria-label="Side view of the camera, UUT, screen and rays"><g id="dfl-scene"></g></svg></div>
       </figure>
       <div class="dfl-side">
         <figure>
-          <figcaption><b>Close-up of the UUT</b></figcaption>
+          <figcaption><b>Close-up of the UUT</b><span id="dfl-lens-note">Only the front surface reflects here.</span></figcaption>
           <div><svg id="dfl-close" role="img" aria-label="Rays reflecting at the UUT, enlarged"></svg></div>
         </figure>
         <figure>
@@ -71,19 +72,27 @@ toc: true
   \[ \mathbf{r} = \mathbf{d} - 2(\mathbf{d}\cdot\mathbf{n})\,\mathbf{n} \]
   until it crosses the line of the screen. The footprint is the distance between the outermost crossings, including those past the screen's edges.
   The coverage and footprint come from 801 rays, however many are drawn.</p>
+  <h3 id="method-camera">Camera</h3>
+  <p>The camera looks at the UUT's vertex and is focused there. With a focal length \(F\) and a sensor of size \(w\) in the XZ plane,
+  a thin lens at a distance \(s\) has the field of view
+  \[ \mathrm{FoV} = 2\tan^{-1}\!\left(\frac{w}{2F}\cdot\frac{s - F}{s}\right). \]
+  Far away this is the usual \(2\tan^{-1}(w/2F)\). Up close it is narrower, because focusing moves the lens away from the sensor.</p>
+  <p>The F-number \(N\) does not change the field of view. It sets the diameter of the lens aperture, \(F/N\). Light from the whole aperture
+  meets again at one point of the UUT, but comes from a patch of the screen. The blur is the width of that patch. If it is not much smaller than
+  the fringe period on the screen, the camera sees weaker fringes.</p>
   <h3 id="method-crossing">Where the rays cross</h3>
   <p>After a concave surface the rays can come together before they spread again. For rays next to the central one, at an angle of incidence \(\theta\) and a camera distance \(s\), this happens at a distance \(s'\) from the UUT:
   \[ \frac{1}{s} + \frac{1}{s'} = \pm\frac{2}{R\cos\theta}. \]
   A screen near this point sees a very small footprint. Convex and flat surfaces always spread the rays.</p>
   <h3 id="method-limits">What is left out</h3>
   <ul>
-    <li>Reflections from the rear surface of a transparent part. The body drawn below the surface is only a picture.</li>
+    <li>The rear surface of a lens. Its center thickness is drawn to scale, with a flat back, but no ray goes through it. A mirror's thickness is only a picture.</li>
     <li>Everything outside the XZ plane. A tilted or curved part has a different footprint in Y.</li>
-    <li>The camera's field of view, focus, and body. Compare the angle the UUT fills at the camera with the field of view of your lens.</li>
+    <li>The camera's body, lens distortion, and depth of focus.</li>
   </ul>
   <h3 id="references">References</h3>
   <ul>
-    <li>B. Jeong, S. Ordones, H. Quach, D. Kim, and H. Choi, "Digital filtering of ghost signal in phase measuring deflectometry," <i>Opt. Lett.</i> 48, 1642 (2023). <a href="https://doi.org/10.1364/OL.485459">https://doi.org/10.1364/OL.485459</a>. The two lens setups follow its Fig. 2: the lenses and screen distances are from the text, and the camera position is read off the figure.</li>
+    <li>B. Jeong, S. Ordones, H. Quach, D. Kim, and H. Choi, "Digital filtering of ghost signal in phase measuring deflectometry," <i>Opt. Lett.</i> 48, 1642 (2023). <a href="https://doi.org/10.1364/OL.485459">https://doi.org/10.1364/OL.485459</a>. The two lens setups follow its Fig. 2: the lenses and screen distances are from the text, and the camera position and lens thicknesses are read off the figure. The 35 mm lens and 6.78 mm sensor width are those of its camera. The F-number is a guess.</li>
   </ul>
 </div>
 

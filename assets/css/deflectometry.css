@@ -39,3 +39,4 @@
 .dfl .spdt-table :is(th, td):not(:first-child) { text-align: right; }
 .dfl .spdt-table tbody th { font-weight: 400; }
 .dfl .spdt-table :is(th, td):first-child { padding-left: 0.5rem; }
+.dfl-view { fill: var(--s1); fill-opacity: 0.1; stroke: var(--s1); stroke-opacity: 0.35; stroke-width: 1; }

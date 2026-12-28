@@ -112,6 +112,40 @@ test('the rim of a deep bowl hides what a straight line would cross', () => {
   assert.notEqual(M.trace(s, -22).status, 'hidden');
 });
 
+test('field of view and aperture', () => {
+  const camera = { x: 0, z: 1e9, focal: 35, fnumber: 8, sensor: 6.784 };
+  const uut = { x: 0, z: 0 };
+  // Far away: 2 atan(w / 2F)
+  near(M.optics(camera, uut).fov, (2 * Math.atan(6.784 / 70) * 180) / Math.PI, 1e-6);
+  near(M.optics(camera, uut).pupil, 4.375, 1e-12);
+  // At twice the focal length the image is life size
+  near(M.optics({ ...camera, z: 70 }, uut).width, 6.784, 1e-12);
+  assert.equal(M.optics({ ...camera, z: 30 }, uut).width, null);
+});
+
+test('only the part of the UUT inside the field of view counts', () => {
+  const s = setup({ camera: { x: 0, z: 400, focal: 50, fnumber: 4, sensor: 5 }, screen: { x: 0, z: 500 } });
+  const w = M.optics(s.camera, s.uut).width; // 35 mm of 50.8
+  near(w, 35, 1e-12);
+  const a = M.analyze(s);
+  near(a.shares.unseen, 1 - 35 / 50.8, 2 / 801);
+  near(a.shares.ok, 35 / 50.8, 2 / 801);
+  near(a.footprint.size, 35 * (1 + 500 / 400), 0.4);
+});
+
+test('aperture blur on a mirror is the pupil scaled by the two distances', () => {
+  // The pupil's edges reflect through one point, so similar triangles give the patch
+  const s = setup({ camera: { x: 0, z: 400, focal: 50, fnumber: 4, sensor: 5 }, screen: { x: 0, z: 500 } });
+  near(M.analyze(s).blur, (12.5 * 500) / 400, 1e-9);
+  // The curve of the surface makes no difference at a single point
+  near(M.analyze({ ...s, uut: { ...s.uut, shape: 'convex' } }).blur, (12.5 * 500) / 400, 1e-9);
+});
+
+test('edge thickness of a lens', () => {
+  const uut = { ...setup().uut, shape: 'convex', radius: 257.5, thickness: 4 };
+  near(M.edgeThickness(uut), 4 - (257.5 - Math.sqrt(257.5 ** 2 - 25.4 ** 2)), 1e-9);
+});
+
 test('surface must reach the edge', () => {
   assert.equal(M.surfaceExists(setup({ uut: { shape: 'concave', radius: 20 } }).uut), false);
   assert.equal(M.surfaceExists(setup({ uut: { shape: 'concave', radius: 20, conic: -1 } }).uut), true);
