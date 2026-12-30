@@ -57,7 +57,8 @@ layout: default
     </p>
     <a href="{{ '/about/' | relative_url }}">About me <i class="fas fa-angle-right fa-fw"></i></a>
   </div>
-  {% include lugh-fringes.html %}
+  <div class="lugh-fringes" role="img" aria-label="Fringe pattern recorded in a real measurement"
+    style="background-image: url('{{ '/assets/img/home/measured-fringes.png' | relative_url }}')"></div>
 </section>
 
 {% assign featured = site.data.publications | where: 'featured', true %}
