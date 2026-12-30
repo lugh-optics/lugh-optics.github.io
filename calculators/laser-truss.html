@@ -1,0 +1,80 @@
+---
+layout: page
+title: Laser Truss Tutorial
+description: Move the primary mirror of a telescope and see how each laser channel of its metrology system changes length.
+permalink: /tools/laser-truss/
+math: true
+toc: true
+---
+<link rel="stylesheet" href="{{ '/assets/css/spdt-toolmark.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<link rel="stylesheet" href="{{ '/assets/css/laser-truss.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+
+<div class="spdt tms">
+  <p>A Telescope Metrology System (TMS) measures the distances between the primary mirror and the optics above it with a set of
+  lasers, called a laser truss. When the primary mirror moves out of alignment, each laser channel changes length by a different
+  amount.</p>
+  <p>This page is a technical tutorial, made to help readers understand our 2025 <i>JATIS</i> paper,
+  <a href="https://doi.org/10.1117/1.JATIS.11.2.027002">Real-time collimation correction at the large binocular telescope using a
+  laser truss metrology system</a>. It simulates two simple layouts of six lasers. The dimensions, the number of lasers, and their
+  layout are simplified and are not those of the real system, so the numbers here differ from the results of the actual research.</p>
+
+  <h2 id="simulation">Simulation</h2>
+  <div class="spdt-panel">
+    <div class="tms-bar">
+      <div class="tms-group" role="group" aria-label="Laser truss layout" id="tms-layouts"></div>
+      <p class="tms-about" id="tms-about"></p>
+    </div>
+    <div class="tms-inputs">
+      <div class="tms-fields" id="tms-fields"></div>
+      <button type="button" class="spdt-btn" id="tms-reset">Back to aligned</button>
+    </div>
+    <div class="tms-views">
+      <figure>
+        <figcaption><b>Laser truss</b><span>Drag to turn the view. Motion is drawn 500 times larger than it is. Dashed: aligned position.</span></figcaption>
+        <svg id="tms-scene" tabindex="0" role="img" aria-label="Primary Plane, Secondary Plane and six lasers. Arrow keys turn the view."></svg>
+        <div class="tms-group" role="group" aria-label="View" id="tms-cameras"></div>
+      </figure>
+      <figure>
+        <figcaption><b>Length change of each laser</b><span><i class="tms-key longer"></i>Longer <i class="tms-key shorter"></i>Shorter, in µm</span></figcaption>
+        <svg id="tms-chart" role="img" aria-label="Bar chart of the length changes. The table below has the same numbers."></svg>
+      </figure>
+    </div>
+    <p class="spdt-note" id="tms-note" role="status" hidden></p>
+    <div class="table-wrapper"><table class="spdt-table">
+      <thead><tr><th>Laser</th><th>Primary node</th><th>Secondary node</th><th>Aligned (mm)</th><th>Now (mm)</th><th>Change (µm)</th></tr></thead>
+      <tbody id="tms-rows"></tbody>
+    </table></div>
+  </div>
+  <noscript><p>This tutorial needs JavaScript.</p></noscript>
+
+  <h2 id="method">How it works</h2>
+  <ul>
+    <li><b>Planes:</b> the Primary Plane is 8 m across and the Secondary Plane is 1 m across, 10 m apart along Z. The laser nodes sit on their edges.</li>
+    <li><b>Motion:</b> only the Primary Plane moves. Its center is both the origin and the pivot point. X, Y and Z shift the plane, and Rx, Ry and Rz turn it
+    about those axes by the right-hand rule, X first, then Y, then Z. +Z points to the Secondary Plane.</li>
+    <li><b>1-2-3:</b> a Gough-Stewart platform with three Secondary nodes, which take one, two and three lasers.
+    Neighboring lasers go to different nodes, for better sensitivity.</li>
+    <li><b>1-1-1-1-1-1:</b> six Secondary nodes, with one laser each, at the same angles as the Primary nodes.</li>
+  </ul>
+  <h3 id="equations">Equations</h3>
+  <p>The equations below are quoted from Section 2.5 of the <a href="https://doi.org/10.1117/1.JATIS.11.2.027002">paper</a>.
+  Each truss connects a collimator \(b_i\), here a Primary node, to a retroreflector \(c_i\), here a Secondary node. The truss length vector
+  and its unit vector are
+  \[ l_i = c_i - b_i, \qquad \hat{e}_i = l_i / |l_i|. \]
+  The Jacobian sensitivity matrix has one row for each laser, with its sensitivity to rotation and to translation of the primary mirror:
+  \[ {}^{l}\mathrm{SC}_x = \begin{vmatrix} (c_1 \times \hat{e}_1)^T & \hat{e}_1^T \\ \vdots & \vdots \\ (c_n \times \hat{e}_n)^T & \hat{e}_n^T \end{vmatrix} \tag{5} \]
+  Multiplied by the pose vector, it gives the change in length of each truss:
+  \[ \begin{pmatrix} {}^{1}\mathrm{SC}_1 & \dots & {}^{1}\mathrm{SC}_m \\ \vdots & \ddots & \vdots \\ {}^{n}\mathrm{SC}_1 & \dots & {}^{n}\mathrm{SC}_m \end{pmatrix}
+  \begin{pmatrix} R_x \\ R_y \\ R_z \\ x \\ y \\ z \end{pmatrix} = \begin{pmatrix} \Delta l_1 \\ \vdots \\ \Delta l_n \end{pmatrix}. \tag{6} \]</p>
+  <p>This page moves the Primary nodes \(b_i\) and takes the change in \(|l_i|\) directly, without the small-motion approximation of Eq. (6).
+  The two agree within 1 µm for shifts up to 1 mm and turns up to 100″. A positive change here means that the laser got longer.
+  With the motion defined as above, Eq. (6) gives the same numbers with the opposite sign.</p>
+  <h3 id="references">Reference</h3>
+  <ul>
+    <li>B. Jeong et al., "Real-time collimation correction at the large binocular telescope using a laser truss metrology system,"
+    <i>J. Astron. Telesc. Instrum. Syst.</i> 11(2), 027002 (2025). <a href="https://doi.org/10.1117/1.JATIS.11.2.027002">https://doi.org/10.1117/1.JATIS.11.2.027002</a></li>
+  </ul>
+</div>
+
+<script defer src="{{ '/assets/js/laser-truss/model.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/js/laser-truss/ui.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

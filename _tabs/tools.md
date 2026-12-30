@@ -6,6 +6,13 @@ order: 6
 Small calculators for optical fabrication and metrology. Everything runs in your browser.
 
 <div class="lugh-grid">
+  <a href="{{ '/tools/laser-truss/' | relative_url }}" class="grid-card cat-research">
+    <div class="grid-thumb lugh-thumb-rays" role="img" aria-label="Six lasers between a large lower plane and a small upper plane">{% include lugh-truss.html %}</div>
+    <div class="grid-body">
+      <h2 class="grid-title">Laser Truss Tutorial</h2>
+      <p class="grid-summary">Move a telescope's primary mirror and see how each laser channel of its metrology system changes length.</p>
+    </div>
+  </a>
   <a href="{{ '/tools/deflectometry/' | relative_url }}" class="grid-card cat-research">
     <div class="grid-thumb lugh-thumb-rays" role="img" aria-label="Rays from a camera reflecting off a curved surface onto a screen">{% include lugh-rays.html %}</div>
     <div class="grid-body">
