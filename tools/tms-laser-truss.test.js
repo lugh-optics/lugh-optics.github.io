@@ -11,13 +11,17 @@ const NAMES = Object.keys(M.LAYOUTS);
 
 test('aligned lengths, and no change without motion', () => {
   M.lengths('1-1-1-1-1-1', pose()).forEach((l) => near(l.aligned, Math.hypot(3500, 10000), 1e-9));
-  // Law of cosines for a node 60 degrees away
-  near(M.lengths('1-2-3', pose())[1].aligned, Math.sqrt(4000 ** 2 + 500 ** 2 - 2 * 4000 * 500 * 0.5 + 1e8), 1e-9);
+  // Law of cosines for a node 120 degrees away
+  near(M.lengths('1-2-3', pose())[0].aligned, Math.sqrt(4000 ** 2 + 500 ** 2 + 2 * 4000 * 500 * 0.5 + 1e8), 1e-9);
   NAMES.forEach((n) => change(n).forEach((c) => assert.equal(c, 0)));
 });
 
 test('1-2-3 puts one, two and three lasers on its nodes', () => {
   assert.deepEqual([0, 1, 2].map((s) => M.LAYOUTS['1-2-3'].to.filter((t) => t === s).length), [1, 2, 3]);
+});
+
+test('neighboring lasers never share a node', () => {
+  NAMES.forEach((n) => M.LAYOUTS[n].to.forEach((t, i, to) => assert.notEqual(t, to[(i + 1) % 6])));
 });
 
 test('moving towards the Secondary Plane shortens every laser', () => {

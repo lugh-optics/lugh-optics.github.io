@@ -19,7 +19,9 @@
   // `to[i]` is the Secondary node that the laser from Primary node i ends on
   const layout = (angles, to) => ({ secondary: ring(angles, SECONDARY_RADIUS, SEPARATION), to });
   const LAYOUTS = {
-    '1-2-3': layout([0, 120, 240], [0, 1, 1, 2, 2, 2]),
+    // Neighboring lasers never share a node. Six wirings allow that with these counts, two of them cannot
+    // tell all six motions apart, and this one has the largest smallest singular value of the other four.
+    '1-2-3': layout([0, 120, 240], [2, 0, 2, 1, 2, 1]),
     '1-1-1-1-1-1': layout([0, 60, 120, 180, 240, 300], [0, 1, 2, 3, 4, 5]),
   };
 
