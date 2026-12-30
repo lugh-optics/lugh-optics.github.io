@@ -52,3 +52,4 @@
 .tms .spdt-table tbody th { font-weight: 400; }
 .tms .spdt-table tr.hot > * { background: rgb(128 128 128 / 14%); }
 .tms mjx-container[display='true'] { min-width: 0 !important; } /* MathJax gives numbered equations a minimum width */
+.tms .spdt-table :is(th, td):first-child { padding-left: 0.5rem; }
