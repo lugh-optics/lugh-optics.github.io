@@ -61,3 +61,22 @@ test('1-1-1-1-1-1 does not see a turn about Z, or a turn about the point where i
   assert.ok(Math.max(...change('1-2-3', { rz: 100 }).map(Math.abs)) > 50);
   assert.ok(Math.max(...change('1-2-3', { x: 1, ry }).map(Math.abs)) > 5);
 });
+
+test('Eq. (6) agrees within 1 um up to 1 mm and 100 arcsec, with the opposite sign', () => {
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  NAMES.forEach((n) => {
+    const { secondary, to } = M.LAYOUTS[n];
+    for (let k = 0; k < 729; k++) { // every mix of -max, 0 and +max
+      const d = Array.from({ length: 6 }, (_, j) => (Math.floor(k / 3 ** j) % 3) - 1);
+      const o = { x: d[0], y: d[1], z: d[2], rx: 100 * d[3], ry: 100 * d[4], rz: 100 * d[5] };
+      const w = M.motion(o);
+      M.lengths(n, o).forEach((l, i) => {
+        const [p, s] = [M.PRIMARY[i], secondary[to[i]]];
+        const e = [s.x - p.x, s.y - p.y, s.z - p.z].map((v) => v / l.aligned);
+        const row = [...cross([s.x, s.y, s.z], e), ...e];
+        const eq6 = 1000 * [w.rx, w.ry, w.rz, w.x, w.y, w.z].reduce((t, v, j) => t + v * row[j], 0);
+        near(l.change, -eq6, 1);
+      });
+    }
+  });
+});

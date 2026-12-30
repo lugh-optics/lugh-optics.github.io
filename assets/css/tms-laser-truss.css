@@ -51,4 +51,4 @@
 .tms .spdt-table :is(th, td):nth-child(n + 4) { text-align: right; }
 .tms .spdt-table tbody th { font-weight: 400; }
 .tms .spdt-table tr.hot > * { background: rgb(128 128 128 / 14%); }
-.tms-formula { text-align: center; font-size: 1.1rem; }
+.tms mjx-container[display='true'] { min-width: 0 !important; } /* MathJax gives numbered equations a minimum width */

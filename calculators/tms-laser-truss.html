@@ -3,6 +3,7 @@ layout: page
 title: TMS Laser Truss Simulator
 description: Move the primary mirror of a telescope and see how each laser channel of its metrology system changes length.
 permalink: /tools/tms-laser-truss/
+math: true
 toc: true
 ---
 <link rel="stylesheet" href="{{ '/assets/css/spdt-toolmark.css' | relative_url }}?v={{ site.time | date: '%s' }}">
@@ -11,7 +12,11 @@ toc: true
 <div class="spdt tms">
   <p>A Telescope Metrology System (TMS) measures the distances between the primary mirror and the optics above it with a set of
   lasers, called a laser truss. When the primary mirror moves out of alignment, each laser channel changes length by a different
-  amount. This page shows those changes for two simple layouts of six lasers.</p>
+  amount.</p>
+  <p>This page is a technical tutorial, made to help readers understand our 2025 <i>JATIS</i> paper,
+  <a href="https://doi.org/10.1117/1.JATIS.11.2.027002">Real-time collimation correction at the large binocular telescope using a
+  laser truss metrology system</a>. It simulates two simple layouts of six lasers. The dimensions, the number of lasers, and their
+  layout are simplified and are not those of the real system, so the numbers here differ from the results of the actual research.</p>
 
   <h2 id="simulation">Simulation</h2>
   <div class="spdt-panel">
@@ -51,10 +56,19 @@ toc: true
     Neighboring lasers go to different nodes, for better sensitivity.</li>
     <li><b>1-1-1-1-1-1:</b> six Secondary nodes, with one laser each, at the same angles as the Primary nodes.</li>
   </ul>
-  <p>For a Primary node <b>b</b> and the Secondary node <b>c</b> that its laser ends on, the length is</p>
-  <p class="tms-formula"><i>l</i> = | <b>c</b> − (<b>R</b> <b>b</b> + <b>t</b>) |</p>
-  <p>where <b>R</b> is the rotation and <b>t</b> the shift of the Primary Plane. The change is this length minus the aligned length.
-  A positive change means the laser got longer.</p>
+  <h3 id="equations">Equations</h3>
+  <p>The equations below are quoted from Section 2.5 of the <a href="https://doi.org/10.1117/1.JATIS.11.2.027002">paper</a>.
+  Each truss connects a collimator \(b_i\), here a Primary node, to a retroreflector \(c_i\), here a Secondary node. The truss length vector
+  and its unit vector are
+  \[ l_i = c_i - b_i, \qquad \hat{e}_i = l_i / |l_i|. \]
+  The Jacobian sensitivity matrix has one row for each laser, with its sensitivity to rotation and to translation of the primary mirror:
+  \[ {}^{l}\mathrm{SC}_x = \begin{vmatrix} (c_1 \times \hat{e}_1)^T & \hat{e}_1^T \\ \vdots & \vdots \\ (c_n \times \hat{e}_n)^T & \hat{e}_n^T \end{vmatrix} \tag{5} \]
+  Multiplied by the pose vector, it gives the change in length of each truss:
+  \[ \begin{pmatrix} {}^{1}\mathrm{SC}_1 & \dots & {}^{1}\mathrm{SC}_m \\ \vdots & \ddots & \vdots \\ {}^{n}\mathrm{SC}_1 & \dots & {}^{n}\mathrm{SC}_m \end{pmatrix}
+  \begin{pmatrix} R_x \\ R_y \\ R_z \\ x \\ y \\ z \end{pmatrix} = \begin{pmatrix} \Delta l_1 \\ \vdots \\ \Delta l_n \end{pmatrix}. \tag{6} \]</p>
+  <p>This page moves the Primary nodes \(b_i\) and takes the change in \(|l_i|\) directly, without the small-motion approximation of Eq. (6).
+  The two agree within 1 µm for shifts up to 1 mm and turns up to 100″. A positive change here means that the laser got longer.
+  With the motion defined as above, Eq. (6) gives the same numbers with the opposite sign.</p>
   <h3 id="references">Reference</h3>
   <ul>
     <li>B. Jeong et al., "Real-time collimation correction at the large binocular telescope using a laser truss metrology system,"
