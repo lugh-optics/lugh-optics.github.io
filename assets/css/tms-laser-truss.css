@@ -1,0 +1,54 @@
+/* Drawings of the TMS laser truss simulator. Panels, inputs and tables come from spdt-toolmark.css. */
+.tms-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+.tms-group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tms .spdt-btn[aria-pressed='true'] { border-color: var(--s1); background: var(--s1); color: #fff; }
+.tms #tms-layouts .spdt-btn { padding: 0.5rem 1.1rem; font-size: 1rem; font-weight: 600; }
+.tms-about { flex: 1 1 260px; margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--text-muted-color); }
+
+.tms-inputs { display: grid; gap: 0.9rem 1rem; align-items: start; }
+.tms-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 0.9rem 1rem; }
+@media (min-width: 768px) {
+  .tms-inputs { grid-template-columns: minmax(0, 1fr) auto; }
+  .tms-fields { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: none; grid-auto-flow: row; gap: 0.75rem; }
+  .tms-inputs > .spdt-btn { margin-top: 1.55rem; min-height: 2.4rem; }
+}
+.tms .spdt-field label { white-space: nowrap; }
+.tms .spdt-input { gap: 0.3rem; }
+
+.tms-views { display: grid; gap: 1.25rem; }
+@media (min-width: 768px) { .tms-views { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.tms-views svg { display: block; width: 100%; }
+.tms-views svg text { fill: var(--text-muted-color); font-size: 12px; font-variant-numeric: tabular-nums; }
+.tms-views svg .strong { fill: var(--heading-color); font-weight: 600; paint-order: stroke; stroke: var(--card-bg); stroke-width: 4px; stroke-linejoin: round; }
+#tms-scene { cursor: grab; touch-action: pan-y; user-select: none; }
+#tms-scene:active { cursor: grabbing; }
+#tms-scene:focus { outline: none; }
+#tms-scene:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.tms-key { display: inline-block; width: 0.7rem; height: 0.7rem; margin: 0 0.3rem 0 0; border-radius: 2px; }
+.tms-key + .tms-key, .tms-key.shorter { margin-left: 0.6rem; }
+.tms-key.longer { background: var(--s1); }
+.tms-key.shorter { background: var(--s2); }
+
+.tms-plane { fill: rgb(128 128 128 / 20%); stroke: var(--heading-color); stroke-width: 1.75; }
+.tms-aligned { fill: none; stroke: var(--text-muted-color); stroke-width: 1; stroke-dasharray: 5 4; }
+.tms-axis { stroke: var(--text-muted-color); stroke-width: 1.25; }
+.tms-node { fill: var(--card-bg); stroke: var(--heading-color); stroke-width: 1.75; }
+.tms-pivot { fill: var(--heading-color); }
+.tms-laser { stroke: var(--text-muted-color); stroke-width: 2; }
+.tms-laser.longer { stroke: var(--s1); }
+.tms-laser.shorter { stroke: var(--s2); }
+.tms-laser.hot { stroke-width: 4.5; }
+.tms-hit { stroke: transparent; stroke-width: 14; }
+.tms-grid { stroke: var(--grid); stroke-width: 1; }
+.tms-zero { stroke: var(--text-muted-color); stroke-width: 1; }
+.tms-mark.longer { fill: var(--s1); }
+.tms-mark.shorter { fill: var(--s2); }
+.tms-row { fill: transparent; }
+.tms-row.hot { fill: rgb(128 128 128 / 14%); }
+
+.tms .table-wrapper, .tms .spdt-table { margin-bottom: 0; }
+.tms .spdt-table :is(th, td) { white-space: nowrap; }
+.tms .spdt-table :is(th, td):nth-child(n + 4) { text-align: right; }
+.tms .spdt-table tbody th { font-weight: 400; }
+.tms .spdt-table tr.hot > * { background: rgb(128 128 128 / 14%); }
+.tms-formula { text-align: center; font-size: 1.1rem; }
