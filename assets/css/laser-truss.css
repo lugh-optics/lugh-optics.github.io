@@ -1,4 +1,4 @@
-/* Drawings of the TMS laser truss simulator. Panels, inputs and tables come from spdt-toolmark.css. */
+/* Drawings of the laser truss tutorial. Panels, inputs and tables come from spdt-toolmark.css. */
 .tms-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
 .tms-group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .tms .spdt-btn[aria-pressed='true'] { border-color: var(--s1); background: var(--s1); color: #fff; }

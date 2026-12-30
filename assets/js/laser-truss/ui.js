@@ -1,4 +1,4 @@
-/* Page logic for the TMS laser truss simulator. The geometry is in model.js. */
+/* Page logic for the laser truss tutorial. The geometry is in model.js. */
 (function () {
   'use strict';
 

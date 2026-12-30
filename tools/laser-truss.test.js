@@ -1,8 +1,8 @@
 // Checks of the laser truss lengths against closed forms and the Jacobian of Jeong et al. (2025), Eq. (5).
-// Run: node --test tools/tms-laser-truss.test.js
+// Run: node --test tools/laser-truss.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const M = require('../assets/js/tms-laser-truss/model.js');
+const M = require('../assets/js/laser-truss/model.js');
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg || ''} got ${a}, expected ${b}`);
 const pose = (o) => ({ x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, ...o });

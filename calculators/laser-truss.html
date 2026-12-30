@@ -1,13 +1,13 @@
 ---
 layout: page
-title: TMS Laser Truss Simulator
+title: Laser Truss Tutorial
 description: Move the primary mirror of a telescope and see how each laser channel of its metrology system changes length.
-permalink: /tools/tms-laser-truss/
+permalink: /tools/laser-truss/
 math: true
 toc: true
 ---
 <link rel="stylesheet" href="{{ '/assets/css/spdt-toolmark.css' | relative_url }}?v={{ site.time | date: '%s' }}">
-<link rel="stylesheet" href="{{ '/assets/css/tms-laser-truss.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<link rel="stylesheet" href="{{ '/assets/css/laser-truss.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 
 <div class="spdt tms">
   <p>A Telescope Metrology System (TMS) measures the distances between the primary mirror and the optics above it with a set of
@@ -45,7 +45,7 @@ toc: true
       <tbody id="tms-rows"></tbody>
     </table></div>
   </div>
-  <noscript><p>This simulator needs JavaScript.</p></noscript>
+  <noscript><p>This tutorial needs JavaScript.</p></noscript>
 
   <h2 id="method">How it works</h2>
   <ul>
@@ -76,5 +76,5 @@ toc: true
   </ul>
 </div>
 
-<script defer src="{{ '/assets/js/tms-laser-truss/model.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
-<script defer src="{{ '/assets/js/tms-laser-truss/ui.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/js/laser-truss/model.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/js/laser-truss/ui.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
